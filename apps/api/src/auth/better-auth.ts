@@ -8,13 +8,13 @@ import type { Env } from '../config/env'
 import type { PrismaClient } from '../generated/prisma/client'
 import { RESET_PASSWORD_EXPIRES_SEC, resetPasswordMail } from './auth.mails'
 
-/** Fournisseur actif seulement si ses deux variables sont renseignées (le dev tourne sans identifiants Apple / Google). */
+/** Fournisseur actif seulement si ses deux variables sont renseignées (le dev tourne sans identifiants Apple / Google / Discord). */
 function provider(clientId?: string, clientSecret?: string) {
   return clientId && clientSecret ? { clientId, clientSecret } : undefined
 }
 
 /**
- * Better Auth (LKO-9) : e-mail + mot de passe, Apple, Google ; sessions en cookie, stockées dans Postgres.
+ * Better Auth (LKO-9) : e-mail + mot de passe, Apple, Google, Discord ; sessions en cookie, stockées dans Postgres.
  * Routes servies sous /api/auth/* (montées dans main.ts, avant le body parser de Nest).
  * `sendMail` : envoi par MailService (Mailpit en dev), pour le lien de mot de passe oublié (LKO-138).
  */
@@ -41,8 +41,9 @@ export function createAuth(
     socialProviders: {
       google: provider(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
       apple: provider(env.APPLE_CLIENT_ID, env.APPLE_CLIENT_SECRET),
+      discord: provider(env.DISCORD_CLIENT_ID, env.DISCORD_CLIENT_SECRET),
     },
-    // Le site, l'app web Expo, le schéma de l'app native (retour après Apple / Google, `exp://` dans Expo Go en dev)
+    // Le site, l'app web Expo, le schéma de l'app native (retour après Apple / Google / Discord, `exp://` dans Expo Go en dev)
     // et le POST de retour d'Apple
     trustedOrigins: [
       ...env.CORS_ORIGINS,
@@ -52,7 +53,7 @@ export function createAuth(
     ],
     user: {
       additionalFields: {
-        // Obligatoire à l'inscription par e-mail (âge vérifié ici), posée par POST /me/birth-date après Apple / Google
+        // Obligatoire à l'inscription par e-mail (âge vérifié ici), posée par POST /me/birth-date après Apple / Google / Discord
         birthDate: {
           type: 'date',
           required: false,
@@ -70,7 +71,7 @@ export function createAuth(
         update: { before: async (data) => ('birthDate' in data ? false : undefined) },
       },
       session: {
-        // Compte suspendu (LKO-20) : connexion refusée, quel que soit le moyen (e-mail, Apple, Google)
+        // Compte suspendu (LKO-20) : connexion refusée, quel que soit le moyen (e-mail, Apple, Google, Discord)
         create: {
           before: async (session) => {
             const user = await prisma.user.findUnique({

@@ -139,7 +139,7 @@ export class UsersController {
   }
 
   /**
-   * Date de naissance après une première connexion Apple / Google (l'e-mail la donne à l'inscription).
+   * Date de naissance après une première connexion Apple / Google / Discord (l'e-mail la donne à l'inscription).
    * Posée une seule fois. Sous l'âge minimum, le compte est supprimé : rien n'est conservé.
    */
   @Post('me/birth-date')
