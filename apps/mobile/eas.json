@@ -16,7 +16,8 @@
       "extends": "base",
       "distribution": "internal",
       "channel": "preview",
-      "environment": "preview"
+      "environment": "preview",
+      "env": { "APP_VARIANT": "staging" }
     },
     "production": {
       "extends": "base",
