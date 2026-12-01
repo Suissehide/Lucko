@@ -147,6 +147,7 @@ deploy/
 4. Les migrations Prisma en attente s'appliquent au démarrage de l'API.
 5. Les variables `NEXT_PUBLIC_*` et `EXPO_PUBLIC_*` sont figées au build : relancer un Deploy après les avoir changées.
 6. Sauvegardes : le service `postgres-backup` fait un `pg_dump` quotidien (7 jours, 4 semaines, 6 mois) dans le volume `postgres-backups`. Copie hors serveur à ajouter.
+7. Seed (à la main, jamais automatique) : onglet **Containers** › conteneur `api` › **Terminal** › `/bin/sh`, puis `cd /app/apps/api` et `npx tsx prisma/seed.ts` (données fictives et comptes de test) ou `npx tsx prisma/seed-games.ts` (catalogue des jeux seul). Les deux sont idempotents. En production, le seed complet remet les mots de passe des comptes de test (dont `admin@lucko.dev`) à chaque lancement.
 
 **CI/CD** (`.github/workflows/deploy.yml`)
 - Staging : déployé automatiquement à chaque CI verte sur `main`.
