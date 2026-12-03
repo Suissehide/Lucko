@@ -35,7 +35,7 @@ pnpm install                 # installe tout + les hooks Git
 cp .env.example .env         # variables locales (ne jamais committer .env)
 pnpm db:up                   # lance PostgreSQL/PostGIS et Mailpit
 pnpm db:migrate              # crée/applique les migrations
-pnpm db:seed                 # jeux, lieux, événements, rooms et comptes de test
+pnpm db:seed                 # jeux, lieux OSM (premier lancement), données fictives et comptes de test
 pnpm dev                     # API + site + Expo en parallèle
 ```
 

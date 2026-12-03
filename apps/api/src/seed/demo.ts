@@ -1,21 +1,12 @@
-import { config } from 'dotenv'
-
-// Lit apps/api/.env s'il existe, sinon le .env à la racine du monorepo
-config({ path: ['.env', '../../.env'], quiet: true })
-
 import { presenceXp } from '@lucko/shared'
-import { PrismaPg } from '@prisma/adapter-pg'
 import { hashPassword } from 'better-auth/crypto'
-import type { PlayVibe, UserRole } from '../src/generated/prisma/client'
-import { PrismaClient } from '../src/generated/prisma/client'
-import { seedGames } from './games'
+import type { PlayVibe, PrismaClient, UserRole } from '../generated/prisma/client'
 
-// Données de développement uniquement (fictives) : les vrais lieux bordelais sont saisis via le back-office.
-// Relancer `pnpm db:seed` remet les dates par rapport au jour courant et réinitialise les comptes de test.
+// Données fictives (mode `demo` de run.ts) : les vrais lieux viennent de l'import OSM et du back-office.
+// Relancer le seed remet les dates par rapport au jour courant et réinitialise les comptes de test.
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-})
+// Renseigné par seedDemo : les fonctions de ce fichier partagent le client du lanceur
+let prisma: PrismaClient
 
 const BORDEAUX = { city: 'Bordeaux', latitude: 44.8378, longitude: -0.5792 }
 
@@ -104,8 +95,9 @@ const accounts: Account[] = [
   })),
 ]
 
-async function main() {
-  await seedGames(prisma)
+/** Faux lieux, événements, rooms et comptes de test ; le catalogue des jeux doit déjà être en base. */
+export async function seedDemo(client: PrismaClient) {
+  prisma = client
 
   // ---------- Lieux ----------
 
@@ -619,7 +611,7 @@ async function main() {
     })
   }
 
-  const registrations: [string, string, 'REGISTERED' | 'WAITLISTED'][] = [
+  const registrations: (readonly [string, string, 'REGISTERED' | 'WAITLISTED'])[] = [
     ['demo-commander-1', 'joueur-demo', 'REGISTERED'],
     ['demo-tournoi-pioneer', 'joueur-demo', 'WAITLISTED'],
     ['demo-passe-tournoi-lorcana', 'joueur-demo', 'REGISTERED'],
@@ -988,10 +980,3 @@ function yearsAgo(years: number) {
   date.setFullYear(date.getFullYear() - years)
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
 }
-
-main()
-  .catch((error) => {
-    console.error(error)
-    process.exit(1)
-  })
-  .finally(() => prisma.$disconnect())

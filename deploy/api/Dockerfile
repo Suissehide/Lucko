@@ -32,5 +32,6 @@ USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD wget -qO- http://127.0.0.1:${API_PORT:-3000}/health || exit 1
-# Applique les migrations en attente puis démarre l'API
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+# Applique les migrations en attente, lance le seed demandé par SEED_MODE (rien si vide), puis démarre l'API.
+# Un seed en échec n'empêche pas l'API de démarrer : l'erreur reste dans les logs du conteneur.
+CMD ["sh", "-c", "npx prisma migrate deploy && { node dist/seed/run.js || echo 'Seed en échec, API démarrée quand même'; } && node dist/main.js"]

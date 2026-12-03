@@ -1,4 +1,4 @@
-import type { PrismaClient } from '../src/generated/prisma/client'
+import type { PrismaClient } from '../generated/prisma/client'
 
 type SeedFormat = {
   slug: string
