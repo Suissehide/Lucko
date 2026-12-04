@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { appleClientSecret } from './apple-secret'
 
@@ -26,7 +27,8 @@ const { token, expiresAt } = appleClientSecret({
   teamId: values.team,
   keyId: values.key,
   clientId: values.client,
-  privateKey: readFileSync(values.p8, 'utf8'),
+  // pnpm --filter lance le script dans apps/api : chemin relatif au dossier d'où la commande est tapée
+  privateKey: readFileSync(resolve(process.env.INIT_CWD ?? '.', values.p8), 'utf8'),
 })
 console.log(`APPLE_CLIENT_SECRET=${token}`)
 console.error(`Expire le ${expiresAt.toLocaleDateString('fr-FR')} : à régénérer avant.`)
