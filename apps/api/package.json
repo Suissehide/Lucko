@@ -18,6 +18,7 @@
     "db:studio": "prisma studio",
     "address-keys:rotate": "tsx src/rooms/rotate-address-key.ts",
     "venues:import-osm": "tsx src/venues/import-osm-venues.ts",
+    "apple:secret": "tsx src/auth/generate-apple-secret.ts",
     "db:reset": "prisma migrate reset --force && prisma generate && prisma db seed"
   },
   "dependencies": {

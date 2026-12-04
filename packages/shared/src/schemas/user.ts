@@ -96,7 +96,7 @@ export const meSchema = z.object({
   /** null tant que l'onboarding (LKO-45) n'est pas fait. */
   pseudo: z.string().nullable(),
   name: z.string(),
-  /** false après une première connexion Apple / Google : l'app demande la date avant tout. */
+  /** false après une première connexion Apple / Google / Discord : l'app demande la date avant tout. */
   hasBirthDate: z.boolean(),
   /** 13-14 ans sans accord d'un parent (LKO-49) : compte en lecture seule, l'app demande l'e-mail du parent. */
   parentalConsentPending: z.boolean(),

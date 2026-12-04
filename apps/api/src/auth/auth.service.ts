@@ -15,7 +15,7 @@ export type AuthRequest = Request & { user?: User }
 export class AuthService {
   private readonly devHeader = loadEnv().DEV_AUTH_HEADER
   readonly auth: Auth
-  /** Handler Express des routes /api/auth/* (inscription, connexion, Apple, Google, déconnexion). */
+  /** Handler Express des routes /api/auth/* (inscription, connexion, Apple, Google, Discord, déconnexion). */
   readonly handler: ReturnType<typeof toNodeHandler>
 
   constructor(

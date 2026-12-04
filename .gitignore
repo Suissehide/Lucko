@@ -28,6 +28,8 @@ apps/api/src/generated/
 .env
 .env.*
 !.env.example
+# Clé privée Apple (Sign in with Apple) : jamais dans le dépôt
+*.p8
 
 # Divers
 .DS_Store

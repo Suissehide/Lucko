@@ -20,11 +20,11 @@ const FAQ: { id: string; title: string; items: { q: string; a: string }[] }[] = 
     items: [
       {
         q: 'Comment créer un compte ?',
-        a: 'Avec ton adresse e-mail, ou en un clic avec Apple ou Google. On te demande ta date de naissance à l’inscription, puis tes jeux, ta ville et ton pseudo.',
+        a: 'Avec ton adresse e-mail, ou en un clic avec Apple, Google ou Discord. On te demande ta date de naissance à l’inscription, puis tes jeux, ta ville et ton pseudo.',
       },
       {
         q: 'Je n’arrive plus à me connecter, que faire ?',
-        a: 'Vérifie que tu utilises la même méthode qu’à l’inscription (e-mail, Apple ou Google). Si ça bloque toujours, écris-nous depuis l’adresse de ton compte.',
+        a: 'Vérifie que tu utilises la même méthode qu’à l’inscription (e-mail, Apple, Google ou Discord). Si ça bloque toujours, écris-nous depuis l’adresse de ton compte.',
       },
     ],
   },

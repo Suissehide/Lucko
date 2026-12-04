@@ -20,7 +20,7 @@ const envSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
-    /** URL publique de l'API, base des callbacks Apple / Google. */
+    /** URL publique de l'API, base des callbacks Apple / Google / Discord. */
     BETTER_AUTH_URL: z.string().url().default('http://localhost:3000'),
     /** Clé de signature des sessions (32 caractères min.) ; Better Auth refuse de démarrer sans en production. */
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
@@ -29,6 +29,9 @@ const envSchema = z
     /** Services ID Apple (ex. fr.lucko.app.signin) et son secret JWT signé avec la clé .p8. */
     APPLE_CLIENT_ID: z.string().optional(),
     APPLE_CLIENT_SECRET: z.string().optional(),
+    /** Application du portail développeur Discord (OAuth2), callback <BETTER_AUTH_URL>/api/auth/callback/discord. */
+    DISCORD_CLIENT_ID: z.string().optional(),
+    DISCORD_CLIENT_SECRET: z.string().optional(),
     /** Jeton d'accès Expo, seulement si la sécurité des push est activée sur le projet Expo. */
     EXPO_ACCESS_TOKEN: z.string().optional(),
     /** Serveur d'envoi des e-mails (Resend en SMTP en production) ; hors production, Mailpit par défaut. */
