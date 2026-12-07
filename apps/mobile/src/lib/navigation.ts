@@ -46,6 +46,14 @@ export const openSettings = () => router.push('/settings')
 export const openManageVenue = (venueId: string) =>
   router.push({ pathname: '/manage/[venueId]', params: { venueId } })
 
+/** Équipe du lieu, pour son gérant (LKO-169). */
+export const openVenueStaff = (venueId: string) =>
+  router.push({ pathname: '/staff/[venueId]', params: { venueId } })
+
+/** « C'est mon lieu » : demander à gérer la fiche d'un lieu (LKO-172). */
+export const openClaimVenue = (venueId: string, name: string) =>
+  router.push({ pathname: '/claim/[venueId]', params: { venueId, name } })
+
 /** Mon QR Lucko, à montrer au comptoir d'un lieu partenaire (LKO-77). */
 export const openQr = () => router.push('/qr')
 

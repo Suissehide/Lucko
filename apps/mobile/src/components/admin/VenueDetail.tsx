@@ -22,6 +22,7 @@ import { hoursRows } from '@/lib/venue'
 import { useAdminCatalogMutations, useAdminEventsQuery } from '@/queries/useAdminCatalog'
 import { useGamesQuery } from '@/queries/useGames'
 import { ActionDialog } from './ActionDialog'
+import { AdminVenueStaff } from './AdminVenueStaff'
 import { EventForm } from './EventForm'
 
 const eventLine = (event: AdminEvent) =>
@@ -246,6 +247,7 @@ export function VenueDetail({
               </>
             ),
           },
+          { key: 'staff', children: <AdminVenueStaff venueId={venue.id} /> },
         ]}
       />
       <ActionDialog

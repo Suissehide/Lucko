@@ -39,7 +39,7 @@ import { ExploreMap } from '@/components/explore/ExploreMap'
 import { PlayerNav } from '@/components/PlayerNav'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
 import { roomCardProps } from '@/lib/explore'
-import { goBack, openCreateRoom, openRoom } from '@/lib/navigation'
+import { goBack, openClaimVenue, openCreateRoom, openRoom } from '@/lib/navigation'
 import { useLocation } from '@/lib/useLocation'
 import {
   accessibilityItems,
@@ -49,6 +49,7 @@ import {
   upcomingClosures,
   venueFacts,
 } from '@/lib/venue'
+import { useMeQuery } from '@/queries/useMe'
 import { useVenueQuery } from '@/queries/useVenue'
 
 const WIDE = 900
@@ -247,6 +248,8 @@ export default function VenueScreen() {
             transit={venue.transitInfo}
             contact={contact}
             fromOsm={!!venue.osmId}
+            venueId={venue.id}
+            venueName={venue.name}
           />
         </Section>
       </MobileScreen>
@@ -369,6 +372,8 @@ export default function VenueScreen() {
                 transit={venue.transitInfo}
                 contact={contact}
                 fromOsm={!!venue.osmId}
+                venueId={venue.id}
+                venueName={venue.name}
               />
             </View>
           </ListCard>
@@ -387,11 +392,15 @@ function AddressBlock({
   transit,
   contact,
   fromOsm,
+  venueId,
+  venueName,
 }: {
   address: string
   transit: string | null
   contact: string
   fromOsm: boolean
+  venueId: string
+  venueName: string
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -404,6 +413,22 @@ function AddressBlock({
           href="https://www.openstreetmap.org/copyright"
         />
       ) : null}
+      <ClaimLink venueId={venueId} venueName={venueName} />
+    </View>
+  )
+}
+
+/** « C'est mon lieu » (LKO-172) : le gérant demande à gérer la fiche ; rien s'il en fait déjà partie. */
+function ClaimLink({ venueId, venueName }: { venueId: string; venueName: string }) {
+  const me = useMeQuery()
+  if (me?.venues.some((v) => v.id === venueId)) return null
+  return (
+    <View style={{ alignSelf: 'flex-start', marginTop: 6 }}>
+      <TextLink
+        muted
+        label="Tu gères ce lieu ? Revendique la fiche"
+        onPress={() => openClaimVenue(venueId, venueName)}
+      />
     </View>
   )
 }

@@ -39,6 +39,7 @@ export type AdminSection =
   | 'results'
   | 'visits'
   | 'venues'
+  | 'claims'
   | 'games'
   | 'waitlist'
   | 'feedback'
@@ -51,6 +52,7 @@ const ROUTES: Record<AdminSection, Href> = {
   results: '/admin/results',
   visits: '/admin/visits',
   venues: '/admin/venues',
+  claims: '/admin/claims',
   games: '/admin/games',
   waitlist: '/admin/waitlist',
   feedback: '/admin/feedback',
@@ -86,6 +88,7 @@ export const adminSidebarItems = (dashboard?: AdminDashboard): SidebarItem[] => 
     group: 'Catalogue',
     badge: badge(dashboard?.pendingVenues),
   },
+  { key: 'claims', label: 'Revendications', badge: badge(dashboard?.pendingClaims) },
   { key: 'games', label: 'Jeux' },
   { key: 'waitlist', label: 'Liste d’attente', group: 'Lancement' },
   { key: 'feedback', label: 'Retours', badge: badge(dashboard?.newFeedback) },
@@ -99,6 +102,7 @@ export const ADMIN_TITLES: Record<AdminSection, string> = {
   results: 'Résultats contestés',
   visits: 'Venues contestées',
   venues: 'Lieux et événements',
+  claims: 'Revendications de lieux',
   games: 'Jeux',
   waitlist: 'Liste d’attente',
   feedback: 'Retours utilisateurs',
@@ -112,6 +116,7 @@ export const ADMIN_KICKERS: Record<AdminSection, string> = {
   results: 'Modération',
   visits: 'Modération',
   venues: 'Catalogue',
+  claims: 'Catalogue',
   games: 'Catalogue',
   waitlist: 'Lancement',
   feedback: 'Lancement',
@@ -180,6 +185,13 @@ export function queueCards(d: AdminDashboard) {
       note: d.pendingVenueNames.join(', ') || 'File vide',
     },
     {
+      key: 'claims',
+      value: d.pendingClaims,
+      label: 'Revendications de lieux',
+      color: colors.venue,
+      note: d.pendingClaims ? 'Joueurs qui disent gérer un lieu' : 'File vide',
+    },
+    {
       key: 'users',
       value: d.suspendedPlayers,
       label: 'Joueurs suspendus',
@@ -244,6 +256,9 @@ const ACTION_GROUP: Record<AdminActionKind, Exclude<JournalFilter, 'all'>> = {
   RESULT_DECIDE: 'moderation',
   RESULT_VOID: 'moderation',
   FEEDBACK_UPDATE: 'moderation',
+  VENUE_STAFF_SET: 'catalogue',
+  VENUE_STAFF_REMOVE: 'catalogue',
+  VENUE_CLAIM_DECIDE: 'catalogue',
 }
 
 export const inJournal = (filter: JournalFilter) => (a: AdminActionItem) =>
@@ -272,6 +287,9 @@ export const ACTION_COLOR: Record<AdminActionKind, string> = {
   RESULT_DECIDE: colors.rating,
   RESULT_VOID: colors.room,
   FEEDBACK_UPDATE: colors.venue,
+  VENUE_STAFF_SET: colors.venue,
+  VENUE_STAFF_REMOVE: colors.room,
+  VENUE_CLAIM_DECIDE: colors.rating,
 }
 
 export function openTarget(target: NonNullable<AdminActionItem['target']>) {

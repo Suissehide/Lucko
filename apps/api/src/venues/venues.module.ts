@@ -2,6 +2,8 @@ import { Injectable, Logger, Module, type OnModuleInit } from '@nestjs/common'
 import { JobsService } from '../jobs/jobs.service'
 import { PrismaService } from '../prisma/prisma.service'
 import { importOsmVenues } from './osm-import'
+import { VenueStaffController } from './venue-staff.controller'
+import { VenueStaffService } from './venue-staff.service'
 
 const OSM_IMPORT_JOB = 'venues-osm-import'
 
@@ -24,5 +26,9 @@ export class OsmImportJob implements OnModuleInit {
   }
 }
 
-@Module({ providers: [OsmImportJob] })
+@Module({
+  controllers: [VenueStaffController],
+  providers: [OsmImportJob, VenueStaffService],
+  exports: [VenueStaffService],
+})
 export class VenuesModule {}

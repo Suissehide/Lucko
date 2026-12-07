@@ -54,6 +54,26 @@ export const VENUE = {
   GET: 'venue',
 } as const
 
+/** Équipe du lieu (LKO-169) et « C'est mon lieu » (LKO-172). */
+export const VENUE_STAFF = {
+  LIST: 'venue_staff',
+  ADD: 'add_venue_staff',
+  SET_ROLE: 'set_venue_staff_role',
+  REMOVE: 'remove_venue_staff',
+  LEAVE: 'leave_venue_staff',
+  MY_CLAIM: 'my_venue_claim',
+  CLAIM: 'claim_venue',
+} as const
+
+/** Back-office : équipe d'un lieu (LKO-168) et revendications (LKO-173). */
+export const ADMIN_VENUE_STAFF = {
+  LIST: 'admin_venue_staff',
+  SET: 'admin_set_venue_staff',
+  REMOVE: 'admin_remove_venue_staff',
+  CLAIMS: 'admin_venue_claims',
+  DECIDE: 'admin_decide_venue_claim',
+} as const
+
 export const GEOCODE = {
   SEARCH: 'geocode_search',
   SUGGEST: 'geocode_suggest',

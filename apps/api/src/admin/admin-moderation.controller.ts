@@ -133,6 +133,7 @@ export class AdminModerationController {
       disputedResults,
       disputedVisits,
       newFeedback,
+      pendingClaims,
     ] = await Promise.all([
       this.prisma.report.findMany({
         where: { resolvedAt: null },
@@ -154,6 +155,7 @@ export class AdminModerationController {
       this.prisma.matchResult.count({ where: { status: 'DISPUTED' } }),
       this.prisma.visit.count({ where: { status: 'DISPUTED' } }),
       this.prisma.feedback.count({ where: { status: 'NEW' } }),
+      this.prisma.venueClaim.count({ where: { status: 'PENDING' } }),
     ])
     return {
       openReports: open.length,
@@ -164,6 +166,7 @@ export class AdminModerationController {
       disputedResults,
       disputedVisits,
       newFeedback,
+      pendingClaims,
       oldestReportAt: open[0]?.createdAt ?? null,
       oldestAvatarAt: oldestAvatar?.updatedAt ?? null,
       pendingVenueNames: pendingVenues.slice(0, 3).map((v) => v.name),
