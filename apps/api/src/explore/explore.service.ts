@@ -301,6 +301,30 @@ export class ExploreService {
     }
   }
 
+  async siteMap(now = new Date()) {
+    const [events, venues] = await Promise.all([
+      this.prisma.event.findMany({
+        where: {
+          status: 'PUBLISHED',
+          venue: { status: 'PUBLISHED' },
+          startsAt: {
+            gte: new Date(now.getTime() - 30 * DAY_MS),
+            lt: new Date(now.getTime() + 90 * DAY_MS),
+          },
+        },
+        orderBy: { startsAt: 'asc' },
+        select: { id: true, title: true, startsAt: true, updatedAt: true },
+        take: 5000,
+      }),
+      this.prisma.venue.findMany({
+        where: { status: 'PUBLISHED' },
+        select: { slug: true, updatedAt: true },
+        take: 5000,
+      }),
+    ])
+    return { events, venues }
+  }
+
   /** Agenda des prochains jours autour du point : trié par date, puis distance (même règle que les lieux). */
   async events(
     query: EventsQuery,

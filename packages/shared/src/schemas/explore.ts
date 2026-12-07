@@ -217,3 +217,11 @@ export const venueDetailSchema = venueListItemSchema
 
 export type EventDetail = z.input<typeof eventDetailSchema>
 export type VenueDetail = z.input<typeof venueDetailSchema>
+
+/** Plan du site (LKO-64) : événements publiés récents et à venir, lieux publiés. */
+export const siteMapSchema = z.object({
+  events: z.array(
+    z.object({ id: z.string(), title: z.string(), startsAt: isoDateTime, updatedAt: isoDateTime }),
+  ),
+  venues: z.array(z.object({ slug: z.string(), updatedAt: isoDateTime })),
+})
