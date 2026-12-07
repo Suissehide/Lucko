@@ -404,6 +404,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/venues/{venueId}/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueManageController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VenueManageController_update"];
+        trace?: never;
+    };
+    "/venues/{venueId}/opening-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VenueManageController_setHours"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueManageController_addClosure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/closures/{closureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["VenueManageController_removeClosure"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueManageController_addPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/photos/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VenueManageController_orderPhotos"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["VenueManageController_removePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VenueManageController_setGames"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueManageController_tonight"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{id}": {
         parameters: {
             query?: never;
@@ -2891,6 +3035,682 @@ export interface operations {
                         createdAt: string;
                         /** Format: date-time */
                         decidedAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description?: string | null;
+                    phone?: string | null;
+                    website?: ("" | string) | null;
+                    playFeeCents?: number | null;
+                    minSpendCents?: number | null;
+                    transitInfo?: string | null;
+                    tcgNote?: string | null;
+                    boardGameNote?: string | null;
+                    boardGameCount?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_setHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hours: {
+                        weekday: number;
+                        opensAtMinute: number;
+                        closesAtMinute: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_addClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    startsOn: string;
+                    /** Format: date */
+                    endsOn: string;
+                    /** @enum {string} */
+                    kind: "CLOSED" | "SPECIAL_HOURS";
+                    label: string;
+                    note: string | null;
+                    opensAtMinute: number | null;
+                    closesAtMinute: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_removeClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                closureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_addPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_orderPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_setGames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    gameIds: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                        address: string;
+                        city: string;
+                        isPartner: boolean;
+                        description: string | null;
+                        phone: string | null;
+                        website: string | null;
+                        playFeeCents: number | null;
+                        minSpendCents: number | null;
+                        transitInfo: string | null;
+                        tcgNote: string | null;
+                        boardGameNote: string | null;
+                        boardGameCount: number | null;
+                        openingHours: {
+                            weekday: number;
+                            opensAtMinute: number;
+                            closesAtMinute: number;
+                        }[];
+                        closures: {
+                            id: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "SPECIAL_HOURS";
+                            label: string;
+                            note: string | null;
+                            opensAtMinute: number | null;
+                            closesAtMinute: number | null;
+                        }[];
+                        photos: {
+                            id: string;
+                            url: string;
+                            caption: string | null;
+                        }[];
+                        gameIds: string[];
+                    };
+                };
+            };
+        };
+    };
+    VenueManageController_tonight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        date: string;
+                        open: boolean | null;
+                        events: {
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            type: "GAME_NIGHT" | "INITIATION" | "TOURNAMENT" | "PRERELEASE" | "THEMED";
+                            /** Format: date-time */
+                            startsAt: string;
+                            capacity: number | null;
+                            registered: number;
+                            waitlisted: number;
+                            checkedIn: number;
+                        }[];
+                        rooms: {
+                            id: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            mode: "RANKED" | "CASUAL";
+                            game: string;
+                            players: number;
+                            capacity: number;
+                        }[];
+                        expectedPlayers: number;
+                        visits: number | null;
                     };
                 };
             };
