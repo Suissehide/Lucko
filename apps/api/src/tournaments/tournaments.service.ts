@@ -1,10 +1,21 @@
 import { randomBytes } from 'node:crypto'
 import {
+  firstBracketRound,
+  nextBracketRound,
+  type Pairing,
+  type PodResultInput,
+  pairPods,
   pairSwissRound,
+  podPlacesError,
+  podStandings,
   type RoundTimerInput,
   ratingReliability,
+  seededShuffle,
   standings,
+  type TournamentPenaltyInput,
+  type TournamentPlayerState,
   type TournamentPlayerUpdateInput,
+  type TournamentReportInput,
   type TournamentResultInput,
   type TournamentSettingsInput,
   tournamentRatingDeltas,
@@ -16,20 +27,25 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
-import { qrKey, verifyQrToken } from '../checkin/qr.rules'
-import { loadEnv } from '../config/env'
+import { CheckinService } from '../checkin/checkin.service'
 import type { Prisma, User } from '../generated/prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { RealtimeGateway } from '../realtime/realtime.gateway'
 import {
+  bracketOf,
+  closeError,
   engineMatches,
-  nextRoundError,
-  pendingTables,
+  type NextStep,
+  nextStep,
+  podResults,
+  reportOutcome,
   resultError,
+  roundName,
   roundsTotal,
   startError,
   timerAfter,
   tournamentPlayers,
+  withBracket,
 } from './tournaments.rules'
 
 type Tx = Prisma.TransactionClient
@@ -61,12 +77,18 @@ const include = {
     },
   },
   format: { select: { name: true, game: { select: { name: true } } } },
+  league: { select: { id: true, name: true } },
+  penalties: { orderBy: { createdAt: 'asc' }, include: { user: userRef } },
   rounds: {
     orderBy: { number: 'asc' },
     include: {
       matches: {
         orderBy: { table: 'asc' },
         include: { playerA: userRef, playerB: userRef },
+      },
+      pods: {
+        orderBy: { table: 'asc' },
+        include: { seats: { orderBy: { seat: 'asc' }, include: { user: userRef } } },
       },
     },
   },
@@ -83,11 +105,10 @@ const newToken = () => randomBytes(18).toString('base64url')
  */
 @Injectable()
 export class TournamentsService {
-  private readonly qrKey = qrKey(loadEnv().BETTER_AUTH_SECRET)
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
+    private readonly checkin: CheckinService,
   ) {}
 
   // * LECTURE
@@ -116,7 +137,6 @@ export class TournamentsService {
     const regs = t.event.registrations
     const players = tournamentPlayers(regs.filter((r) => r.status === 'REGISTERED'))
     const pseudo = new Map(regs.map((r) => [r.userId, pseudoOf(r.user)]))
-    const table = standings(players, engineMatches(t.rounds))
     const last = t.rounds.at(-1)
     return {
       eventId: t.eventId,
@@ -124,22 +144,67 @@ export class TournamentsService {
       startsAt: t.event.startsAt,
       venue: t.event.venue,
       status: t.status,
+      structure: t.structure,
+      topCut: t.topCut,
+      league: t.league,
       format: t.format ? `${t.format.game.name} · ${t.format.name}` : null,
       ranked: t.ranked,
       prizes: t.prizes,
       roundMinutes: t.roundMinutes,
-      roundsTotal: roundsTotal(t.roundsPlanned, players.length),
+      roundsTotal: roundsTotal(t, players.length),
       currentRound: last ? this.round(last) : null,
       // Avant la première ronde, personne n'a de point : pas de classement à montrer
       standings: t.rounds.length
-        ? table.map((s) => ({ ...s, pseudo: pseudo.get(s.id) ?? 'Joueur' }))
+        ? this.table(t, players).map((s) => ({ ...s, pseudo: pseudo.get(s.id) ?? 'Joueur' }))
         : [],
     }
+  }
+
+  /** Ordre de départ d'un bracket d'élimination directe : tirage reproductible. */
+  private seedOrder(t: Loaded, players: TournamentPlayerState[]) {
+    return seededShuffle(players.map((p) => p.id).sort(), `${t.seed}:bracket`)
+  }
+
+  /** Classement : suisse (+ bracket), élimination directe, ou points de pods. */
+  private table(t: Loaded, players: TournamentPlayerState[]) {
+    if (t.structure === 'PODS')
+      return podStandings(players, podResults(t.rounds)).map((s) => {
+        const played = s.wins + s.losses + s.draws
+        return {
+          id: s.id,
+          rank: s.rank,
+          points: s.points,
+          wins: s.wins,
+          losses: s.losses,
+          draws: s.draws,
+          omwp: s.opponents,
+          gwp: played ? s.wins / played : 0,
+          ogwp: 0,
+          dropped: s.dropped,
+          cut: null,
+        }
+      })
+    const bracket = t.rounds
+      .filter((r) => r.phase === 'ELIMINATION')
+      .map((r) => bracketOf(r.matches))
+    if (t.structure === 'ELIMINATION')
+      return withBracket(
+        standings(players, engineMatches(t.rounds, ['ELIMINATION'])),
+        bracket,
+        this.seedOrder(t, players),
+      )
+    return withBracket(standings(players, engineMatches(t.rounds, ['SWISS'])), bracket)
   }
 
   private round(round: Loaded['rounds'][number]) {
     return {
       number: round.number,
+      phase: round.phase,
+      label: roundName(
+        round.phase,
+        round.number,
+        round.phase === 'PODS' ? round.pods.length : round.matches.length,
+      ),
       endsAt: round.endsAt,
       pausedRemainingSec: round.pausedRemainingSec,
       finished: round.finishedAt !== null,
@@ -152,6 +217,23 @@ export class TournamentsService {
         winsB: m.playerBId === null ? 0 : m.winsB,
         draws: m.draws,
         validated: m.playerBId === null || m.validatedAt !== null,
+        report:
+          m.reportedById && !m.validatedAt
+            ? {
+                byId: m.reportedById,
+                winsA: m.reportWinsA ?? 0,
+                winsB: m.reportWinsB ?? 0,
+                draws: m.reportDraws ?? 0,
+              }
+            : null,
+        disputed: m.disputedAt !== null && !m.validatedAt,
+      })),
+      pods: round.pods.map((pod) => ({
+        id: pod.id,
+        table: pod.table,
+        seats: pod.seats.map((s) => ({ id: s.userId, pseudo: pseudoOf(s.user), place: s.place })),
+        draw: pod.draw,
+        validated: pod.validatedAt !== null,
       })),
     }
   }
@@ -179,6 +261,20 @@ export class TournamentsService {
         dropped: r.droppedAt !== null,
       })),
       rounds: t.rounds.map((r) => this.round(r)),
+      leagues: await this.prisma.league.findMany({
+        where: { venueId, finishedAt: null },
+        select: { id: true, name: true },
+        orderBy: { startsOn: 'desc' },
+      }),
+      penalties: t.penalties.map((p) => ({
+        id: p.id,
+        userId: p.userId,
+        pseudo: pseudoOf(p.user),
+        round: p.round,
+        kind: p.kind,
+        reason: p.reason,
+        createdAt: p.createdAt,
+      })),
     }
   }
 
@@ -201,6 +297,12 @@ export class TournamentsService {
               view.currentRound?.matches.find(
                 (m) => m.a.id === mine.userId || m.b?.id === mine.userId,
               ) ?? null,
+            pod:
+              view.currentRound?.pods.find((p) => p.seats.some((s) => s.id === mine.userId)) ??
+              null,
+            penalties: t.penalties
+              .filter((p) => p.userId === mine.userId)
+              .map((p) => ({ kind: p.kind, reason: p.reason, round: p.round })),
           }
         : null,
     }
@@ -221,8 +323,12 @@ export class TournamentsService {
   async updateSettings(venueId: string, eventId: string, input: TournamentSettingsInput) {
     const t = await this.load(eventId, venueId)
     const { prizes, ...rest } = input
-    if (t.status !== 'SETUP' && Object.keys(rest).length)
-      throw new ConflictException('Le tournoi a commencé : seuls les lots sont encore modifiables')
+    // Lots et ligue restent modifiables jusqu'à la fin
+    const locked = Object.keys(rest).filter((k) => k !== 'leagueId')
+    if (t.status !== 'SETUP' && locked.length)
+      throw new ConflictException(
+        'Le tournoi a commencé : seuls les lots et la ligue sont encore modifiables',
+      )
     if (
       input.formatId &&
       !t.event.games.some((g) => g.formats.some((f) => f.id === input.formatId))
@@ -232,9 +338,26 @@ export class TournamentsService {
       t.event.games.length > 0 && t.event.games.every((g) => g.kind === 'BOARD_GAME')
     if (input.ranked && boardGame)
       throw new BadRequestException('Un tournoi de jeux de société ne fait pas bouger les LK')
+    const structure = input.structure ?? t.structure
+    // Les pods Commander ne font pas bouger les LK (parties à plusieurs)
+    if (input.ranked && structure === 'PODS')
+      throw new BadRequestException('Les pods Commander ne comptent pas pour les LK')
+    if (input.leagueId) {
+      const league = await this.prisma.league.findUnique({ where: { id: input.leagueId } })
+      if (!league || league.venueId !== t.event.venue.id)
+        throw new BadRequestException('Cette ligue n’est pas celle du lieu')
+      if (league.finishedAt) throw new ConflictException('Cette ligue est terminée')
+    }
+    const { leagueId, ...settings } = rest
     await this.prisma.tournament.update({
       where: { eventId },
-      data: { ...rest, ...(prizes === undefined ? {} : { prizes }) },
+      data: {
+        ...settings,
+        ...(prizes === undefined ? {} : { prizes }),
+        ...(leagueId === undefined ? {} : { leagueId }),
+        ...(input.structure === 'PODS' ? { ranked: false, topCut: 0 } : {}),
+        ...(input.structure === 'ELIMINATION' ? { topCut: 0 } : {}),
+      },
     })
     return this.changed(venueId, eventId)
   }
@@ -267,11 +390,13 @@ export class TournamentsService {
     return this.changed(venueId, eventId)
   }
 
-  /** Check-in en scannant le QR Lucko du joueur (même jeton que le comptoir, sans consommer la venue). */
+  /**
+   * Check-in en scannant le QR Lucko du joueur, ou avec son code à 6 chiffres (même jeton que le
+   * comptoir, sans compter de venue).
+   */
   async qrCheckIn(venueId: string, eventId: string, token: string) {
-    const check = verifyQrToken(this.qrKey, token.trim())
-    if ('refused' in check) throw new BadRequestException(check.refused)
-    return this.updatePlayer(venueId, eventId, check.userId, { checkedIn: true })
+    const { userId } = this.checkin.verify(token.trim().replace(/\s/g, ''))
+    return this.updatePlayer(venueId, eventId, userId, { checkedIn: true })
   }
 
   async regenerateTv(venueId: string, eventId: string) {
@@ -294,23 +419,65 @@ export class TournamentsService {
         where: { eventId },
         data: { status: 'RUNNING', startedAt: new Date() },
       })
-      await this.pairRound(tx, t, regs, 1)
+      await this.pairRound(
+        tx,
+        t,
+        regs,
+        1,
+        t.structure === 'PODS' ? 'PODS' : t.structure === 'ELIMINATION' ? 'START' : 'SWISS',
+      )
     })
     return this.changed(venueId, eventId)
   }
 
+  /** Crée la ronde `number` selon l'étape : suisse, coupure (top 8), tour de bracket, pods. */
   private async pairRound(
     tx: Tx,
     t: Loaded,
     regs: Loaded['event']['registrations'],
     number: number,
+    step: NextStep | 'START',
   ) {
-    const pairs = pairSwissRound(tournamentPlayers(regs), engineMatches(t.rounds), number, t.seed)
+    const players = tournamentPlayers(regs)
+    const timer = { tournamentId: t.eventId, number, pausedRemainingSec: t.roundMinutes * 60 }
+    if (step === 'PODS') {
+      const tables = pairPods(players, podResults(t.rounds), number, t.seed)
+      await tx.tournamentRound.create({
+        data: {
+          ...timer,
+          phase: 'PODS',
+          pods: {
+            create: tables.map((pod) => ({
+              table: pod.table,
+              seats: { create: pod.seats.map((userId, i) => ({ userId, seat: i + 1 })) },
+            })),
+          },
+        },
+      })
+      return
+    }
+    let pairs: Pairing[]
+    if (step === 'SWISS')
+      pairs = pairSwissRound(players, engineMatches(t.rounds, ['SWISS']), number, t.seed)
+    else if (step === 'CUT') {
+      const top = this.table(t, players)
+        .filter((s) => !s.dropped)
+        .slice(0, t.topCut)
+        .map((s) => s.id)
+      if (top.length < 2) throw new ConflictException('Pas assez de joueurs pour la phase finale')
+      pairs = firstBracketRound(top)
+    } else if (step === 'START') {
+      const active = new Set(players.filter((p) => !p.dropped).map((p) => p.id))
+      pairs = firstBracketRound(this.seedOrder(t, players).filter((id) => active.has(id)))
+    } else {
+      const last = t.rounds.at(-1)
+      if (!last) throw new ConflictException('Aucune ronde jouée')
+      pairs = nextBracketRound(bracketOf(last.matches))
+    }
     await tx.tournamentRound.create({
       data: {
-        tournamentId: t.eventId,
-        number,
-        pausedRemainingSec: t.roundMinutes * 60,
+        ...timer,
+        phase: step === 'SWISS' ? 'SWISS' : 'ELIMINATION',
         matches: {
           create: pairs.map((p) => ({
             table: p.table,
@@ -349,31 +516,162 @@ export class TournamentsService {
     const match = round.matches.find((m) => m.id === matchId)
     if (!match) throw new NotFoundException('Table introuvable dans la ronde en cours')
     if (!match.playerBId) throw new ConflictException('Un bye n’a pas de résultat à saisir')
-    const error = resultError(input)
+    const error = resultError(input, round.phase)
     if (error) throw new BadRequestException(error)
     await this.prisma.tournamentMatch.update({
       where: { id: matchId },
-      data: { ...input, validatedAt: new Date() },
+      data: { ...input, validatedAt: new Date(), disputedAt: null },
     })
     return this.changed(venueId, eventId)
   }
 
-  /** Ronde suivante : tous les résultats validés ; les joueurs qui ont abandonné ne sont plus appariés. */
+  /** Pod Commander : place de chaque siège (dans l'ordre des sièges), ou partie nulle. */
+  async setPodResult(venueId: string, eventId: string, podId: string, input: PodResultInput) {
+    const t = await this.load(eventId, venueId)
+    const round = this.current(t)
+    const pod = round.pods.find((p) => p.id === podId)
+    if (!pod) throw new NotFoundException('Table introuvable dans la ronde en cours')
+    if (!input.draw) {
+      const error = podPlacesError(pod.seats.length, input.places ?? [])
+      if (error) throw new BadRequestException(error)
+    }
+    await this.prisma.$transaction([
+      ...pod.seats.map((seat, i) =>
+        this.prisma.tournamentPodSeat.update({
+          where: { podId_userId: { podId, userId: seat.userId } },
+          data: { place: input.draw ? null : (input.places?.[i] ?? null) },
+        }),
+      ),
+      this.prisma.tournamentPod.update({
+        where: { id: podId },
+        data: { draw: input.draw, validatedAt: new Date() },
+      }),
+    ])
+    return this.changed(venueId, eventId)
+  }
+
+  /** Ma table dans la ronde en cours, pour déclarer ou confirmer un score. */
+  private myMatch(t: Loaded, userId: string) {
+    const round = this.current(t)
+    const match = round.matches.find((m) => m.playerAId === userId || m.playerBId === userId)
+    if (!match) throw new NotFoundException('Tu n’as pas de table dans cette ronde')
+    if (!match.playerBId) throw new ConflictException('Tu as un bye : rien à déclarer')
+    if (match.validatedAt) throw new ConflictException('Le résultat de ta table est déjà validé')
+    return { round, match }
+  }
+
+  /**
+   * Score déclaré par un joueur (LKO-67), de son point de vue. Validé dès que l'adversaire déclare le
+   * même ; s'ils ne sont pas d'accord, la table passe en litige et l'orga tranche.
+   */
+  async report(eventId: string, user: User, input: TournamentReportInput) {
+    const t = await this.load(eventId)
+    const { round, match } = this.myMatch(t, user.id)
+    const isA = match.playerAId === user.id
+    const result = {
+      winsA: isA ? input.mine : input.theirs,
+      winsB: isA ? input.theirs : input.mine,
+      draws: input.draws,
+    }
+    const error = resultError(result, round.phase)
+    if (error) throw new BadRequestException(error)
+    await this.prisma.tournamentMatch.update({
+      where: { id: match.id },
+      data: reportOutcome(match, user.id, result, new Date()),
+    })
+    this.realtime.changed({ type: 'event', id: eventId })
+    return this.player(eventId, user)
+  }
+
+  /** L'adversaire confirme le score déclaré, ou le conteste (litige pour l'orga). */
+  async confirm(eventId: string, user: User, agree: boolean) {
+    const t = await this.load(eventId)
+    const { match } = this.myMatch(t, user.id)
+    if (!match.reportedById || match.reportedById === user.id)
+      throw new ConflictException('Aucun score de ton adversaire à confirmer')
+    await this.prisma.tournamentMatch.update({
+      where: { id: match.id },
+      data: agree
+        ? {
+            winsA: match.reportWinsA,
+            winsB: match.reportWinsB,
+            draws: match.reportDraws ?? 0,
+            validatedAt: new Date(),
+            disputedAt: null,
+          }
+        : { disputedAt: new Date() },
+    })
+    this.realtime.changed({ type: 'event', id: eventId })
+    return this.player(eventId, user)
+  }
+
+  /**
+   * Pénalité (LKO-67) donnée par l'orga. Perte du match : la table du joueur dans la ronde en cours
+   * est perdue 0-2. Disqualification : le joueur n'est plus apparié (comme un drop).
+   */
+  async penalty(venueId: string, eventId: string, staff: User, input: TournamentPenaltyInput) {
+    const t = await this.load(eventId, venueId)
+    const reg = t.event.registrations.find((r) => r.userId === input.userId)
+    if (reg?.status !== 'REGISTERED')
+      throw new NotFoundException('Ce joueur n’est pas inscrit au tournoi')
+    if (t.status === 'FINISHED') throw new ConflictException('Le tournoi est terminé')
+    const round = t.status === 'RUNNING' ? t.rounds.at(-1) : undefined
+    const now = new Date()
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tournamentPenalty.create({
+        data: {
+          tournamentId: eventId,
+          userId: input.userId,
+          round: round?.number ?? null,
+          kind: input.kind,
+          reason: input.reason,
+          givenById: staff.id,
+        },
+      })
+      if (input.kind === 'DISQUALIFICATION' && !reg.droppedAt)
+        await tx.eventRegistration.update({
+          where: { eventId_userId: { eventId, userId: input.userId } },
+          data: { droppedAt: now },
+        })
+      const match =
+        input.kind === 'MATCH_LOSS' && round && !round.finishedAt
+          ? round.matches.find(
+              (m) => m.playerBId && (m.playerAId === input.userId || m.playerBId === input.userId),
+            )
+          : undefined
+      if (match) {
+        const isA = match.playerAId === input.userId
+        await tx.tournamentMatch.update({
+          where: { id: match.id },
+          data: {
+            winsA: isA ? 0 : 2,
+            winsB: isA ? 2 : 0,
+            draws: 0,
+            validatedAt: now,
+            disputedAt: null,
+          },
+        })
+      }
+    })
+    return this.changed(venueId, eventId)
+  }
+
+  /**
+   * Ronde suivante : tous les résultats validés. Selon l'étape : ronde suisse, coupure en top 4 / top 8,
+   * tour suivant du bracket, ou nouvelle ronde de pods. Les joueurs qui ont abandonné ne jouent plus.
+   */
   async nextRound(venueId: string, eventId: string) {
     const t = await this.load(eventId, venueId)
     const round = this.current(t)
     const regs = t.event.registrations.filter((r) => r.status === 'REGISTERED')
-    const error = nextRoundError(
-      round,
-      roundsTotal(t.roundsPlanned, tournamentPlayers(regs).length),
-    )
-    if (error) throw new ConflictException(error)
+    const step = nextStep(t, round, tournamentPlayers(regs).length)
+    if (!['SWISS', 'CUT', 'BRACKET', 'PODS'].includes(step)) throw new ConflictException(step)
     await this.prisma.$transaction(async (tx) => {
       await tx.tournamentRound.update({
         where: { id: round.id },
         data: { finishedAt: new Date(), endsAt: null, pausedRemainingSec: 0 },
       })
-      await this.pairRound(tx, t, regs, round.number + 1)
+      await this.pairRound(tx, t, regs, round.number + 1, step as NextStep)
     })
     return this.changed(venueId, eventId)
   }
@@ -418,14 +716,11 @@ export class TournamentsService {
   async close(venueId: string, eventId: string) {
     const t = await this.load(eventId, venueId)
     const round = this.current(t)
-    const pending = pendingTables(round.matches)
-    if (pending)
-      throw new ConflictException(
-        `${pending} table${pending > 1 ? 's attendent leur' : ' attend son'} résultat`,
-      )
+    const error = closeError(round)
+    if (error) throw new ConflictException(error)
     const regs = t.event.registrations.filter((r) => r.status === 'REGISTERED')
     const matches = engineMatches(t.rounds)
-    const table = standings(tournamentPlayers(regs), matches)
+    const table = this.table(t, tournamentPlayers(regs))
     await this.prisma.$transaction(async (tx) => {
       const now = new Date()
       await tx.tournamentRound.update({
@@ -436,7 +731,8 @@ export class TournamentsService {
         where: { eventId },
         data: { status: 'FINISHED', finishedAt: now },
       })
-      if (t.ranked && t.formatId) await this.applyRatings(tx, t.formatId, eventId, matches, table)
+      if (t.ranked && t.formatId && t.structure !== 'PODS')
+        await this.applyRatings(tx, t.formatId, eventId, matches, table)
     })
     return this.changed(venueId, eventId)
   }
@@ -446,7 +742,7 @@ export class TournamentsService {
     formatId: string,
     eventId: string,
     matches: ReturnType<typeof engineMatches>,
-    table: ReturnType<typeof standings>,
+    table: { id: string; rank: number }[],
   ) {
     const ids = [...new Set(matches.filter((m) => m.b).flatMap((m) => [m.a, m.b as string]))]
     const profiles = await Promise.all(
@@ -485,6 +781,33 @@ export class TournamentsService {
         },
       })
     }
+  }
+
+  /** Classements finaux des tournois clôturés d'une ligue (LKO-70) : place et victoires de chacun. */
+  async finalResults(eventIds: string[]) {
+    const out = []
+    for (const eventId of eventIds) {
+      const t = await this.load(eventId)
+      if (t.status !== 'FINISHED') continue
+      const players = tournamentPlayers(
+        t.event.registrations.filter((r) => r.status === 'REGISTERED'),
+      )
+      // Victoires de toutes les phases : suisse et bracket
+      const wins =
+        t.structure === 'PODS'
+          ? null
+          : new Map(standings(players, engineMatches(t.rounds)).map((s) => [s.id, s.wins]))
+      out.push({
+        eventId,
+        startsAt: t.event.startsAt.toISOString(),
+        players: this.table(t, players).map((s) => ({
+          id: s.id,
+          rank: s.rank,
+          wins: wins?.get(s.id) ?? s.wins,
+        })),
+      })
+    }
+    return out
   }
 
   /** Après chaque changement : les joueurs qui suivent l'événement rechargent, l'orga reçoit sa vue. */

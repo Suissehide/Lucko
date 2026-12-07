@@ -94,6 +94,10 @@ model User {
   feedback           Feedback[]
   tournamentMatchesA TournamentMatch[]    @relation("TournamentPlayerA")
   tournamentMatchesB TournamentMatch[]    @relation("TournamentPlayerB")
+  tournamentReports  TournamentMatch[]    @relation("TournamentReportedBy")
+  tournamentSeats    TournamentPodSeat[]
+  penalties          TournamentPenalty[]  @relation("PenaltyPlayer")
+  penaltiesGiven     TournamentPenalty[]  @relation("PenaltyGivenBy")
 }
 
 enum NotificationTopic {
@@ -230,6 +234,7 @@ model Game {
   /// Joueurs qui le déclarent dans leurs jeux (LKO-46)
   players     User[]        @relation("PlayedGames")
   intents     PlayIntent[]
+  leagues     League[]
 }
 
 model GameFormat {
@@ -364,6 +369,7 @@ model Venue {
 
   staff        VenueStaff[]
   claims       VenueClaim[]
+  leagues      League[]
   rooms        Room[]
   events       Event[]
   eventSeries  EventSeries[]
@@ -742,8 +748,25 @@ enum RegistrationStatus {
   CANCELLED
 }
 
+/// Suisse (avec top 4 / top 8 facultatif), élimination directe, ou pods Commander (LKO-66)
 enum TournamentStructure {
   SWISS
+  ELIMINATION
+  PODS
+}
+
+enum TournamentPhase {
+  SWISS
+  ELIMINATION
+  PODS
+}
+
+/// Pénalités (LKO-67) : la disqualification retire le joueur des rondes suivantes
+enum TournamentPenaltyKind {
+  WARNING
+  GAME_LOSS
+  MATCH_LOSS
+  DISQUALIFICATION
 }
 
 enum TournamentStatus {
@@ -774,9 +797,17 @@ model Tournament {
   seed             String
   /// Lien secret de l'écran TV (LKO-68), régénérable
   tvToken          String              @unique
+  /// Coupure après le suisse : 0 (aucune), 4 ou 8 joueurs en élimination directe
+  topCut           Int                 @default(0)
+  /// Ligue maison à laquelle le tournoi compte (LKO-70)
+  leagueId         String?
+  league           League?             @relation(fields: [leagueId], references: [id], onDelete: SetNull)
   startedAt        DateTime?
   finishedAt       DateTime?
   rounds           TournamentRound[]
+  penalties        TournamentPenalty[]
+
+  @@index([leagueId])
 }
 
 model TournamentRound {
@@ -789,27 +820,105 @@ model TournamentRound {
   pausedRemainingSec Int?
   finishedAt         DateTime?
   createdAt          DateTime          @default(now())
+  phase              TournamentPhase   @default(SWISS)
   matches            TournamentMatch[]
+  pods               TournamentPod[]
 
   @@unique([tournamentId, number])
 }
 
 /// Table d'une ronde ; sans joueur B : bye (victoire 2-0). Résultat en manches, validé par l'orga.
 model TournamentMatch {
-  id          String          @id @default(cuid())
-  roundId     String
-  round       TournamentRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
-  table       Int
-  playerAId   String
-  playerA     User            @relation("TournamentPlayerA", fields: [playerAId], references: [id], onDelete: Cascade)
-  playerBId   String?
-  playerB     User?           @relation("TournamentPlayerB", fields: [playerBId], references: [id], onDelete: Cascade)
-  winsA       Int?
-  winsB       Int?
-  draws       Int             @default(0)
-  validatedAt DateTime?
+  id           String          @id @default(cuid())
+  roundId      String
+  round        TournamentRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  table        Int
+  playerAId    String
+  playerA      User            @relation("TournamentPlayerA", fields: [playerAId], references: [id], onDelete: Cascade)
+  playerBId    String?
+  playerB      User?           @relation("TournamentPlayerB", fields: [playerBId], references: [id], onDelete: Cascade)
+  winsA        Int?
+  winsB        Int?
+  draws        Int             @default(0)
+  validatedAt  DateTime?
+  /// Score déclaré par un joueur (LKO-67), en attente de la confirmation de l'adversaire
+  reportedById String?
+  reportedBy   User?           @relation("TournamentReportedBy", fields: [reportedById], references: [id], onDelete: SetNull)
+  reportWinsA  Int?
+  reportWinsB  Int?
+  reportDraws  Int?
+  reportedAt   DateTime?
+  /// Désaccord entre les deux joueurs : l'orga tranche en saisissant le score
+  disputedAt   DateTime?
 
   @@index([roundId])
+}
+
+/// Table de Commander (3 ou 4 joueurs) ; places saisies par l'orga, ou partie nulle.
+model TournamentPod {
+  id          String              @id @default(cuid())
+  roundId     String
+  round       TournamentRound     @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  table       Int
+  draw        Boolean             @default(false)
+  validatedAt DateTime?
+  seats       TournamentPodSeat[]
+
+  @@index([roundId])
+}
+
+model TournamentPodSeat {
+  podId  String
+  pod    TournamentPod @relation(fields: [podId], references: [id], onDelete: Cascade)
+  userId String
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Ordre de jeu, à partir de 1
+  seat   Int
+  /// Place finale (1 = vainqueur), ex æquo permis
+  place  Int?
+
+  @@id([podId, userId])
+}
+
+model TournamentPenalty {
+  id           String                @id @default(cuid())
+  tournamentId String
+  tournament   Tournament            @relation(fields: [tournamentId], references: [eventId], onDelete: Cascade)
+  userId       String
+  user         User                  @relation("PenaltyPlayer", fields: [userId], references: [id], onDelete: Cascade)
+  /// Ronde en cours au moment de la pénalité ; null avant le début
+  round        Int?
+  kind         TournamentPenaltyKind
+  reason       String
+  givenById    String?
+  givenBy      User?                 @relation("PenaltyGivenBy", fields: [givenById], references: [id], onDelete: SetNull)
+  createdAt    DateTime              @default(now())
+
+  @@index([tournamentId])
+}
+
+/// Ligue maison d'un lieu (LKO-70) : cumul de points sur les tournois rattachés.
+model League {
+  id                  String       @id @default(cuid())
+  venueId             String
+  venue               Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  gameId              String?
+  game                Game?        @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  name                String
+  startsOn            DateTime     @db.Date
+  endsOn              DateTime     @db.Date
+  participationPoints Int          @default(1)
+  winPoints           Int          @default(1)
+  /// Points par place finale : index 0 = 1er
+  placePoints         Int[]        @default([8, 5, 3, 2])
+  /// Garder les N meilleures soirées ; null = toutes
+  bestOf              Int?
+  prizes              String?
+  finishedAt          DateTime?
+  createdAt           DateTime     @default(now())
+  tournaments         Tournament[]
+
+  @@index([venueId])
 }
 
 /// Inscription d'un joueur à un événement (un seul enregistrement par joueur et par événement).

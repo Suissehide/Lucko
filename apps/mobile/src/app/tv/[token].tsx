@@ -5,6 +5,7 @@ import { ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import {
   matchScore,
   matchStatus,
+  PodRow,
   roundLabel,
   StandingsTable,
   useRoundSeconds,
@@ -70,6 +71,9 @@ export default function TournamentTvScreen() {
                 label={roundLabel(round, data.roundsTotal)}
               />
               <View style={{ gap: 4 }}>
+                {round.pods.map((pod) => (
+                  <PodRow key={pod.id} pod={pod} tone="dark" />
+                ))}
                 {round.matches.map((m, i) => (
                   <PairingRow
                     key={m.id}
@@ -85,14 +89,21 @@ export default function TournamentTvScreen() {
               </View>
             </View>
             <View style={{ flex: wide ? 2 : undefined, gap: 14 }}>
-              <Text style={text(26)}>Classement</Text>
+              <Text style={text(26)}>
+                {round.phase === 'ELIMINATION' ? 'Classement du suisse' : 'Classement'}
+              </Text>
               <StandingsTable standings={data.standings} tone="dark" compact limit={16} />
             </View>
           </View>
         ) : data && data.status === 'FINISHED' ? (
           <View style={{ gap: 14 }}>
             <Text style={text(30)}>Classement final</Text>
-            <StandingsTable standings={data.standings} tone="dark" limit={16} />
+            <StandingsTable
+              standings={data.standings}
+              tone="dark"
+              compact={data.structure === 'PODS'}
+              limit={16}
+            />
           </View>
         ) : data ? (
           <Text style={text(28, dark.muted, 500)}>

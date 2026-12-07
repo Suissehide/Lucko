@@ -95,6 +95,20 @@ export const TOURNAMENT = {
   TV_TOKEN: 'tournament_tv_token',
   DECKLIST: 'tournament_decklist',
   MY_DROP: 'tournament_my_drop',
+  POD_RESULT: 'tournament_pod_result',
+  PENALTY: 'tournament_penalty',
+  QR_CHECK_IN: 'tournament_qr_check_in',
+  REPORT: 'tournament_report',
+  CONFIRM: 'tournament_confirm',
+} as const
+
+/** Ligues maison d'un lieu (LKO-70). */
+export const LEAGUE = {
+  LIST: 'league_list',
+  VENUE_LIST: 'league_venue_list',
+  GET: 'league_get',
+  SAVE: 'league_save',
+  CLOSE: 'league_close',
 } as const
 
 /** Back-office : équipe d'un lieu (LKO-168) et revendications (LKO-173). */

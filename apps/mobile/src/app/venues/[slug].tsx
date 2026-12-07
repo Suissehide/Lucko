@@ -38,6 +38,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ExploreMap } from '@/components/explore/ExploreMap'
 import { PlayerNav } from '@/components/PlayerNav'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
+import { VenueLeagues } from '@/components/venue/VenueLeagues'
 import { roomCardProps } from '@/lib/explore'
 import { goBack, openClaimVenue, openCreateRoom, openRoom } from '@/lib/navigation'
 import { useLocation } from '@/lib/useLocation'
@@ -227,6 +228,8 @@ export default function VenueScreen() {
 
         <VenueAgenda venue={venue} wide={false} />
 
+        <VenueLeagues venueId={venue.id} />
+
         {rooms.length ? (
           <Section title="Rooms ouvertes">
             <Carousel>
@@ -317,9 +320,11 @@ export default function VenueScreen() {
               ))}
             </View>
             {perk}
+            <VenueLeagues venueId={venue.id} />
           </View>
 
           <VenueAgenda venue={venue} wide />
+          <VenueLeagues venueId={venue.id} />
 
           <Section
             title="Rooms ouvertes ici"

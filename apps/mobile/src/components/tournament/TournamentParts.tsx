@@ -3,6 +3,7 @@ import {
   resultScore,
   roundRemainingSeconds,
   type TournamentMatch,
+  type TournamentPod,
   type TournamentRound,
   type TournamentStanding,
 } from '@lucko/shared'
@@ -23,12 +24,144 @@ export function useRoundSeconds(round: TournamentRound | null | undefined) {
   return round ? roundRemainingSeconds(round, now) : null
 }
 
+/** « Ronde 2 / 5 », ou en élimination « Demi-finales », avec l'état du minuteur. */
 export const roundLabel = (round: TournamentRound, total: number) =>
-  `Ronde ${round.number} / ${total}${round.finished ? ' · terminée' : round.pausedRemainingSec !== null ? ' · en pause' : ''}`
+  `${round.phase === 'ELIMINATION' ? round.label : `${round.label} / ${total}`}${round.finished ? ' · terminée' : round.pausedRemainingSec !== null ? ' · en pause' : ''}`
 
-/** Statut d'une table pour `PairingRow` : bye, validée ou en cours. */
+/** Statut d'une table pour `PairingRow` : bye, validée, litige, score déclaré à confirmer, en cours. */
 export const matchStatus = (m: TournamentMatch) =>
-  !m.b ? ('bye' as const) : m.validated ? ('done' as const) : ('live' as const)
+  !m.b
+    ? ('bye' as const)
+    : m.validated
+      ? ('done' as const)
+      : m.disputed
+        ? ('disputed' as const)
+        : m.report
+          ? ('pending' as const)
+          : ('live' as const)
+
+/** Rondes suisses d'un tournoi avec coupure : le total moins les tours du bracket. */
+export const swissRoundsOf = (t: { roundsTotal: number; topCut: number; structure: string }) =>
+  t.structure === 'SWISS' && t.topCut ? t.roundsTotal - Math.log2(t.topCut) : t.roundsTotal
+
+/** Ce que fait le bouton « suite » de l'orga ; null : dernière ronde, place à la clôture. */
+export function nextAction(t: {
+  roundsTotal: number
+  topCut: number
+  structure: string
+  currentRound: TournamentRound | null
+}) {
+  const round = t.currentRound
+  if (!round) return null
+  if (round.phase === 'ELIMINATION')
+    return round.matches.length > 1 ? 'Tour suivant du bracket' : null
+  if (round.phase === 'SWISS' && round.number >= swissRoundsOf(t))
+    return t.topCut ? `Lancer le top ${t.topCut}` : null
+  if (round.number >= t.roundsTotal) return null
+  return `Apparier la ronde ${round.number + 1}`
+}
+
+/**
+ * Pod Commander : table, joueurs dans l'ordre de jeu, place de chacun une fois validé.
+ * `tv` : écran de salle, sombre.
+ */
+export function PodRow({
+  pod,
+  tone = 'light',
+  highlight,
+  action,
+}: {
+  pod: TournamentPod
+  tone?: 'light' | 'dark'
+  highlight?: string
+  action?: { label: string; onPress: () => void }
+}) {
+  const tv = tone === 'dark'
+  const fg = tv ? colors.white : colors.ink
+  const status = pod.validated ? (pod.draw ? 'Partie nulle' : 'Validé') : 'En cours'
+  return (
+    <View
+      aria-label={`Table ${pod.table} : ${pod.seats.map((s) => s.pseudo).join(', ')}, ${status}`}
+      style={{
+        borderWidth: tv ? 1 : border.base,
+        borderColor: tv ? colors.white : colors.ink,
+        borderRadius: radius.card,
+        backgroundColor: tv ? dark.card : pod.validated ? colors.venueSoft : colors.white,
+        padding: tv ? 16 : 12,
+        gap: 8,
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Text
+          style={{ ...font('mono', 700), fontSize: tv ? 28 : 16, color: tv ? colors.rating : fg }}
+        >
+          {pod.table}
+        </Text>
+        <Text
+          style={{
+            ...font('body', 700),
+            fontSize: tv ? 16 : 12,
+            color: tv ? dark.muted : colors.muted,
+            flex: 1,
+          }}
+        >
+          {status}
+        </Text>
+        {action ? (
+          <Text
+            role="button"
+            onPress={action.onPress}
+            style={{ ...font('body', 700), fontSize: 14, color: colors.event }}
+          >
+            {action.label}
+          </Text>
+        ) : null}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tv ? 12 : 8 }}>
+        {pod.seats.map((seat, i) => (
+          <View
+            key={seat.id}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingVertical: 4,
+              paddingHorizontal: 10,
+              borderRadius: radius.pill,
+              borderWidth: border.thin,
+              borderColor: tv ? dark.line : colors.ink,
+              backgroundColor:
+                seat.id === highlight
+                  ? colors.ratingSoft
+                  : seat.place === 1
+                    ? colors.rating
+                    : 'transparent',
+            }}
+          >
+            <Text
+              style={{
+                ...font('mono', 700),
+                fontSize: tv ? 14 : 11,
+                color: tv && seat.place !== 1 && seat.id !== highlight ? dark.muted : colors.muted,
+              }}
+            >
+              {seat.place ? (seat.place === 1 ? '1er' : `${seat.place}e`) : `S${i + 1}`}
+            </Text>
+            <Text
+              style={{
+                ...font('body', 700),
+                fontSize: tv ? 24 : 14,
+                color: tv && seat.place !== 1 && seat.id !== highlight ? colors.white : colors.ink,
+              }}
+            >
+              {seat.pseudo}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
 
 export const matchScore = (m: TournamentMatch) => (m.b ? (resultScore(m) ?? undefined) : '2-0')
 
@@ -153,6 +286,23 @@ export function StandingsTable({
               {s.pseudo}
               {s.dropped ? ' (drop)' : ''}
             </Text>
+            {s.cut ? (
+              <Text
+                style={{
+                  ...font('mono', 700),
+                  fontSize: tv ? 14 : 10,
+                  textTransform: 'uppercase',
+                  paddingHorizontal: 6,
+                  paddingVertical: 2,
+                  borderRadius: radius.pill,
+                  overflow: 'hidden',
+                  color: colors.ink,
+                  backgroundColor: s.cut === 'Vainqueur' ? colors.rating : colors.ratingSoft,
+                }}
+              >
+                {s.cut}
+              </Text>
+            ) : null}
             {cell(String(s.points), 44 * w, true, me ? colors.ink : fg)}
             {cell(`${s.wins}-${s.losses}-${s.draws}`, 64 * w, false, me ? colors.ink : fg)}
             {compact
