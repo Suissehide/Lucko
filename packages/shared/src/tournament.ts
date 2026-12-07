@@ -288,3 +288,18 @@ export function roundRemainingSeconds(
   if (!round.endsAt) return null
   return Math.max(0, Math.round((new Date(round.endsAt).getTime() - now.getTime()) / 1000))
 }
+
+/** Score saisi par l'orga (« 2-1 », « Nul ») vers le résultat d'une table. */
+export function scoreToResult(score: string) {
+  if (score === 'Nul') return { winsA: 0, winsB: 0, draws: 1 }
+  const [a, b] = score.split('-').map(Number)
+  if (!Number.isInteger(a) || !Number.isInteger(b)) throw new Error(`Score invalide : ${score}`)
+  return { winsA: a as number, winsB: b as number, draws: 0 }
+}
+
+/** Résultat d'une table vers le score affiché (« 2-1 », « Nul ») ; null tant qu'il n'est pas saisi. */
+export function resultScore(match: { winsA: number | null; winsB: number | null; draws: number }) {
+  if (match.winsA === null || match.winsB === null) return null
+  if (match.winsA === 0 && match.winsB === 0) return 'Nul'
+  return `${match.winsA}-${match.winsB}`
+}

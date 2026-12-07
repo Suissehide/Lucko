@@ -120,6 +120,13 @@ export const venueSidebarItems = (venue: MyVenue): SidebarItem[] =>
 export const openVenueSection = (venueId: string, section: VenueSection) =>
   router.navigate(VENUE_SECTIONS[section].route(venueId))
 
+/** Piloter un tournoi (LKO-65 à 69) : ouvert au gérant et au staff. */
+export const openVenueTournament = (venueId: string, eventId: string) =>
+  router.push({
+    pathname: '/venue-space/[venueId]/tournament/[eventId]',
+    params: { venueId, eventId },
+  })
+
 /** Entrer en mode lieu, sur « Ce soir ». */
 export const openVenueSpace = (venueId: string) =>
   router.push({ pathname: '/venue-space/[venueId]', params: { venueId } })

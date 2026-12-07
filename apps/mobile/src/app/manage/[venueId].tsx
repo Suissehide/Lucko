@@ -22,6 +22,7 @@ import { VenueScreen } from '@/components/venue/VenueScreen'
 import { eventWhen } from '@/lib/explore'
 import { openEvent } from '@/lib/navigation'
 import type { EditMode } from '@/lib/venueEvents'
+import { openVenueTournament } from '@/lib/venueSpace'
 import { useGamesQuery } from '@/queries/useGames'
 import { useVenueEventMutations, useVenueEventsQuery } from '@/queries/useVenueEvents'
 
@@ -150,6 +151,14 @@ export default function ManageVenueEventsScreen() {
                   <>
                     {event.status !== 'DRAFT' && event.status !== 'HIDDEN' ? (
                       <Button small kind="ghost" label="Voir" onPress={() => openEvent(event.id)} />
+                    ) : null}
+                    {event.type === 'TOURNAMENT' && event.status === 'PUBLISHED' ? (
+                      <Button
+                        small
+                        kind="event"
+                        label="Piloter le tournoi"
+                        onPress={() => openVenueTournament(venueId, event.id)}
+                      />
                     ) : null}
                     {live ? (
                       <Button

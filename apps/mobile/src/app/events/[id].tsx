@@ -26,9 +26,11 @@ import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { Linking, View } from 'react-native'
 import { DetailScreen } from '@/components/DetailScreen'
+import { PlayerTournament } from '@/components/tournament/PlayerTournament'
 import { addToCalendar } from '@/lib/calendar'
 import { eventPlaces, eventWhen, gameLabel, isFull } from '@/lib/explore'
 import { openChat, openManageVenue, openVenue } from '@/lib/navigation'
+import { openVenueTournament } from '@/lib/venueSpace'
 import { useChatUnread } from '@/queries/useChat'
 import { useEventMutations, useEventQuery } from '@/queries/useEvent'
 import { useMeQuery } from '@/queries/useMe'
@@ -200,6 +202,22 @@ export default function EventScreen() {
           onPress={() => openVenue(event.venue.slug)}
         />
       </ListCard>
+
+      {event.type === 'TOURNAMENT' && event.status === 'PUBLISHED' ? (
+        <>
+          {staffRole ? (
+            <View style={{ alignSelf: 'flex-start' }}>
+              <Button
+                small
+                kind="event"
+                label="Piloter le tournoi"
+                onPress={() => openVenueTournament(event.venue.id, id)}
+              />
+            </View>
+          ) : null}
+          <PlayerTournament eventId={id} meId={me?.id} />
+        </>
+      ) : null}
 
       {event.description ? <Typography>{event.description}</Typography> : null}
 

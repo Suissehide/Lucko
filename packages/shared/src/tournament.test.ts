@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   pairSwissRound,
   recommendedRounds,
+  resultScore,
   roundRemainingSeconds,
+  scoreToResult,
   standings,
   type TournamentMatchResult,
   type TournamentPlayerState,
@@ -181,5 +183,19 @@ describe('roundRemainingSeconds', () => {
     ).toBe(0)
     expect(roundRemainingSeconds({ endsAt: null, pausedRemainingSec: 120 }, now)).toBe(120)
     expect(roundRemainingSeconds({ endsAt: null, pausedRemainingSec: null }, now)).toBeNull()
+  })
+})
+
+describe('scoreToResult / resultScore', () => {
+  it('convertit les scores du sélecteur dans les deux sens', () => {
+    for (const score of ['2-0', '2-1', '1-1', '1-2', '0-2', 'Nul'])
+      expect(resultScore(scoreToResult(score))).toBe(score)
+    expect(scoreToResult('Nul')).toEqual({ winsA: 0, winsB: 0, draws: 1 })
+    expect(scoreToResult('2-1')).toEqual({ winsA: 2, winsB: 1, draws: 0 })
+  })
+
+  it('ne montre rien tant que le résultat manque, et refuse un score illisible', () => {
+    expect(resultScore({ winsA: null, winsB: null, draws: 0 })).toBeNull()
+    expect(() => scoreToResult('abc')).toThrow()
   })
 })
