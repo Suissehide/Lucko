@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { CLOSURE_KINDS, EVENT_TYPES, ROOM_MODES, VENUE_TYPES } from '../constants'
+import {
+  CLOSURE_KINDS,
+  EVENT_TYPES,
+  REGISTRATION_MODES,
+  ROOM_MODES,
+  VENUE_TYPES,
+} from '../constants'
 import { isoDateTime } from './common'
 
 // Espace lieu, côté gérant : sa fiche (LKO-175 à 178) et l'accueil « Ce soir » (LKO-180).
@@ -138,6 +144,8 @@ export const venueTonightSchema = z.object({
       type: z.enum(EVENT_TYPES),
       startsAt: isoDateTime,
       capacity: z.number().int().nullable(),
+      /** Entrée libre ou billetterie externe : pas d'inscrits à compter. */
+      registrationMode: z.enum(REGISTRATION_MODES),
       registered: z.number().int(),
       waitlisted: z.number().int(),
       checkedIn: z.number().int(),

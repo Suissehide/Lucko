@@ -3695,6 +3695,8 @@ export interface operations {
                             /** Format: date-time */
                             startsAt: string;
                             capacity: number | null;
+                            /** @enum {string} */
+                            registrationMode: "NONE" | "IN_APP" | "EXTERNAL";
                             registered: number;
                             waitlisted: number;
                             checkedIn: number;

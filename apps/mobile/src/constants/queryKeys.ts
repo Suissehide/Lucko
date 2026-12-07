@@ -65,6 +65,20 @@ export const VENUE_STAFF = {
   CLAIM: 'claim_venue',
 } as const
 
+/** Espace lieu : fiche tenue par le gérant (LKO-175 à 178) et accueil « Ce soir » (LKO-180). */
+export const VENUE_MANAGE = {
+  GET: 'venue_manage',
+  UPDATE: 'update_venue_manage',
+  SET_HOURS: 'set_venue_hours',
+  ADD_CLOSURE: 'add_venue_closure',
+  REMOVE_CLOSURE: 'remove_venue_closure',
+  ADD_PHOTO: 'add_venue_photo',
+  REMOVE_PHOTO: 'remove_venue_photo',
+  ORDER_PHOTOS: 'order_venue_photos',
+  SET_GAMES: 'set_venue_games',
+  TONIGHT: 'venue_tonight',
+} as const
+
 /** Back-office : équipe d'un lieu (LKO-168) et revendications (LKO-173). */
 export const ADMIN_VENUE_STAFF = {
   LIST: 'admin_venue_staff',

@@ -211,6 +211,7 @@ export class VenueManageService {
           type: true,
           startsAt: true,
           capacity: true,
+          registrationMode: true,
           registrations: {
             where: { status: { in: ['REGISTERED', 'WAITLISTED'] } },
             select: { userId: true, status: true, checkedInAt: true },

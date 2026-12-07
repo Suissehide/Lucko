@@ -6713,6 +6713,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "registrationMode": {
+                            "type": "string",
+                            "enum": [
+                              "NONE",
+                              "IN_APP",
+                              "EXTERNAL"
+                            ]
+                          },
                           "registered": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -6735,6 +6743,7 @@
                           "type",
                           "startsAt",
                           "capacity",
+                          "registrationMode",
                           "registered",
                           "waitlisted",
                           "checkedIn"
