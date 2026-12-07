@@ -28,6 +28,7 @@ import { MailService } from '../mail/mail.service'
 import { PrismaService } from '../prisma/prisma.service'
 import { PushService } from '../push/push.service'
 import { RealtimeGateway } from '../realtime/realtime.gateway'
+import { VenueFollowsService } from '../venue-follows/venue-follows.service'
 import { assertCapacity, promoteWaitlist } from './event-capacity'
 import {
   durationOf,
@@ -132,6 +133,7 @@ export class VenueEventsService implements OnModuleInit {
     private readonly push: PushService,
     private readonly mail: MailService,
     private readonly realtime: RealtimeGateway,
+    private readonly follows: VenueFollowsService,
   ) {}
 
   async onModuleInit() {
@@ -188,6 +190,7 @@ export class VenueEventsService implements OnModuleInit {
         },
         select: { id: true },
       })
+      if (fields.status === 'PUBLISHED') await this.follows.published(venueId)
       return [event.id]
     }
 
@@ -212,6 +215,7 @@ export class VenueEventsService implements OnModuleInit {
       orderBy: { startsAt: 'asc' },
       select: { id: true },
     })
+    if (fields.status === 'PUBLISHED') await this.announceSeries(series.id)
     return occurrences.map((o) => o.id)
   }
 
@@ -254,6 +258,8 @@ export class VenueEventsService implements OnModuleInit {
             occurrenceDate: fromLocalDate(date),
             createdById: series.createdById,
             games: { connect: series.games },
+            // Une série s'annonce une fois (sa première date, voir announceSeries), pas à chaque date
+            announcedAt: now,
           },
         })
       }
@@ -262,6 +268,18 @@ export class VenueEventsService implements OnModuleInit {
         data: { materializedUntil: fromLocalDate(to) },
       })
     })
+  }
+
+  /** Série publiée : ses abonnés apprennent sa prochaine date, une seule fois (LKO-63). */
+  private async announceSeries(seriesId: string) {
+    const next = await this.prisma.event.findFirst({
+      where: { seriesId, status: 'PUBLISHED', startsAt: { gt: new Date() } },
+      orderBy: { startsAt: 'asc' },
+      select: { id: true, venueId: true },
+    })
+    if (!next) return
+    await this.prisma.event.update({ where: { id: next.id }, data: { announcedAt: null } })
+    await this.follows.published(next.venueId)
   }
 
   /** Job de nuit : avance toutes les séries actives. */
@@ -313,6 +331,10 @@ export class VenueEventsService implements OnModuleInit {
         await promoteWaitlist(tx, eventId)
         if (event.status === 'PUBLISHED' && timesChanged(event, times))
           await this.notify(tx, [eventId], 'moved')
+        if (event.status === 'DRAFT' && input.status === 'PUBLISHED') {
+          await tx.event.update({ where: { id: eventId }, data: { announcedAt: null } })
+          await this.follows.published(event.venueId, tx)
+        }
       })
       this.realtime.changed({ type: 'event', id: eventId })
       return [eventId]
@@ -376,6 +398,8 @@ export class VenueEventsService implements OnModuleInit {
       await this.stopEvents(tx, beyond, 'CANCELLED')
     })
     await this.materialize(seriesId)
+    if (series.status === 'DRAFT' && input.status === 'PUBLISHED')
+      await this.announceSeries(seriesId)
     for (const id of moved) this.realtime.changed({ type: 'event', id })
     return [eventId]
   }

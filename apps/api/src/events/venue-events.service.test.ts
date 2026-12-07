@@ -20,7 +20,7 @@ const auth = {
 
 function service(prisma: object) {
   const none = {} as never
-  return new VenueEventsService(prisma as PrismaService, auth, none, none, none, none)
+  return new VenueEventsService(prisma as PrismaService, auth, none, none, none, none, none)
 }
 
 describe('droits d’accès', () => {
