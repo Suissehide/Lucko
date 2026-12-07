@@ -724,6 +724,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/venues/{venueId}/tournaments/{eventId}/pods/{podId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VenueTournamentsController_podResult"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/penalties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_penalty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/venues/{venueId}/tournaments/{eventId}/rounds/next": {
         parameters: {
             query?: never;
@@ -820,6 +852,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{id}/tournament/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TournamentsController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/tournament/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TournamentsController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{id}/tournament/drop": {
         parameters: {
             query?: never;
@@ -844,6 +908,214 @@ export interface paths {
             cookie?: never;
         };
         get: operations["TournamentTvController_tv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/qr-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckinController_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckinController_scan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/perk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CheckinController_perk"];
+        put: operations["CheckinController_setPerk"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BillingController_visits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/visits/{id}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BillingController_dispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/visits/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BillingController_disputes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/visits/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BillingController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/xp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["XpController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/leagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueLeaguesController_list"];
+        put?: never;
+        post: operations["VenueLeaguesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/leagues/{leagueId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueLeaguesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VenueLeaguesController_update"];
+        trace?: never;
+    };
+    "/venues/{venueId}/leagues/{leagueId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueLeaguesController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LeaguesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leagues/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LeaguesController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1182,86 +1454,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ResultsController_adminVoid"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/venues/{venueId}/visits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["BillingController_visits"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/venues/{venueId}/visits/{id}/dispute": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BillingController_dispute"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/visits/disputes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["BillingController_disputes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/visits/{id}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BillingController_decide"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/me/xp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["XpController_mine"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1853,54 +2045,6 @@ export interface paths {
         };
         get?: never;
         put: operations["ChatController_mute"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/me/qr-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CheckinController_token"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/venues/{venueId}/scan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CheckinController_scan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/venues/{venueId}/perk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CheckinController_perk"];
-        put: operations["CheckinController_setPerk"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4566,6 +4710,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -4573,6 +4724,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -4592,6 +4746,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -4606,6 +4778,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -4628,6 +4801,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -4647,7 +4823,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -4672,6 +4881,10 @@ export interface operations {
                     roundMinutes?: number;
                     ranked?: boolean;
                     decklistRequired?: boolean;
+                    /** @enum {string} */
+                    structure?: "SWISS" | "ELIMINATION" | "PODS";
+                    topCut?: 0 | 4 | 8;
+                    leagueId?: string | null;
                     prizes?: string | null;
                 };
             };
@@ -4693,6 +4906,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -4700,6 +4920,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -4719,6 +4942,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -4733,6 +4974,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -4755,6 +4997,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -4774,7 +5019,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -4817,6 +5095,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -4824,6 +5109,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -4843,6 +5131,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -4857,6 +5163,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -4879,6 +5186,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -4898,7 +5208,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -4939,6 +5282,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -4946,6 +5296,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -4965,6 +5318,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -4979,6 +5350,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5001,6 +5373,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5020,7 +5395,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5055,6 +5463,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5062,6 +5477,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5081,6 +5499,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5095,6 +5531,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5117,6 +5554,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5136,7 +5576,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5179,6 +5652,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5186,6 +5666,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5205,6 +5688,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5219,6 +5720,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5241,6 +5743,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5260,7 +5765,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5304,6 +5842,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5311,6 +5856,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5330,6 +5878,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5344,6 +5910,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5366,6 +5933,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5385,7 +5955,419 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_podResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+                podId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    draw: boolean;
+                    places: number[] | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                            cut: string | null;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_penalty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userId: string;
+                    /** @enum {string} */
+                    kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                            cut: string | null;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5420,6 +6402,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5427,6 +6416,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5446,6 +6438,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5460,6 +6470,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5482,6 +6493,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5501,7 +6515,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5537,6 +6584,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5544,6 +6598,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5563,6 +6620,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5577,6 +6652,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5599,6 +6675,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5618,7 +6697,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5653,6 +6765,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5660,6 +6779,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5679,6 +6801,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5693,6 +6833,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5715,6 +6856,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5734,7 +6878,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5769,6 +6946,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5776,6 +6960,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5795,6 +6982,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5809,6 +7014,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         formatId: string | null;
                         roundsPlanned: number | null;
@@ -5831,6 +7037,9 @@ export interface operations {
                         }[];
                         rounds: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5850,7 +7059,40 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        }[];
+                        leagues: {
+                            id: string;
+                            name: string;
+                        }[];
+                        penalties: {
+                            id: string;
+                            userId: string;
+                            pseudo: string;
+                            round: number | null;
+                            /** @enum {string} */
+                            kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -5884,6 +7126,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5891,6 +7140,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -5910,6 +7162,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -5924,6 +7194,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         decklistRequired: boolean;
                         me: {
@@ -5945,7 +7216,31 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             } | null;
+                            pod: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            } | null;
+                            penalties: {
+                                /** @enum {string} */
+                                kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                                reason: string;
+                                round: number | null;
+                            }[];
                         } | null;
                     };
                 };
@@ -5985,6 +7280,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -5992,6 +7294,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -6011,6 +7316,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -6025,6 +7348,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         decklistRequired: boolean;
                         me: {
@@ -6046,7 +7370,341 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             } | null;
+                            pod: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            } | null;
+                            penalties: {
+                                /** @enum {string} */
+                                kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                                reason: string;
+                                round: number | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    TournamentsController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    mine: number;
+                    theirs: number;
+                    draws: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                            cut: string | null;
+                        }[];
+                        decklistRequired: boolean;
+                        me: {
+                            checkedIn: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                            match: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            } | null;
+                            pod: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            } | null;
+                            penalties: {
+                                /** @enum {string} */
+                                kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                                reason: string;
+                                round: number | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    TournamentsController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agree: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                            cut: string | null;
+                        }[];
+                        decklistRequired: boolean;
+                        me: {
+                            checkedIn: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                            match: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            } | null;
+                            pod: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            } | null;
+                            penalties: {
+                                /** @enum {string} */
+                                kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                                reason: string;
+                                round: number | null;
+                            }[];
                         } | null;
                     };
                 };
@@ -6080,6 +7738,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -6087,6 +7752,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -6106,6 +7774,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -6120,6 +7806,7 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
                         }[];
                         decklistRequired: boolean;
                         me: {
@@ -6141,7 +7828,31 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
                             } | null;
+                            pod: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
+                            } | null;
+                            penalties: {
+                                /** @enum {string} */
+                                kind: "WARNING" | "GAME_LOSS" | "MATCH_LOSS" | "DISQUALIFICATION";
+                                reason: string;
+                                round: number | null;
+                            }[];
                         } | null;
                     };
                 };
@@ -6175,6 +7886,13 @@ export interface operations {
                         };
                         /** @enum {string} */
                         status: "SETUP" | "RUNNING" | "FINISHED";
+                        /** @enum {string} */
+                        structure: "SWISS" | "ELIMINATION" | "PODS";
+                        topCut: number;
+                        league: {
+                            id: string;
+                            name: string;
+                        } | null;
                         format: string | null;
                         ranked: boolean;
                         prizes: string | null;
@@ -6182,6 +7900,9 @@ export interface operations {
                         roundsTotal: number;
                         currentRound: {
                             number: number;
+                            /** @enum {string} */
+                            phase: "SWISS" | "ELIMINATION" | "PODS";
+                            label: string;
                             /** Format: date-time */
                             endsAt: string | null;
                             pausedRemainingSec: number | null;
@@ -6201,6 +7922,24 @@ export interface operations {
                                 winsB: number | null;
                                 draws: number;
                                 validated: boolean;
+                                report: {
+                                    byId: string;
+                                    winsA: number;
+                                    winsB: number;
+                                    draws: number;
+                                } | null;
+                                disputed: boolean;
+                            }[];
+                            pods: {
+                                id: string;
+                                table: number;
+                                seats: {
+                                    id: string;
+                                    pseudo: string;
+                                    place: number | null;
+                                }[];
+                                draw: boolean;
+                                validated: boolean;
                             }[];
                         } | null;
                         standings: {
@@ -6215,6 +7954,706 @@ export interface operations {
                             gwp: number;
                             ogwp: number;
                             dropped: boolean;
+                            cut: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    CheckinController_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        token: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    CheckinController_scan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pseudo: string | null;
+                        minor: boolean;
+                        perk: string | null;
+                        alreadyScanned: boolean;
+                    };
+                };
+            };
+        };
+    };
+    CheckinController_perk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        luckoPerk: string | null;
+                    };
+                };
+            };
+        };
+    };
+    CheckinController_setPerk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    luckoPerk: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        luckoPerk: string | null;
+                    };
+                };
+            };
+        };
+    };
+    BillingController_visits: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        month: string;
+                        pricePerVisitCents: number | null;
+                        visits: {
+                            id: string;
+                            /** Format: date */
+                            businessDate: string;
+                            pseudo: string | null;
+                            /** @enum {string} */
+                            source: "QR_SCAN" | "CHECK_IN";
+                            priceCents: number | null;
+                            /** @enum {string} */
+                            status: "VALID" | "DISPUTED" | "CANCELLED";
+                            disputeReason: string | null;
+                            disputeRefused: string | null;
+                        }[];
+                        validCount: number;
+                        disputedCount: number;
+                        totalCents: number;
+                    };
+                };
+            };
+        };
+    };
+    BillingController_dispute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillingController_disputes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** Format: date */
+                        businessDate: string;
+                        venueName: string;
+                        pseudo: string | null;
+                        /** @enum {string} */
+                        source: "QR_SCAN" | "CHECK_IN";
+                        priceCents: number | null;
+                        disputeReason: string | null;
+                        /** Format: date-time */
+                        disputedAt: string | null;
+                    }[];
+                };
+            };
+        };
+    };
+    BillingController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "VALID" | "CANCELLED";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    XpController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        xp: number;
+                        level: number;
+                        name: string;
+                        current: number;
+                        max: number;
+                        recent: {
+                            id: string;
+                            amount: number;
+                            bonuses: "PARTNER"[];
+                            label: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueLeaguesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        game: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        prizes: string | null;
+                        finished: boolean;
+                        tournaments: number;
+                        players: number;
+                    }[];
+                };
+            };
+        };
+    };
+    VenueLeaguesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    gameId: string | null;
+                    /** Format: date */
+                    startsOn: string;
+                    /** Format: date */
+                    endsOn: string;
+                    participationPoints: number;
+                    winPoints: number;
+                    placePoints: number[];
+                    bestOf: number | null;
+                    prizes: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        game: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        prizes: string | null;
+                        finished: boolean;
+                        venue: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        };
+                        gameId: string | null;
+                        participationPoints: number;
+                        winPoints: number;
+                        placePoints: number[];
+                        bestOf: number | null;
+                        tournaments: {
+                            eventId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "SETUP" | "RUNNING" | "FINISHED";
+                        }[];
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            events: number;
+                            wins: number;
+                            history: {
+                                eventId: string;
+                                points: number;
+                                counted: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueLeaguesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                leagueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        game: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        prizes: string | null;
+                        finished: boolean;
+                        venue: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        };
+                        gameId: string | null;
+                        participationPoints: number;
+                        winPoints: number;
+                        placePoints: number[];
+                        bestOf: number | null;
+                        tournaments: {
+                            eventId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "SETUP" | "RUNNING" | "FINISHED";
+                        }[];
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            events: number;
+                            wins: number;
+                            history: {
+                                eventId: string;
+                                points: number;
+                                counted: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueLeaguesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                leagueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    gameId: string | null;
+                    /** Format: date */
+                    startsOn: string;
+                    /** Format: date */
+                    endsOn: string;
+                    participationPoints: number;
+                    winPoints: number;
+                    placePoints: number[];
+                    bestOf: number | null;
+                    prizes: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        game: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        prizes: string | null;
+                        finished: boolean;
+                        venue: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        };
+                        gameId: string | null;
+                        participationPoints: number;
+                        winPoints: number;
+                        placePoints: number[];
+                        bestOf: number | null;
+                        tournaments: {
+                            eventId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "SETUP" | "RUNNING" | "FINISHED";
+                        }[];
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            events: number;
+                            wins: number;
+                            history: {
+                                eventId: string;
+                                points: number;
+                                counted: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueLeaguesController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                leagueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        game: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        prizes: string | null;
+                        finished: boolean;
+                        venue: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        };
+                        gameId: string | null;
+                        participationPoints: number;
+                        winPoints: number;
+                        placePoints: number[];
+                        bestOf: number | null;
+                        tournaments: {
+                            eventId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "SETUP" | "RUNNING" | "FINISHED";
+                        }[];
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            events: number;
+                            wins: number;
+                            history: {
+                                eventId: string;
+                                points: number;
+                                counted: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    LeaguesController_list: {
+        parameters: {
+            query: {
+                venueId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        game: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        prizes: string | null;
+                        finished: boolean;
+                        tournaments: number;
+                        players: number;
+                    }[];
+                };
+            };
+        };
+    };
+    LeaguesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        game: {
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        prizes: string | null;
+                        finished: boolean;
+                        venue: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        };
+                        gameId: string | null;
+                        participationPoints: number;
+                        winPoints: number;
+                        placePoints: number[];
+                        bestOf: number | null;
+                        tournaments: {
+                            eventId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** @enum {string} */
+                            status: "SETUP" | "RUNNING" | "FINISHED";
+                        }[];
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            events: number;
+                            wins: number;
+                            history: {
+                                eventId: string;
+                                points: number;
+                                counted: boolean;
+                            }[];
                         }[];
                     };
                 };
@@ -7514,165 +9953,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    BillingController_visits: {
-        parameters: {
-            query?: {
-                month?: string;
-            };
-            header?: never;
-            path: {
-                venueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        month: string;
-                        pricePerVisitCents: number | null;
-                        visits: {
-                            id: string;
-                            /** Format: date */
-                            businessDate: string;
-                            pseudo: string | null;
-                            /** @enum {string} */
-                            source: "QR_SCAN" | "CHECK_IN";
-                            priceCents: number | null;
-                            /** @enum {string} */
-                            status: "VALID" | "DISPUTED" | "CANCELLED";
-                            disputeReason: string | null;
-                            disputeRefused: string | null;
-                        }[];
-                        validCount: number;
-                        disputedCount: number;
-                        totalCents: number;
-                    };
-                };
-            };
-        };
-    };
-    BillingController_dispute: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                venueId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason: string;
-                };
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    BillingController_disputes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        id: string;
-                        /** Format: date */
-                        businessDate: string;
-                        venueName: string;
-                        pseudo: string | null;
-                        /** @enum {string} */
-                        source: "QR_SCAN" | "CHECK_IN";
-                        priceCents: number | null;
-                        disputeReason: string | null;
-                        /** Format: date-time */
-                        disputedAt: string | null;
-                    }[];
-                };
-            };
-        };
-    };
-    BillingController_decide: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    status: "VALID" | "CANCELLED";
-                    reason: string;
-                };
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    XpController_mine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        xp: number;
-                        level: number;
-                        name: string;
-                        current: number;
-                        max: number;
-                        recent: {
-                            id: string;
-                            amount: number;
-                            bonuses: "PARTNER"[];
-                            label: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                    };
-                };
             };
         };
     };
@@ -9354,114 +11634,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    CheckinController_token: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        token: string;
-                        /** Format: date-time */
-                        expiresAt: string;
-                        code: string;
-                    };
-                };
-            };
-        };
-    };
-    CheckinController_scan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                venueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    token: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        pseudo: string | null;
-                        minor: boolean;
-                        perk: string | null;
-                        alreadyScanned: boolean;
-                    };
-                };
-            };
-        };
-    };
-    CheckinController_perk: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                venueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        luckoPerk: string | null;
-                    };
-                };
-            };
-        };
-    };
-    CheckinController_setPerk: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                venueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    luckoPerk: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        luckoPerk: string | null;
-                    };
-                };
             };
         };
     };

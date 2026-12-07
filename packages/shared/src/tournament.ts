@@ -154,7 +154,8 @@ function random(seed: string) {
   }
 }
 
-function shuffle<T>(items: T[], seed: string) {
+/** Mélange reproductible (Fisher-Yates sur la graine). */
+export function seededShuffle<T>(items: T[], seed: string) {
   const rand = random(seed)
   const out = [...items]
   for (let i = out.length - 1; i > 0; i--) {
@@ -200,14 +201,14 @@ export function pairSwissRound(
   const active = players.filter((p) => !p.dropped)
   const ranked =
     round === 1 || matches.length === 0
-      ? shuffle(
+      ? seededShuffle(
           active.map((p) => p.id),
           `${seed}:${round}`,
         )
       : (() => {
           // Mélange d'abord, puis tri stable par points : l'ordre dans un groupe de points est tiré au sort
           const points = new Map(standings(players, matches).map((s) => [s.id, s.points]))
-          return shuffle(
+          return seededShuffle(
             active.map((p) => p.id),
             `${seed}:${round}`,
           ).sort((x, y) => (points.get(y) ?? 0) - (points.get(x) ?? 0))

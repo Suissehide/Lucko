@@ -1,10 +1,14 @@
 import {
   decklistSchema,
+  podResultSchema,
   roundTimerSchema,
+  tournamentConfirmSchema,
   tournamentOrgaSchema,
+  tournamentPenaltySchema,
   tournamentPlayerUpdateSchema,
   tournamentPlayerViewSchema,
   tournamentQrCheckInSchema,
+  tournamentReportSchema,
   tournamentResultSchema,
   tournamentSettingsSchema,
   tournamentTvSchema,
@@ -96,7 +100,31 @@ export class VenueTournamentsController {
     return this.tournaments.setResult(venueId, eventId, matchId, body)
   }
 
-  /** Ronde suivante. 409 : résultats manquants, ou dernière ronde jouée. */
+  /** Pod Commander : places de chaque siège, ou partie nulle. */
+  @Put('pods/:podId')
+  @ZodResponse(tournamentOrgaSchema)
+  podResult(
+    @Param('venueId') venueId: string,
+    @Param('eventId') eventId: string,
+    @Param('podId') podId: string,
+    @ZodBody(podResultSchema) body: z.output<typeof podResultSchema>,
+  ) {
+    return this.tournaments.setPodResult(venueId, eventId, podId, body)
+  }
+
+  /** Pénalité : avertissement, perte de manche, perte du match (table perdue), disqualification. */
+  @Post('penalties')
+  @ZodResponse(tournamentOrgaSchema, 201)
+  penalty(
+    @Param('venueId') venueId: string,
+    @Param('eventId') eventId: string,
+    @ZodBody(tournamentPenaltySchema) body: z.output<typeof tournamentPenaltySchema>,
+    @CurrentUser() user: User,
+  ) {
+    return this.tournaments.penalty(venueId, eventId, user, body)
+  }
+
+  /** Ronde suivante (suisse, top 8, tour de bracket, pods). 409 : résultats manquants, ou fin. */
   @Post('rounds/next')
   @ZodResponse(tournamentOrgaSchema, 201)
   next(@Param('venueId') venueId: string, @Param('eventId') eventId: string) {
@@ -151,6 +179,28 @@ export class TournamentsController {
     @CurrentUser() user: User,
   ) {
     return this.tournaments.setDecklist(id, user, decklist)
+  }
+
+  /** Déclarer le score de ma table : validé quand l'adversaire dit la même chose. */
+  @Post('report')
+  @ZodResponse(tournamentPlayerViewSchema, 201)
+  report(
+    @Param('id') id: string,
+    @ZodBody(tournamentReportSchema) body: z.output<typeof tournamentReportSchema>,
+    @CurrentUser() user: User,
+  ) {
+    return this.tournaments.report(id, user, body)
+  }
+
+  /** Confirmer le score déclaré par mon adversaire, ou le contester. */
+  @Post('confirm')
+  @ZodResponse(tournamentPlayerViewSchema, 201)
+  confirm(
+    @Param('id') id: string,
+    @ZodBody(tournamentConfirmSchema) { agree }: z.output<typeof tournamentConfirmSchema>,
+    @CurrentUser() user: User,
+  ) {
+    return this.tournaments.confirm(id, user, agree)
   }
 
   /** Abandonner : je finis ma ronde, puis je ne suis plus apparié. */

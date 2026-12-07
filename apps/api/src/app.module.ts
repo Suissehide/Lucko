@@ -13,6 +13,7 @@ import { FeedbackModule } from './feedback/feedback.module'
 import { GamesModule } from './games/games.module'
 import { HealthModule } from './health/health.module'
 import { JobsModule } from './jobs/jobs.module'
+import { LeaguesModule } from './leagues/leagues.module'
 import { MailModule } from './mail/mail.module'
 import { ModerationModule } from './moderation/moderation.module'
 import { PlayIntentsModule } from './play-intents/play-intents.module'
@@ -45,6 +46,7 @@ import { WaitlistModule } from './waitlist/waitlist.module'
     VenuesModule,
     EventsModule,
     TournamentsModule,
+    LeaguesModule,
     WaitlistModule,
     ModerationModule,
     FeedbackModule,
