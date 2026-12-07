@@ -80,6 +80,8 @@ export const adminDashboardSchema = z.object({
   disputedVisits: z.number().int(),
   /** Retours utilisateurs pas encore lus (LKO-166). */
   newFeedback: z.number().int(),
+  /** Demandes « C'est mon lieu » à vérifier (LKO-173). */
+  pendingClaims: z.number().int(),
   oldestReportAt: isoDateTime.nullable(),
   oldestAvatarAt: isoDateTime.nullable(),
   /** Les 3 premiers lieux en attente. */

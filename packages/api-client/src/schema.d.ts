@@ -4904,6 +4904,7 @@ export interface operations {
                         disputedResults: number;
                         disputedVisits: number;
                         newFeedback: number;
+                        pendingClaims: number;
                         /** Format: date-time */
                         oldestReportAt: string | null;
                         /** Format: date-time */

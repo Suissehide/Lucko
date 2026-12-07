@@ -31,6 +31,7 @@ import {
   openVenueBilling,
   openVenueDisputes,
   openVenuePerk,
+  openVenueStaff,
   openXp,
 } from '@/lib/navigation'
 import { placeLine, rankProps, vibeLabels, visibleAvatar } from '@/lib/profile'
@@ -132,6 +133,13 @@ export default function ProfileScreen() {
             title: venue.name,
             subtitle: 'Publier et gérer les événements',
             onPress: () => openManageVenue(venue.id),
+          },
+          // Équipe du lieu (LKO-169) : ajouter le staff, changer les rôles
+          {
+            key: `${venue.id}-staff`,
+            title: venue.name,
+            subtitle: 'Gérer l’équipe du lieu',
+            onPress: () => openVenueStaff(venue.id),
           },
         ]
       : []),

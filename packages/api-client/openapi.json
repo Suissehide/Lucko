@@ -10911,6 +10911,11 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "pendingClaims": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "oldestReportAt": {
                       "nullable": true,
                       "type": "string",
@@ -10939,6 +10944,7 @@
                     "disputedResults",
                     "disputedVisits",
                     "newFeedback",
+                    "pendingClaims",
                     "oldestReportAt",
                     "oldestAvatarAt",
                     "pendingVenueNames"
