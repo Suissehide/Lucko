@@ -23,7 +23,7 @@ import { useLocalSearchParams } from 'expo-router'
 import { UserPlus } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { DetailScreen } from '@/components/DetailScreen'
+import { VenueScreen } from '@/components/venue/VenueScreen'
 import { useAppForm } from '@/hooks/formConfig'
 import { goBack } from '@/lib/navigation'
 import { useMeQuery } from '@/queries/useMe'
@@ -38,19 +38,10 @@ const ROLE_OPTIONS = VENUE_STAFF_ROLES.map((key) => ({ key, label: VENUE_STAFF_R
 export default function VenueStaffScreen() {
   const { venueId } = useLocalSearchParams<{ venueId: string }>()
   const me = useMeQuery({ required: true })
-  const venue = me?.venues.find((v) => v.id === venueId)
   const staff = useVenueStaffQuery(venueId)
   const { setRole, remove, leave } = useVenueStaffMutations(venueId)
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<VenueStaffMember | null>(null)
-
-  if (me && venue?.role !== 'MANAGER') {
-    return (
-      <DetailScreen title="Équipe">
-        <Banner tone="err" message="Réservé au gérant du lieu." />
-      </DetailScreen>
-    )
-  }
 
   const error = setRole.error ?? remove.error ?? leave.error
   const resetErrors = () => {
@@ -67,7 +58,7 @@ export default function VenueStaffScreen() {
   }
 
   return (
-    <DetailScreen title={venue?.name ?? 'Équipe'}>
+    <VenueScreen venueId={venueId} section="staff">
       <PageTitle eyebrow="Espace gérant" title="Équipe" />
 
       {adding ? (
@@ -161,7 +152,7 @@ export default function VenueStaffScreen() {
         onConfirm={confirmRemove}
         onCancel={() => setRemoving(null)}
       />
-    </DetailScreen>
+    </VenueScreen>
   )
 }
 

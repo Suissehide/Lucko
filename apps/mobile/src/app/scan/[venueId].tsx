@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useLocalSearchParams } from 'expo-router'
 import { useRef, useState } from 'react'
 import { View } from 'react-native'
-import { DetailScreen } from '@/components/DetailScreen'
+import { VenueScreen } from '@/components/venue/VenueScreen'
 import { useScanMutation } from '@/queries/useCheckin'
 import { useMeQuery } from '@/queries/useMe'
 
@@ -32,8 +32,9 @@ export default function ScanScreen() {
   }
 
   return (
-    <DetailScreen
-      title="Scanner un QR Lucko"
+    <VenueScreen
+      venueId={venueId}
+      section="scan"
       footer={busy && !scan.isPending ? <Button label="Scanner le suivant" onPress={next} /> : null}
     >
       <Typography variant="h1">Scanner un QR Lucko</Typography>
@@ -119,6 +120,6 @@ export default function ScanScreen() {
           ) : null}
         </View>
       ) : null}
-    </DetailScreen>
+    </VenueScreen>
   )
 }
