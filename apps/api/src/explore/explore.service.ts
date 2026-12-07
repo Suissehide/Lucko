@@ -281,8 +281,15 @@ export class ExploreService {
     })
     if (!venue) throw new NotFoundException('Lieu introuvable')
     const closures = venue.closures.map(closureRange)
+    const follow = viewer
+      ? await this.prisma.venueFollow.findUnique({
+          where: { userId_venueId: { userId: viewer.id, venueId: venue.id } },
+          select: { venueId: true },
+        })
+      : null
     return {
       ...venue,
+      following: follow !== null,
       ...openingStatus(venue.openingHours, closures, now),
       closures,
       accessibility: accessibilityItemSchema.array().parse(venue.accessibility),

@@ -54,6 +54,19 @@ export const VENUE = {
   GET: 'venue',
 } as const
 
+/** Lieux suivis (LKO-63) et « Remplir ce soir » (LKO-93). */
+export const VENUE_FOLLOW = {
+  MINE: 'followed_venues',
+  FOLLOW: 'follow_venue',
+  NOTIFY: 'follow_venue_notify',
+} as const
+
+export const FILL_TONIGHT = {
+  GET: 'fill_tonight',
+  PREVIEW: 'fill_tonight_preview',
+  SEND: 'fill_tonight_send',
+} as const
+
 /** Équipe du lieu (LKO-169) et « C'est mon lieu » (LKO-172). */
 export const VENUE_STAFF = {
   LIST: 'venue_staff',

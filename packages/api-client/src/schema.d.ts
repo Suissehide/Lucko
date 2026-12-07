@@ -1124,6 +1124,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/followed-venues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueFollowsController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueFollowsController_follow"];
+        delete: operations["VenueFollowsController_unfollow"];
+        options?: never;
+        head?: never;
+        patch: operations["VenueFollowsController_update"];
+        trace?: never;
+    };
+    "/venues/{venueId}/fill-tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FillTonightController_view"];
+        put?: never;
+        post: operations["FillTonightController_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/fill-tonight/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FillTonightController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/waitlist": {
         parameters: {
             query?: never;
@@ -3071,6 +3135,7 @@ export interface operations {
                                 max: number;
                             } | null;
                         }[];
+                        following: boolean;
                     };
                 };
             };
@@ -4201,6 +4266,7 @@ export interface operations {
                         };
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
+                        fillTonight: boolean;
                     };
                 };
             };
@@ -4394,6 +4460,7 @@ export interface operations {
                         };
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
+                        fillTonight: boolean;
                     };
                 };
             };
@@ -4448,6 +4515,7 @@ export interface operations {
                         };
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
+                        fillTonight: boolean;
                     };
                 };
             };
@@ -8655,6 +8723,277 @@ export interface operations {
                                 counted: boolean;
                             }[];
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueFollowsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        city: string;
+                        quarter: string | null;
+                        isPartner: boolean;
+                        notifyPush: boolean;
+                        upcomingEventCount: number;
+                    }[];
+                };
+            };
+        };
+    };
+    VenueFollowsController_follow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        following: boolean;
+                        notifyPush: boolean;
+                    };
+                };
+            };
+        };
+    };
+    VenueFollowsController_unfollow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        following: boolean;
+                        notifyPush: boolean;
+                    };
+                };
+            };
+        };
+    };
+    VenueFollowsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    notifyPush: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        following: boolean;
+                        notifyPush: boolean;
+                    };
+                };
+            };
+        };
+    };
+    FillTonightController_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        date: string;
+                        tonight: {
+                            id: string;
+                            eventId: string;
+                            date: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            games: {
+                                id: string;
+                                name: string;
+                            }[];
+                            places: number;
+                            message: string;
+                            perk: string | null;
+                            recipients: number;
+                            registered: number;
+                            checkedIn: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        } | null;
+                        followers: number;
+                        games: {
+                            id: string;
+                            name: string;
+                        }[];
+                        defaultPerk: string | null;
+                        history: {
+                            id: string;
+                            eventId: string;
+                            date: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            games: {
+                                id: string;
+                                name: string;
+                            }[];
+                            places: number;
+                            message: string;
+                            perk: string | null;
+                            recipients: number;
+                            registered: number;
+                            checkedIn: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    FillTonightController_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    gameIds?: string[];
+                    startTime: string;
+                    /** @default null */
+                    endTime?: string | null;
+                    places: number;
+                    message: string;
+                    /** @default null */
+                    perk?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        eventId: string;
+                        date: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        games: {
+                            id: string;
+                            name: string;
+                        }[];
+                        places: number;
+                        message: string;
+                        perk: string | null;
+                        recipients: number;
+                        registered: number;
+                        checkedIn: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+        };
+    };
+    FillTonightController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    gameIds?: string[];
+                    startTime: string;
+                    /** @default null */
+                    endTime?: string | null;
+                    places: number;
+                    message: string;
+                    /** @default null */
+                    perk?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        nearby: number;
+                        followers: number;
+                        total: number;
                     };
                 };
             };

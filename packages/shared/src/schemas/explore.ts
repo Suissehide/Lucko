@@ -148,6 +148,8 @@ export const eventDetailSchema = z.object({
   }),
   /** Inscription du joueur connecté ; null s'il n'est pas inscrit ou pas connecté. */
   myRegistration: z.enum(REGISTRATION_STATUSES).nullable(),
+  /** Soirée ouverte par « Remplir ce soir » (LKO-93) : bouton « J'y vais ». */
+  fillTonight: z.boolean(),
 })
 
 /** Date locale « 2026-11-01 » (fermetures). */
@@ -213,6 +215,8 @@ export const venueDetailSchema = venueListItemSchema
       }),
     ),
     rooms: z.array(roomListItemSchema.omit({ venue: true, home: true })),
+    /** Le joueur connecté suit ce lieu (LKO-63) ; false sans compte. */
+    following: z.boolean(),
   })
 
 export type EventDetail = z.input<typeof eventDetailSchema>

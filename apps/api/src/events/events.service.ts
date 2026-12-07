@@ -37,6 +37,7 @@ export class EventsService {
           },
         },
         series: { select: { rrule: true, startDate: true } },
+        fillCampaign: { select: { id: true } },
         _count: { select: registered },
         // Sans joueur connecté, aucun id ne correspond : liste vide
         registrations: { where: { userId: userId ?? '' }, select: { status: true } },
@@ -50,6 +51,7 @@ export class EventsService {
       _count,
       registrations,
       series,
+      fillCampaign,
       venue: { staff: _staff, ...venue },
       ...rest
     } = event
@@ -61,6 +63,7 @@ export class EventsService {
       recurrenceLabel: series ? (seriesView(series)?.label ?? null) : null,
       registeredCount: _count.registrations,
       myRegistration: mine && mine !== 'CANCELLED' ? mine : null,
+      fillTonight: fillCampaign !== null,
     }
   }
 

@@ -29,5 +29,6 @@ SELECT source_name, source_output->>'message', created_on FROM pgboss.job WHERE 
 | `play-intents-room-opened` | création de room | tout de suite | play-intents (LKO-17) |
 | `play-intents-purge` | cron | 4 h chaque nuit | play-intents (LKO-17) |
 | `events-materialize` | cron | 4 h chaque nuit | events (LKO-61) |
+| `venues.announce-events` | publication d'un événement | 1 min plus tard, puis au plus une fois par heure et par lieu | venue-follows (LKO-63) |
 
 Les tâches des fonctionnalités à venir (évaluations LKO-84, facturation LKO-96, saisons LKO-91, purge des messages LKO-82) arrivent avec leur ticket ; ajouter alors leur ligne ici.
