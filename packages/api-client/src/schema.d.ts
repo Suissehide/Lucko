@@ -340,6 +340,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/venues/{venueId}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueStaffController_list"];
+        put?: never;
+        post: operations["VenueStaffController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/staff/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["VenueStaffController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["VenueStaffController_setRole"];
+        trace?: never;
+    };
+    "/venues/{venueId}/staff/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueStaffController_leave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueStaffController_myClaim"];
+        put?: never;
+        post: operations["VenueStaffController_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{id}": {
         parameters: {
             query?: never;
@@ -1218,6 +1282,70 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["AdminFeedbackController_update"];
+        trace?: never;
+    };
+    "/admin/venues/{id}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVenueStaffController_list"];
+        put: operations["AdminVenueStaffController_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/venues/{id}/staff/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminVenueStaffController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/venue-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVenueStaffController_claims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/venue-claims/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminVenueStaffController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/me/chats": {
@@ -2539,6 +2667,230 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: string;
+                    };
+                };
+            };
+        };
+    };
+    VenueStaffController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    }[];
+                };
+            };
+        };
+    };
+    VenueStaffController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pseudo: string;
+                    /** @enum {string} */
+                    role: "MANAGER" | "STAFF";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    };
+                };
+            };
+        };
+    };
+    VenueStaffController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    };
+                };
+            };
+        };
+    };
+    VenueStaffController_setRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "MANAGER" | "STAFF";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    };
+                };
+            };
+        };
+    };
+    VenueStaffController_leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    };
+                };
+            };
+        };
+    };
+    VenueStaffController_myClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        claim: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                            message: string;
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    VenueStaffController_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                    /** @default  */
+                    phone?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED";
+                        message: string;
+                        reason: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        decidedAt: string | null;
                     };
                 };
             };
@@ -4744,7 +5096,7 @@ export interface operations {
                         actions: {
                             id: string;
                             /** @enum {string} */
-                            action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE";
+                            action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE" | "VENUE_STAFF_SET" | "VENUE_STAFF_REMOVE" | "VENUE_CLAIM_DECIDE";
                             targetId: string;
                             target: {
                                 /** @enum {string} */
@@ -4902,7 +5254,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE";
+                        action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE" | "VENUE_STAFF_SET" | "VENUE_STAFF_REMOVE" | "VENUE_CLAIM_DECIDE";
                         targetId: string;
                         target: {
                             /** @enum {string} */
@@ -5716,6 +6068,179 @@ export interface operations {
                             email: string | null;
                             deleted: boolean;
                         };
+                    };
+                };
+            };
+        };
+    };
+    AdminVenueStaffController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    }[];
+                };
+            };
+        };
+    };
+    AdminVenueStaffController_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pseudo: string;
+                    /** @enum {string} */
+                    role: "MANAGER" | "STAFF";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    };
+                };
+            };
+        };
+    };
+    AdminVenueStaffController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        pseudo: string | null;
+                        avatarUrl: string | null;
+                        /** @enum {string} */
+                        role: "MANAGER" | "STAFF";
+                    };
+                };
+            };
+        };
+    };
+    AdminVenueStaffController_claims: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED";
+                        message: string;
+                        reason: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        decidedAt: string | null;
+                        phone: string;
+                        venue: {
+                            id: string;
+                            slug: string;
+                            name: string;
+                            city: string;
+                            managerCount: number;
+                        };
+                        user: {
+                            id: string;
+                            pseudo: string | null;
+                            email: string;
+                        };
+                    }[];
+                };
+            };
+        };
+    };
+    AdminVenueStaffController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    approve: boolean;
+                    /** @default  */
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED";
+                        message: string;
+                        reason: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        decidedAt: string | null;
                     };
                 };
             };

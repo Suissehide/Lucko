@@ -162,7 +162,7 @@ export class AdminService {
       id: u.id,
       label: u.pseudo ?? 'Sans pseudo',
     })
-    const [reports, users, venues, events, games] = await Promise.all([
+    const [reports, users, venues, events, games, claims] = await Promise.all([
       this.prisma.report.findMany({
         where: { id: { in: ids('report') } },
         select: { id: true, target: { select: { id: true, pseudo: true } } },
@@ -190,6 +190,11 @@ export class AdminService {
         },
         select: { id: true, name: true },
       }),
+      // Revendication tranchée (LKO-173) : on montre le lieu
+      this.prisma.venueClaim.findMany({
+        where: { id: { in: ids('claim') } },
+        select: { id: true, venue: { select: { id: true, name: true } } },
+      }),
     ])
     const targets = new Map<string, Target>([
       ...reports.map((r) => [r.id, user(r.target)] as const),
@@ -197,6 +202,7 @@ export class AdminService {
       ...venues.map((v) => [v.id, { type: 'venue', id: v.id, label: v.name }] as const),
       ...events.map((e) => [e.id, { type: 'venue', id: e.venueId, label: e.title }] as const),
       ...games.map((g) => [g.id, { type: 'game', id: g.id, label: g.name }] as const),
+      ...claims.map((c) => [c.id, { type: 'venue', id: c.venue.id, label: c.venue.name }] as const),
     ])
     // Jeu supprimé : son nom reste dans le journal (renvoyé par la suppression)
     for (const a of actions)

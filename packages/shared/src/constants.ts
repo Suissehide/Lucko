@@ -53,6 +53,31 @@ export type UserRole = (typeof USER_ROLES)[number]
 export const VENUE_STAFF_ROLES = ['MANAGER', 'STAFF'] as const
 export type VenueStaffRole = (typeof VENUE_STAFF_ROLES)[number]
 
+export const VENUE_STAFF_ROLE_LABELS: Record<VenueStaffRole, string> = {
+  MANAGER: 'Gérant',
+  STAFF: 'Staff',
+}
+
+/**
+ * Droits par rôle dans l'espace lieu (LKO-170), appliqués par `@VenueRoles` dans l'API.
+ * Affichés au gérant quand il choisit le rôle d'un membre de son équipe.
+ */
+export const VENUE_STAFF_ROLE_RIGHTS: Record<VenueStaffRole, string> = {
+  MANAGER:
+    'Publie les événements, modifie l’avantage Lucko, voit la facture et gère l’équipe, en plus de tout ce que fait le staff.',
+  STAFF: 'Scanne les QR Lucko, pointe les présents du soir et tranche les résultats contestés.',
+}
+
+/** Demande « C'est mon lieu » (enum Prisma VenueClaimStatus, LKO-172). */
+export const VENUE_CLAIM_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const
+export type VenueClaimStatus = (typeof VENUE_CLAIM_STATUSES)[number]
+
+export const VENUE_CLAIM_STATUS_LABELS: Record<VenueClaimStatus, string> = {
+  PENDING: 'En attente',
+  APPROVED: 'Acceptée',
+  REJECTED: 'Refusée',
+}
+
 /** Sujets de notifications push (enum Prisma NotificationTopic), que le joueur peut couper un par un. */
 export const NOTIFICATION_TOPICS = ['ROOMS', 'MESSAGES', 'VENUES', 'GAMES'] as const
 export type NotificationTopic = (typeof NOTIFICATION_TOPICS)[number]
@@ -304,6 +329,9 @@ export const ADMIN_ACTION_KINDS = [
   'RESULT_DECIDE',
   'RESULT_VOID',
   'FEEDBACK_UPDATE',
+  'VENUE_STAFF_SET',
+  'VENUE_STAFF_REMOVE',
+  'VENUE_CLAIM_DECIDE',
 ] as const
 export type AdminActionKind = (typeof ADMIN_ACTION_KINDS)[number]
 
@@ -329,6 +357,9 @@ export const ADMIN_ACTION_LABELS: Record<AdminActionKind, string> = {
   RESULT_DECIDE: 'Résultat contesté tranché',
   RESULT_VOID: 'Résultat annulé',
   FEEDBACK_UPDATE: 'Retour traité',
+  VENUE_STAFF_SET: 'Compte rattaché à un lieu',
+  VENUE_STAFF_REMOVE: 'Compte détaché d’un lieu',
+  VENUE_CLAIM_DECIDE: 'Revendication de lieu tranchée',
 }
 
 /** Suspension : 1 jour à 1 an, ou définitive. */

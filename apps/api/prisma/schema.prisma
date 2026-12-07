@@ -68,6 +68,8 @@ model User {
   visits             Visit[]
   xpEvents           XpEvent[]
   staffOf            VenueStaff[]
+  venueClaims        VenueClaim[]         @relation("VenueClaimUser")
+  venueClaimsDecided VenueClaim[]         @relation("VenueClaimDecidedBy")
   eventRegistrations EventRegistration[]
   sessions           Session[]
   accounts           Account[]
@@ -355,6 +357,7 @@ model Venue {
   updatedAt                  DateTime                               @updatedAt
 
   staff        VenueStaff[]
+  claims       VenueClaim[]
   rooms        Room[]
   events       Event[]
   eventSeries  EventSeries[]
@@ -430,6 +433,36 @@ model VenueStaff {
   role    VenueStaffRole @default(STAFF)
 
   @@id([userId, venueId])
+}
+
+/// « C'est mon lieu » (LKO-172) : un joueur demande à gérer une fiche ; un admin accepte ou refuse (LKO-173).
+enum VenueClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Demande de gestion d'un lieu. Une seule demande en attente par joueur et par lieu (index partiel en SQL).
+model VenueClaim {
+  id          String           @id @default(cuid())
+  venueId     String
+  venue       Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User             @relation("VenueClaimUser", fields: [userId], references: [id], onDelete: Cascade)
+  status      VenueClaimStatus @default(PENDING)
+  /// Qui est le joueur dans ce lieu, comment le vérifier
+  message     String
+  phone       String           @default("")
+  /// Motif d'un refus, montré au joueur
+  reason      String           @default("")
+  decidedById String?
+  decidedBy   User?            @relation("VenueClaimDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId, venueId])
 }
 
 // ---------- Rooms ----------
@@ -913,6 +946,9 @@ enum AdminActionKind {
   RESULT_DECIDE
   RESULT_VOID
   FEEDBACK_UPDATE
+  VENUE_STAFF_SET
+  VENUE_STAFF_REMOVE
+  VENUE_CLAIM_DECIDE
 }
 
 /// Journal d'audit : chaque action d'un admin (qui, quoi, quand, cible, motif). Jamais modifié ni supprimé.
