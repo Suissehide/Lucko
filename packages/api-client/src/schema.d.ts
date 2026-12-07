@@ -628,6 +628,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/venues/{venueId}/tournaments/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueTournamentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VenueTournamentsController_settings"];
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/players/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VenueTournamentsController_player"];
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_qrCheckIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/timer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_timer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/matches/{matchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VenueTournamentsController_result"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/rounds/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_next"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/players/{userId}/drop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_drop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/{venueId}/tournaments/{eventId}/tv-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueTournamentsController_tvToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/tournament": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TournamentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/tournament/decklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["TournamentsController_decklist"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/tournament/drop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TournamentsController_drop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tournaments/tv/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TournamentTvController_tv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/waitlist": {
         parameters: {
             query?: never;
@@ -1198,6 +1422,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminModerationController_rejectAvatar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/venue-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminModerationController_venuePhotos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/venues/{id}/photos/{photoId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminModerationController_approveVenuePhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/venues/{id}/photos/{photoId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminModerationController_rejectVenuePhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3096,6 +3368,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3173,6 +3447,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3246,6 +3522,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3324,6 +3602,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3388,6 +3668,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3458,6 +3740,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3527,6 +3811,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3591,6 +3877,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -3660,6 +3948,8 @@ export interface operations {
                             id: string;
                             url: string;
                             caption: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
                         }[];
                         gameIds: string[];
                     };
@@ -4244,6 +4534,1689 @@ export interface operations {
                             untilDate: string | null;
                         } | null;
                     }[];
+                };
+            };
+        };
+    };
+    VenueTournamentsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    formatId?: string | null;
+                    roundsPlanned?: number | null;
+                    roundMinutes?: number;
+                    ranked?: boolean;
+                    decklistRequired?: boolean;
+                    prizes?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_player: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    checkedIn?: boolean;
+                    paid?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_qrCheckIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_timer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "pause" | "resume" | "add" | "restart";
+                    minutes?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    winsA: number;
+                    winsB: number;
+                    draws: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_next: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_drop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    VenueTournamentsController_tvToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        formatId: string | null;
+                        roundsPlanned: number | null;
+                        decklistRequired: boolean;
+                        formats: {
+                            id: string;
+                            label: string;
+                        }[];
+                        capacity: number | null;
+                        tvToken: string;
+                        players: {
+                            id: string;
+                            pseudo: string;
+                            /** @enum {string} */
+                            status: "REGISTERED" | "WAITLISTED";
+                            checkedIn: boolean;
+                            paid: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                        }[];
+                        rounds: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    TournamentsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        decklistRequired: boolean;
+                        me: {
+                            checkedIn: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                            match: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    TournamentsController_decklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    decklist: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        decklistRequired: boolean;
+                        me: {
+                            checkedIn: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                            match: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    TournamentsController_drop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                        decklistRequired: boolean;
+                        me: {
+                            checkedIn: boolean;
+                            decklist: string | null;
+                            dropped: boolean;
+                            match: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    TournamentTvController_tv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        eventId: string;
+                        title: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** @enum {string} */
+                        status: "SETUP" | "RUNNING" | "FINISHED";
+                        format: string | null;
+                        ranked: boolean;
+                        prizes: string | null;
+                        roundMinutes: number;
+                        roundsTotal: number;
+                        currentRound: {
+                            number: number;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            pausedRemainingSec: number | null;
+                            finished: boolean;
+                            matches: {
+                                id: string;
+                                table: number;
+                                a: {
+                                    id: string;
+                                    pseudo: string;
+                                };
+                                b: {
+                                    id: string;
+                                    pseudo: string;
+                                } | null;
+                                winsA: number | null;
+                                winsB: number | null;
+                                draws: number;
+                                validated: boolean;
+                            }[];
+                        } | null;
+                        standings: {
+                            rank: number;
+                            id: string;
+                            pseudo: string;
+                            points: number;
+                            wins: number;
+                            losses: number;
+                            draws: number;
+                            omwp: number;
+                            gwp: number;
+                            ogwp: number;
+                            dropped: boolean;
+                        }[];
+                    };
                 };
             };
         };
@@ -5727,6 +7700,7 @@ export interface operations {
                         disputedVisits: number;
                         newFeedback: number;
                         pendingClaims: number;
+                        pendingVenuePhotos: number;
                         /** Format: date-time */
                         oldestReportAt: string | null;
                         /** Format: date-time */
@@ -5919,7 +7893,7 @@ export interface operations {
                         actions: {
                             id: string;
                             /** @enum {string} */
-                            action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE" | "VENUE_STAFF_SET" | "VENUE_STAFF_REMOVE" | "VENUE_CLAIM_DECIDE";
+                            action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_PHOTO_APPROVE" | "VENUE_PHOTO_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE" | "VENUE_STAFF_SET" | "VENUE_STAFF_REMOVE" | "VENUE_CLAIM_DECIDE";
                             targetId: string;
                             target: {
                                 /** @enum {string} */
@@ -6060,6 +8034,80 @@ export interface operations {
             };
         };
     };
+    AdminModerationController_venuePhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        url: string;
+                        venue: {
+                            id: string;
+                            name: string;
+                        };
+                        /** Format: date-time */
+                        submittedAt: string;
+                    }[];
+                };
+            };
+        };
+    };
+    AdminModerationController_approveVenuePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminModerationController_rejectVenuePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminModerationController_actions: {
         parameters: {
             query?: never;
@@ -6077,7 +8125,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE" | "VENUE_STAFF_SET" | "VENUE_STAFF_REMOVE" | "VENUE_CLAIM_DECIDE";
+                        action: "REPORT_DISMISS" | "REPORT_WARN" | "REPORT_SUSPEND" | "USER_SUSPEND" | "USER_UNSUSPEND" | "AVATAR_APPROVE" | "AVATAR_REJECT" | "VENUE_PHOTO_APPROVE" | "VENUE_PHOTO_REJECT" | "VENUE_CREATE" | "VENUE_UPDATE" | "EVENT_CREATE" | "EVENT_UPDATE" | "EVENT_CANCEL" | "EVENT_HIDE" | "GAME_MERGE" | "GAME_CREATE" | "GAME_UPDATE" | "GAME_DELETE" | "VISIT_DECIDE" | "RESULT_DECIDE" | "RESULT_VOID" | "FEEDBACK_UPDATE" | "VENUE_STAFF_SET" | "VENUE_STAFF_REMOVE" | "VENUE_CLAIM_DECIDE";
                         targetId: string;
                         target: {
                             /** @enum {string} */

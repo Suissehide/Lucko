@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  AVATAR_STATUSES,
   CLOSURE_KINDS,
   EVENT_TYPES,
   REGISTRATION_MODES,
@@ -126,7 +127,15 @@ export const venueManageSchema = z.object({
       closesAtMinute: minute.nullable(),
     }),
   ),
-  photos: z.array(z.object({ id: z.string(), url: z.string(), caption: z.string().nullable() })),
+  /** `PENDING` : en attente d'un admin, pas encore visible des joueurs ; `REJECTED` : retirée. */
+  photos: z.array(
+    z.object({
+      id: z.string(),
+      url: z.string(),
+      caption: z.string().nullable(),
+      status: z.enum(AVATAR_STATUSES),
+    }),
+  ),
   gameIds: z.array(z.string()),
 })
 export type VenueManage = z.input<typeof venueManageSchema>

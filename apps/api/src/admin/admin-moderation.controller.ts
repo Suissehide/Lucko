@@ -11,6 +11,7 @@ import {
   adminUserQuerySchema,
   ageOn,
   pendingAvatarSchema,
+  pendingVenuePhotoSchema,
   type ReportResolution,
   resolveReportSchema,
   suspendSchema,
@@ -134,6 +135,7 @@ export class AdminModerationController {
       disputedVisits,
       newFeedback,
       pendingClaims,
+      pendingVenuePhotos,
     ] = await Promise.all([
       this.prisma.report.findMany({
         where: { resolvedAt: null },
@@ -156,6 +158,7 @@ export class AdminModerationController {
       this.prisma.visit.count({ where: { status: 'DISPUTED' } }),
       this.prisma.feedback.count({ where: { status: 'NEW' } }),
       this.prisma.venueClaim.count({ where: { status: 'PENDING' } }),
+      this.prisma.venuePhoto.count({ where: { status: 'PENDING' } }),
     ])
     return {
       openReports: open.length,
@@ -167,6 +170,7 @@ export class AdminModerationController {
       disputedVisits,
       newFeedback,
       pendingClaims,
+      pendingVenuePhotos,
       oldestReportAt: open[0]?.createdAt ?? null,
       oldestAvatarAt: oldestAvatar?.updatedAt ?? null,
       pendingVenueNames: pendingVenues.slice(0, 3).map((v) => v.name),
@@ -375,6 +379,55 @@ export class AdminModerationController {
     })
     if (!count) throw new NotFoundException('Aucune photo en attente pour ce joueur')
     if (status === 'REJECTED') await this.storage.remove(pending?.avatarUrl ?? null)
+  }
+
+  /** Photos de lieux à valider (envoyées par les gérants, analyse incertaine ou indisponible). */
+  @Get('venue-photos')
+  @Admin()
+  @ZodResponse(z.array(pendingVenuePhotoSchema))
+  async venuePhotos() {
+    const photos = await this.prisma.venuePhoto.findMany({
+      where: { status: 'PENDING' },
+      orderBy: { createdAt: 'asc' },
+      take: QUEUE_LIMIT,
+      select: { id: true, url: true, createdAt: true, venue: { select: { id: true, name: true } } },
+    })
+    return photos.map(({ createdAt, ...photo }) => ({ ...photo, submittedAt: createdAt }))
+  }
+
+  /** `:id` = le lieu. Approuvée, la photo apparaît sur la fiche publique. */
+  @Post('venues/:id/photos/:photoId/approve')
+  @Admin('VENUE_PHOTO_APPROVE')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async approveVenuePhoto(@Param('id') id: string, @Param('photoId') photoId: string) {
+    await this.reviewVenuePhoto(id, photoId, 'APPROVED')
+  }
+
+  /** Refusée, la photo est supprimée du lieu et du stockage. */
+  @Post('venues/:id/photos/:photoId/reject')
+  @Admin('VENUE_PHOTO_REJECT')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async rejectVenuePhoto(
+    @Param('id') id: string,
+    @Param('photoId') photoId: string,
+    @ZodBody(adminReasonSchema) _body: z.output<typeof adminReasonSchema>,
+  ) {
+    await this.reviewVenuePhoto(id, photoId, 'REJECTED')
+  }
+
+  private async reviewVenuePhoto(venueId: string, id: string, status: 'APPROVED' | 'REJECTED') {
+    const photo = await this.prisma.venuePhoto.findFirst({
+      where: { id, venueId, status: 'PENDING' },
+    })
+    if (!photo) throw new NotFoundException('Aucune photo en attente pour ce lieu')
+    if (status === 'APPROVED') {
+      await this.prisma.venuePhoto.update({ where: { id }, data: { status } })
+      return
+    }
+    await this.prisma.venuePhoto.delete({ where: { id } })
+    await this.storage.remove(photo.url)
   }
 
   /** Journal d'audit : dernières actions des admins. */

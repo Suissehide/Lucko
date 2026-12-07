@@ -314,6 +314,9 @@ function Photos({ venueId, venue }: { venueId: string; venue: VenueManage }) {
                   <TextLink label="Mettre en premier" onPress={() => !busy && toFront(photo.id)} />
                 )}
                 <TextLink label="Retirer" onPress={() => !busy && removePhoto.mutate(photo.id)} />
+                {photo.status === 'PENDING' ? (
+                  <StatusPill tone="warn" label="En attente de validation" />
+                ) : null}
               </View>
             </View>
           ))}

@@ -78,7 +78,11 @@ export const adminSidebarItems = (dashboard?: AdminDashboard): SidebarItem[] => 
     badge: badge(dashboard?.openReports),
     alert: !!dashboard?.minorReports,
   },
-  { key: 'avatars', label: 'Photos de profil', badge: badge(dashboard?.pendingAvatars) },
+  {
+    key: 'avatars',
+    label: 'Photos',
+    badge: badge((dashboard?.pendingAvatars ?? 0) + (dashboard?.pendingVenuePhotos ?? 0)),
+  },
   { key: 'users', label: 'Joueurs', badge: badge(dashboard?.suspendedPlayers) },
   { key: 'results', label: 'Résultats contestés', badge: badge(dashboard?.disputedResults) },
   { key: 'visits', label: 'Venues contestées', badge: badge(dashboard?.disputedVisits) },
@@ -98,7 +102,7 @@ export const ADMIN_TITLES: Record<AdminSection, string> = {
   dashboard: 'Back-office',
   reports: 'Signalements',
   users: 'Joueurs',
-  avatars: 'Photos de profil',
+  avatars: 'Photos à valider',
   results: 'Résultats contestés',
   visits: 'Venues contestées',
   venues: 'Lieux et événements',
@@ -172,10 +176,14 @@ export function queueCards(d: AdminDashboard) {
     },
     {
       key: 'avatars',
-      value: d.pendingAvatars,
+      value: d.pendingAvatars + d.pendingVenuePhotos,
       label: 'Photos à valider',
       color: colors.event,
-      note: d.oldestAvatarAt ? `La plus ancienne : ${formatAgo(d.oldestAvatarAt)}` : 'File vide',
+      note: d.pendingVenuePhotos
+        ? `Dont ${d.pendingVenuePhotos} de lieu${d.pendingVenuePhotos > 1 ? 'x' : ''}`
+        : d.oldestAvatarAt
+          ? `La plus ancienne : ${formatAgo(d.oldestAvatarAt)}`
+          : 'File vide',
     },
     {
       key: 'venues',
@@ -242,6 +250,8 @@ const ACTION_GROUP: Record<AdminActionKind, Exclude<JournalFilter, 'all'>> = {
   USER_UNSUSPEND: 'moderation',
   AVATAR_APPROVE: 'photos',
   AVATAR_REJECT: 'photos',
+  VENUE_PHOTO_APPROVE: 'photos',
+  VENUE_PHOTO_REJECT: 'photos',
   VENUE_CREATE: 'catalogue',
   VENUE_UPDATE: 'catalogue',
   EVENT_CREATE: 'catalogue',
@@ -273,6 +283,8 @@ export const ACTION_COLOR: Record<AdminActionKind, string> = {
   USER_UNSUSPEND: colors.venue,
   AVATAR_APPROVE: colors.venue,
   AVATAR_REJECT: colors.room,
+  VENUE_PHOTO_APPROVE: colors.venue,
+  VENUE_PHOTO_REJECT: colors.room,
   VENUE_CREATE: colors.venue,
   VENUE_UPDATE: colors.event,
   EVENT_CREATE: colors.event,

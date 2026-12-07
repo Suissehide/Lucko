@@ -18,7 +18,12 @@ import { useWindowDimensions, View } from 'react-native'
 import { VenueScreen } from '@/components/venue/VenueScreen'
 import { shortDay } from '@/lib/explore'
 import { openEvent, openFeedback, openRoom } from '@/lib/navigation'
-import { openVenueSection, VENUE_SECTIONS, venueSections } from '@/lib/venueSpace'
+import {
+  openVenueSection,
+  openVenueTournament,
+  VENUE_SECTIONS,
+  venueSections,
+} from '@/lib/venueSpace'
 import { useMeQuery } from '@/queries/useMe'
 import { useVenueTonightQuery } from '@/queries/useVenueManage'
 
@@ -134,7 +139,11 @@ export default function VenueTonightScreen() {
                     inset={16}
                     title={`${formatHour(event.startsAt)} · ${event.title}`}
                     subtitle={`${EVENT_TYPE_LABELS[event.type]} · ${eventLine(event)}`}
-                    onPress={() => openEvent(event.id)}
+                    onPress={() =>
+                      event.type === 'TOURNAMENT'
+                        ? openVenueTournament(venueId, event.id)
+                        : openEvent(event.id)
+                    }
                     last={i === data.events.length - 1}
                   />
                 ))}

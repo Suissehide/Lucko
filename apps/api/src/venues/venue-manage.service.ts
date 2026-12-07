@@ -10,11 +10,13 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common'
 import { businessDate } from '../checkin/qr.rules'
 import { closureRange } from '../explore/explore.service'
 import type { Prisma } from '../generated/prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
+import { ImageScanService } from '../storage/image-scan.service'
 import { StorageService } from '../storage/storage.service'
 import { imageType } from '../users/avatar.rules'
 import {
@@ -48,7 +50,10 @@ const manageSelect = {
     orderBy: [{ weekday: 'asc' }, { opensAtMinute: 'asc' }],
     select: { weekday: true, opensAtMinute: true, closesAtMinute: true },
   },
-  photos: { orderBy: { order: 'asc' }, select: { id: true, url: true, caption: true } },
+  photos: {
+    orderBy: { order: 'asc' },
+    select: { id: true, url: true, caption: true, status: true },
+  },
   games: { select: { id: true }, orderBy: { name: 'asc' } },
 } satisfies Prisma.VenueSelect
 
@@ -61,6 +66,7 @@ export class VenueManageService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly imageScan: ImageScanService,
   ) {}
 
   async get(venueId: string) {
@@ -135,7 +141,10 @@ export class VenueManageService {
     return this.get(venueId)
   }
 
-  /** Photo envoyée par le gérant (LKO-177) : format lu dans le fichier, 10 au plus, ajoutée en dernier. */
+  /**
+   * Photo envoyée par le gérant (LKO-177) : format lu dans le fichier, 10 au plus, ajoutée en dernier.
+   * Analysée comme un avatar : 422 si refusée d'office ; publique une fois validée.
+   */
   async addPhoto(venueId: string, file: Buffer) {
     await this.venueOrThrow(venueId)
     const type = imageType(file)
@@ -143,12 +152,18 @@ export class VenueManageService {
     const count = await this.prisma.venuePhoto.count({ where: { venueId } })
     const full = photoLimitError(count)
     if (full) throw new ConflictException(full)
+    // Même analyse que les avatars : refusée d'office, ou en attente d'un admin au moindre doute
+    const status = await this.imageScan.verdict(file, type.mime)
+    if (status === 'REJECTED')
+      throw new UnprocessableEntityException(
+        'Cette photo ne respecte pas la charte de la communauté',
+      )
     const url = await this.storage.put(
       `venues/${venueId}/${randomUUID()}.${type.ext}`,
       file,
       type.mime,
     )
-    await this.prisma.venuePhoto.create({ data: { venueId, url, order: count } })
+    await this.prisma.venuePhoto.create({ data: { venueId, url, order: count, status } })
     return this.get(venueId)
   }
 

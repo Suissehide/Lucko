@@ -79,6 +79,24 @@ export const VENUE_MANAGE = {
   TONIGHT: 'venue_tonight',
 } as const
 
+/** Tournois (LKO-65 à 68) : pilotage par le lieu, vue joueur, écran TV. */
+export const TOURNAMENT = {
+  ORGA: 'tournament_orga',
+  PLAYER: 'tournament_player',
+  TV: 'tournament_tv',
+  SETTINGS: 'tournament_settings',
+  PLAYER_UPDATE: 'tournament_player_update',
+  START: 'tournament_start',
+  TIMER: 'tournament_timer',
+  RESULT: 'tournament_result',
+  NEXT: 'tournament_next_round',
+  DROP: 'tournament_drop',
+  CLOSE: 'tournament_close',
+  TV_TOKEN: 'tournament_tv_token',
+  DECKLIST: 'tournament_decklist',
+  MY_DROP: 'tournament_my_drop',
+} as const
+
 /** Back-office : équipe d'un lieu (LKO-168) et revendications (LKO-173). */
 export const ADMIN_VENUE_STAFF = {
   LIST: 'admin_venue_staff',
@@ -135,6 +153,8 @@ export const ADMIN = {
   UNSUSPEND: 'admin_unsuspend',
   AVATARS: 'admin_avatars',
   REVIEW_AVATAR: 'admin_review_avatar',
+  VENUE_PHOTOS: 'admin_venue_photos',
+  REVIEW_VENUE_PHOTO: 'admin_review_venue_photo',
   VENUES: 'admin_venues',
   UPDATE_VENUE: 'admin_update_venue',
   EVENTS: 'admin_events',

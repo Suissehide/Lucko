@@ -21,6 +21,7 @@ import { PushModule } from './push/push.module'
 import { RealtimeModule } from './realtime/realtime.module'
 import { RoomsModule } from './rooms/rooms.module'
 import { StorageModule } from './storage/storage.module'
+import { TournamentsModule } from './tournaments/tournaments.module'
 import { UsersModule } from './users/users.module'
 import { VenuesModule } from './venues/venues.module'
 import { WaitlistModule } from './waitlist/waitlist.module'
@@ -43,6 +44,7 @@ import { WaitlistModule } from './waitlist/waitlist.module'
     ExploreModule,
     VenuesModule,
     EventsModule,
+    TournamentsModule,
     WaitlistModule,
     ModerationModule,
     FeedbackModule,

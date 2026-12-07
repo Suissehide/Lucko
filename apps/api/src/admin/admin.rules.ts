@@ -151,6 +151,8 @@ export const ACTION_TARGET: Record<
   USER_UNSUSPEND: 'user',
   AVATAR_APPROVE: 'user',
   AVATAR_REJECT: 'user',
+  VENUE_PHOTO_APPROVE: 'venue',
+  VENUE_PHOTO_REJECT: 'venue',
   VENUE_CREATE: 'venue',
   VENUE_UPDATE: 'venue',
   EVENT_CREATE: 'venue',
