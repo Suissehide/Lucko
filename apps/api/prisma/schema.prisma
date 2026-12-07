@@ -63,41 +63,44 @@ model User {
   deletedAt         DateTime?
 
   gameProfiles       PlayerGameProfile[]
-  hostedRooms        Room[]               @relation("RoomHost")
+  hostedRooms        Room[]                @relation("RoomHost")
   participations     RoomParticipant[]
   visits             Visit[]
   xpEvents           XpEvent[]
   staffOf            VenueStaff[]
-  venueClaims        VenueClaim[]         @relation("VenueClaimUser")
-  venueClaimsDecided VenueClaim[]         @relation("VenueClaimDecidedBy")
+  venueClaims        VenueClaim[]          @relation("VenueClaimUser")
+  venueClaimsDecided VenueClaim[]          @relation("VenueClaimDecidedBy")
   eventRegistrations EventRegistration[]
   sessions           Session[]
   accounts           Account[]
   /// Jeux joués (LKO-46) ; le niveau par format TCG est dans PlayerGameProfile
-  playedGames        Game[]               @relation("PlayedGames")
-  blocksGiven        Block[]              @relation("BlocksGiven")
-  blocksReceived     Block[]              @relation("BlocksReceived")
-  reportsMade        Report[]             @relation("ReportsMade")
-  reportsReceived    Report[]             @relation("ReportsReceived")
+  playedGames        Game[]                @relation("PlayedGames")
+  blocksGiven        Block[]               @relation("BlocksGiven")
+  blocksReceived     Block[]               @relation("BlocksReceived")
+  reportsMade        Report[]              @relation("ReportsMade")
+  reportsReceived    Report[]              @relation("ReportsReceived")
   pushTokens         PushToken[]
   adminActions       AdminAction[]
   messages           Message[]
   conversationReads  ConversationRead[]
   playIntents        PlayIntent[]
-  createdEvents      Event[]              @relation("EventCreatedBy")
+  createdEvents      Event[]               @relation("EventCreatedBy")
   createdEventSeries EventSeries[]
-  resultsSubmitted   MatchResult[]        @relation("ResultSubmittedBy")
-  resultsDecided     MatchResult[]        @relation("ResultDecidedBy")
+  resultsSubmitted   MatchResult[]         @relation("ResultSubmittedBy")
+  resultsDecided     MatchResult[]         @relation("ResultDecidedBy")
   resultVotes        ResultConfirmation[]
-  consentRequests    ParentalConsent[]    @relation("ConsentChild")
-  consentsGiven      ParentalConsent[]    @relation("ConsentParent")
+  consentRequests    ParentalConsent[]     @relation("ConsentChild")
+  consentsGiven      ParentalConsent[]     @relation("ConsentParent")
   feedback           Feedback[]
-  tournamentMatchesA TournamentMatch[]    @relation("TournamentPlayerA")
-  tournamentMatchesB TournamentMatch[]    @relation("TournamentPlayerB")
-  tournamentReports  TournamentMatch[]    @relation("TournamentReportedBy")
+  tournamentMatchesA TournamentMatch[]     @relation("TournamentPlayerA")
+  tournamentMatchesB TournamentMatch[]     @relation("TournamentPlayerB")
+  tournamentReports  TournamentMatch[]     @relation("TournamentReportedBy")
   tournamentSeats    TournamentPodSeat[]
-  penalties          TournamentPenalty[]  @relation("PenaltyPlayer")
-  penaltiesGiven     TournamentPenalty[]  @relation("PenaltyGivenBy")
+  penalties          TournamentPenalty[]   @relation("PenaltyPlayer")
+  penaltiesGiven     TournamentPenalty[]   @relation("PenaltyGivenBy")
+  venueFollows       VenueFollow[]
+  venueAlerts        VenueAlert[]
+  fillCampaigns      FillTonightCampaign[]
 }
 
 enum NotificationTopic {
@@ -367,18 +370,21 @@ model Venue {
   createdAt                  DateTime                               @default(now())
   updatedAt                  DateTime                               @updatedAt
 
-  staff        VenueStaff[]
-  claims       VenueClaim[]
-  leagues      League[]
-  rooms        Room[]
-  events       Event[]
-  eventSeries  EventSeries[]
-  visits       Visit[]
-  openingHours VenueOpeningHours[]
-  closures     VenueClosure[]
-  photos       VenuePhoto[]
+  staff         VenueStaff[]
+  claims        VenueClaim[]
+  leagues       League[]
+  rooms         Room[]
+  events        Event[]
+  eventSeries   EventSeries[]
+  visits        Visit[]
+  openingHours  VenueOpeningHours[]
+  closures      VenueClosure[]
+  photos        VenuePhoto[]
   /// Jeux disponibles sur place
-  games        Game[]              @relation("VenueGames")
+  games         Game[]                @relation("VenueGames")
+  followers     VenueFollow[]
+  alerts        VenueAlert[]
+  fillCampaigns FillTonightCampaign[]
 
   @@index([city])
   @@index([location], type: Gist)
@@ -727,6 +733,9 @@ model Event {
   overridden       Boolean          @default(false)
   createdById      String?
   createdBy        User?            @relation("EventCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  /// Abonnés du lieu prévenus (LKO-63) ; null = pas encore annoncé. Les dates d'une série, sauf la
+  /// première, et les soirées « Remplir ce soir » naissent annoncées.
+  announcedAt      DateTime?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
@@ -736,6 +745,8 @@ model Event {
   tournament    Tournament?
   ratingChanges RatingChange[]
   reports       Report[]
+  /// « Remplir ce soir » (LKO-93) : soirée créée par une alerte du lieu
+  fillCampaign  FillTonightCampaign?
 
   @@unique([seriesId, occurrenceDate])
   @@index([venueId, startsAt])
@@ -1249,4 +1260,61 @@ model Feedback {
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
+}
+
+/// Joueur abonné à un lieu (LKO-63) : prévenu des nouveaux événements et des alertes « Remplir ce soir ».
+model VenueFollow {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venueId    String
+  venue      Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  /// Notifications de ce lieu ; le sujet VENUES de l'écran Réglages les coupe toutes
+  notifyPush Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, venueId])
+  @@index([venueId])
+}
+
+enum VenueAlertKind {
+  NEW_EVENTS
+  FILL_TONIGHT
+}
+
+/// Notification envoyée par un lieu à un joueur : plafonds quotidiens et statistiques (LKO-63, LKO-93).
+model VenueAlert {
+  id         String               @id @default(cuid())
+  userId     String
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venueId    String
+  venue      Venue                @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  kind       VenueAlertKind
+  campaignId String?
+  campaign   FillTonightCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  /// Abonné du lieu (sinon joueur proche)
+  follower   Boolean              @default(false)
+  sentAt     DateTime             @default(now())
+
+  @@index([userId, kind, sentAt])
+  @@index([campaignId])
+}
+
+/// « Remplir ce soir » (LKO-93) : une alerte par lieu et par soir, qui ouvre une soirée dans l'app.
+model FillTonightCampaign {
+  id          String   @id @default(cuid())
+  venueId     String
+  venue       Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  eventId     String   @unique
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  /// Date locale du soir (heure de Paris)
+  localDate   DateTime @db.Date
+  message     String
+  perk        String?
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  alerts VenueAlert[]
+
+  @@unique([venueId, localDate])
 }

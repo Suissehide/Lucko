@@ -122,7 +122,13 @@ export default function EventScreen() {
     ) : (
       <Button
         kind="event"
-        label={isFull(event) ? "Rejoindre la liste d'attente" : "S'inscrire"}
+        label={
+          isFull(event)
+            ? "Rejoindre la liste d'attente"
+            : event.fillTonight
+              ? "J'y vais"
+              : "S'inscrire"
+        }
         disabled={pending}
         onPress={() => register.mutate()}
       />

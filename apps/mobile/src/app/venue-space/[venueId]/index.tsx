@@ -13,7 +13,7 @@ import {
 } from '@lucko/design-system'
 import { EVENT_TYPE_LABELS, formatHour, type VenueTonight } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
-import { CalendarPlus, Dices, QrCode, UserCheck } from 'lucide-react-native'
+import { CalendarPlus, Dices, Megaphone, QrCode, UserCheck } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
 import { VenueScreen } from '@/components/venue/VenueScreen'
 import { shortDay } from '@/lib/explore'
@@ -126,6 +126,15 @@ export default function VenueTonightScreen() {
                 icon={QrCode}
                 label="Scanner un QR"
                 onPress={() => openVenueSection(venueId, 'scan')}
+              />
+            ) : null}
+            {venue?.isPartner && manager ? (
+              <Button
+                small
+                kind="ghost"
+                icon={Megaphone}
+                label="Remplir ce soir"
+                onPress={() => openVenueSection(venueId, 'fill')}
               />
             ) : null}
           </View>

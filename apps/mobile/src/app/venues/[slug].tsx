@@ -38,6 +38,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ExploreMap } from '@/components/explore/ExploreMap'
 import { PlayerNav } from '@/components/PlayerNav'
 import { ShareButton } from '@/components/ShareButton'
+import { FollowButton } from '@/components/venue/FollowButton'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
 import { VenueLeagues } from '@/components/venue/VenueLeagues'
 import { roomCardProps } from '@/lib/explore'
@@ -202,8 +203,13 @@ export default function VenueScreen() {
           <Typography variant="h1" style={{ fontSize: 32, lineHeight: 32 }}>
             {venue.name}
           </Typography>
+          {pill ? (
+            <View style={{ flexDirection: 'row' }}>
+              <StatusPill tone={pill.tone} label={pill.label} />
+            </View>
+          ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-            {pill ? <StatusPill tone={pill.tone} label={pill.label} /> : null}
+            <FollowButton venue={venue} small />
             {share}
           </View>
         </View>
@@ -299,6 +305,7 @@ export default function VenueScreen() {
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
+          <FollowButton venue={venue} />
           {itineraryButton}
           {createRoom}
         </View>
@@ -326,7 +333,6 @@ export default function VenueScreen() {
               ))}
             </View>
             {perk}
-            <VenueLeagues venueId={venue.id} />
           </View>
 
           <VenueAgenda venue={venue} wide />

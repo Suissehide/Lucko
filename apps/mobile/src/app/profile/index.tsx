@@ -21,6 +21,7 @@ import { Settings } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
 import { MeLoading } from '@/components/MeLoading'
 import { PlayerScreen } from '@/components/PlayerScreen'
+import { FollowedVenues } from '@/components/venue/FollowedVenues'
 import { openQr, openSettings, openXp } from '@/lib/navigation'
 import { placeLine, rankProps, vibeLabels, visibleAvatar } from '@/lib/profile'
 import { openVenueSpace } from '@/lib/venueSpace'
@@ -153,6 +154,7 @@ export default function ProfileScreen() {
         {identity}
         {qr}
         {myVenues}
+        <FollowedVenues />
         <Section title="Classements" link="Mes jeux" onLink={openGames}>
           {rankings}
         </Section>
@@ -178,6 +180,7 @@ export default function ProfileScreen() {
       </View>
       {qr}
       {myVenues}
+      <FollowedVenues />
       <Section title="Disponibilités" link="Modifier" onLink={openEdit}>
         <Panel>
           <AvailabilityGrid value={me.availability} />
