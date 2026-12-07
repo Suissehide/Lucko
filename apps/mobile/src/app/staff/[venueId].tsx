@@ -3,13 +3,13 @@ import {
   Banner,
   Button,
   ConfirmDialog,
+  colors,
   ListCard,
   ListRow,
-  Note,
   PageTitle,
   Panel,
   SkeletonCard,
-  StatusPill,
+  Typography,
 } from '@lucko/design-system'
 import {
   VENUE_STAFF_ROLE_LABELS,
@@ -95,36 +95,51 @@ export default function VenueStaffScreen() {
         <ListCard>
           {staff.data.map((member, i) => {
             const other: VenueStaffRole = member.role === 'MANAGER' ? 'STAFF' : 'MANAGER'
+            // Le lieu garde un gérant : le seul gérant ne peut ni passer staff ni partir (l'API refuse aussi)
+            const sole =
+              member.role === 'MANAGER' &&
+              staff.data.filter((m) => m.role === 'MANAGER').length === 1
             return (
               <ListRow
                 key={member.userId}
                 inset={16}
                 left={<Avatar name={member.pseudo ?? '?'} uri={member.avatarUrl} size={36} />}
                 title={`${member.pseudo ?? 'Sans pseudo'}${isMe(member) ? ' (toi)' : ''}`}
-                subtitle={VENUE_STAFF_ROLE_LABELS[member.role]}
+                subtitle={
+                  sole ? 'Gérant · seul gérant du lieu' : VENUE_STAFF_ROLE_LABELS[member.role]
+                }
                 last={i === staff.data.length - 1}
                 right={
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Button
-                      small
-                      kind="ghost"
-                      label={other === 'MANAGER' ? 'Passer gérant' : 'Passer staff'}
-                      disabled={setRole.isPending}
-                      onPress={() => {
-                        resetErrors()
-                        setRole.mutate({ userId: member.userId, role: other })
+                  sole ? undefined : (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        justifyContent: 'flex-end',
+                        gap: 8,
                       }}
-                    />
-                    <Button
-                      small
-                      kind="ghost"
-                      label={isMe(member) ? 'Quitter' : 'Retirer'}
-                      onPress={() => {
-                        resetErrors()
-                        setRemoving(member)
-                      }}
-                    />
-                  </View>
+                    >
+                      <Button
+                        small
+                        kind="ghost"
+                        label={other === 'MANAGER' ? 'Passer gérant' : 'Passer staff'}
+                        disabled={setRole.isPending}
+                        onPress={() => {
+                          resetErrors()
+                          setRole.mutate({ userId: member.userId, role: other })
+                        }}
+                      />
+                      <Button
+                        small
+                        kind="ghost"
+                        label={isMe(member) ? 'Quitter' : 'Retirer'}
+                        onPress={() => {
+                          resetErrors()
+                          setRemoving(member)
+                        }}
+                      />
+                    </View>
+                  )
                 }
               />
             )
@@ -191,17 +206,14 @@ function AddMember({ venueId, onDone }: { venueId: string; onDone: () => void })
 /** Ce que chaque rôle peut faire (LKO-170) : appliqué par l'API, rappelé ici. */
 function RoleRights() {
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 10 }}>
       {VENUE_STAFF_ROLES.map((role) => (
-        <View key={role} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-          <StatusPill
-            tone={role === 'MANAGER' ? 'info' : 'neutral'}
-            label={VENUE_STAFF_ROLE_LABELS[role]}
-          />
-          <View style={{ flex: 1 }}>
-            <Note>{VENUE_STAFF_ROLE_RIGHTS[role]}</Note>
-          </View>
-        </View>
+        <Typography key={role} variant="small">
+          <Typography variant="small" weight={800} style={{ color: colors.ink }}>
+            {`${VENUE_STAFF_ROLE_LABELS[role]} : `}
+          </Typography>
+          {VENUE_STAFF_ROLE_RIGHTS[role]}
+        </Typography>
       ))}
     </View>
   )
