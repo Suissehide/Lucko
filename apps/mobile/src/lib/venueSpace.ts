@@ -7,6 +7,7 @@ import { type Href, router } from 'expo-router'
 export type VenueSection =
   | 'tonight'
   | 'events'
+  | 'leagues'
   | 'presence'
   | 'scan'
   | 'disputes'
@@ -41,6 +42,13 @@ export const VENUE_SECTIONS: Record<VenueSection, SectionDef> = {
     group: 'La soirée',
     manager: true,
     route: (venueId) => ({ pathname: '/manage/[venueId]', params: { venueId } }),
+  },
+  leagues: {
+    label: 'Ligues',
+    hint: 'Classement cumulé sur plusieurs tournois',
+    group: 'La soirée',
+    manager: true,
+    route: (venueId) => ({ pathname: '/venue-space/[venueId]/leagues', params: { venueId } }),
   },
   presence: {
     label: 'Pointage',

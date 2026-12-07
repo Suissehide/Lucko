@@ -35,6 +35,9 @@ export const openVenue = (slug: string) =>
 
 export const openEvent = (id: string) => router.push({ pathname: '/events/[id]', params: { id } })
 
+/** Classement d'une ligue maison (LKO-70). */
+export const openLeague = (id: string) => router.push({ pathname: '/leagues/[id]', params: { id } })
+
 export const openRoom = (id: string) => router.push({ pathname: '/rooms/[id]', params: { id } })
 
 export const openChat = (type: 'room' | 'event', id: string) =>

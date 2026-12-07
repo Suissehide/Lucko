@@ -24,21 +24,28 @@ import {
   resultScore,
   scoreToResult,
   TOURNAMENT_STATUS_LABELS,
+  TOURNAMENT_STRUCTURE_LABELS,
+  TOURNAMENT_STRUCTURES,
   type TournamentOrga,
 } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
-import { Pause, Play, Plus, Trophy, Tv, Users } from 'lucide-react-native'
-import { type ReactNode, useState } from 'react'
+import { Pause, Play, Plus, QrCode, Trophy, Tv, Users } from 'lucide-react-native'
+import { type ReactNode, useRef, useState } from 'react'
 import { Linking, Platform, useWindowDimensions, View } from 'react-native'
+import { PenaltyPanel } from '@/components/tournament/PenaltyPanel'
+import { QrCheckIn } from '@/components/tournament/QrCheckIn'
 import {
   matchScore,
   matchStatus,
+  nextAction,
+  PodRow,
   roundLabel,
   StandingsTable,
   useRoundSeconds,
 } from '@/components/tournament/TournamentParts'
 import { VenueScreen } from '@/components/venue/VenueScreen'
 import { eventWhen } from '@/lib/explore'
+import { openLeague } from '@/lib/navigation'
 import { useMeQuery } from '@/queries/useMe'
 import { useTournamentMutations, useTournamentOrgaQuery } from '@/queries/useTournament'
 
@@ -65,7 +72,9 @@ export default function VenueTournamentScreen() {
   const query = useTournamentOrgaQuery(venueId, eventId)
   const mutations = useTournamentMutations(venueId, eventId)
   const data = query.data
-  const error = Object.values(mutations).find((m) => m.isError)?.error
+  // Le check-in par QR affiche son erreur dans son propre panneau.
+  const { qrCheckIn: _qr, ...others } = mutations
+  const error = Object.values(others).find((m) => m.isError)?.error
 
   return (
     <VenueScreen venueId={venueId} section="tonight" title="Tournoi">
@@ -79,7 +88,7 @@ export default function VenueTournamentScreen() {
           tone="err"
           message={error.message}
           onClose={() => {
-            for (const m of Object.values(mutations)) m.reset()
+            for (const m of Object.values(others)) m.reset()
           }}
         />
       ) : null}
@@ -101,7 +110,11 @@ export default function VenueTournamentScreen() {
               }
               label={TOURNAMENT_STATUS_LABELS[data.status]}
             />
-            <StatusPill tone="neutral" label="Rondes suisses" />
+            <StatusPill
+              tone="neutral"
+              label={`${TOURNAMENT_STRUCTURE_LABELS[data.structure]}${data.topCut ? ` + top ${data.topCut}` : ''}`}
+            />
+            {data.league ? <StatusPill tone="info" label={data.league.name} /> : null}
             {data.format ? <StatusPill tone="neutral" label={data.format} /> : null}
             <StatusPill
               tone={data.ranked ? 'warn' : 'neutral'}
@@ -116,10 +129,22 @@ export default function VenueTournamentScreen() {
             <Panel title="Classement final">
               <View style={{ gap: 12 }}>
                 {data.prizes ? <Note icon={Trophy}>{`Lots : ${data.prizes}`}</Note> : null}
-                <StandingsTable standings={data.standings} compact={!wide} />
+                <StandingsTable
+                  standings={data.standings}
+                  compact={!wide || data.structure === 'PODS'}
+                />
               </View>
             </Panel>
           )}
+          {data.status === 'FINISHED' ? null : (
+            <PenaltyPanel
+              data={data}
+              sheet={!wide}
+              busy={mutations.penalty.isPending}
+              onGive={(input, done) => mutations.penalty.mutate(input, { onSuccess: done })}
+            />
+          )}
+          <LeaguePanel data={data} manager={manager} mutations={mutations} />
           <TvPanel data={data} manager={manager} mutations={mutations} />
         </>
       )}
@@ -140,8 +165,11 @@ function Setup({
   wide: boolean
   mutations: Mutations
 }) {
-  const { settings, updatePlayer, start } = mutations
+  const { settings, updatePlayer, start, qrCheckIn } = mutations
   const [prizes, setPrizes] = useState(data.prizes ?? '')
+  const [scanning, setScanning] = useState(false)
+  // Pour nommer le joueur que le dernier scan vient de pointer
+  const checkedBefore = useRef(new Set<string>())
   const [starting, setStarting] = useState(false)
   const registered = data.players.filter((p) => p.status === 'REGISTERED')
   const checked = registered.filter((p) => p.checkedIn)
@@ -156,41 +184,73 @@ function Setup({
           {!manager ? (
             <Note>Seul le gérant change les réglages ; tu peux pointer les joueurs.</Note>
           ) : null}
-          <Choice label="Format des LK">
-            {data.formats.length ? (
-              data.formats.map((f) => (
-                <Chip
-                  key={f.id}
-                  label={f.label}
-                  active={data.formatId === f.id}
-                  color={colors.event}
-                  onPress={() => manager && !busy && settings.mutate({ formatId: f.id })}
-                />
-              ))
-            ) : (
-              <Typography variant="small">
-                Le jeu de l’événement n’a pas de format classé : le tournoi ne compte pas pour les
-                LK.
-              </Typography>
-            )}
-          </Choice>
-          <Choice label="Rondes">
-            <Chip
-              label={`Auto · ${auto}`}
-              active={data.roundsPlanned === null}
-              color={colors.event}
-              onPress={() => manager && !busy && settings.mutate({ roundsPlanned: null })}
-            />
-            {[3, 4, 5, 6, 7].map((n) => (
+          <Choice label="Déroulé">
+            {TOURNAMENT_STRUCTURES.map((key) => (
               <Chip
-                key={n}
-                label={String(n)}
-                active={data.roundsPlanned === n}
+                key={key}
+                label={TOURNAMENT_STRUCTURE_LABELS[key]}
+                active={data.structure === key}
                 color={colors.event}
-                onPress={() => manager && !busy && settings.mutate({ roundsPlanned: n })}
+                onPress={() => manager && !busy && settings.mutate({ structure: key })}
               />
             ))}
           </Choice>
+          {data.structure === 'SWISS' ? (
+            <Choice label="Phase finale">
+              {([0, 4, 8] as const).map((n) => (
+                <Chip
+                  key={n}
+                  label={n ? `Top ${n}` : 'Aucune'}
+                  active={data.topCut === n}
+                  color={colors.event}
+                  onPress={() => manager && !busy && settings.mutate({ topCut: n })}
+                />
+              ))}
+            </Choice>
+          ) : null}
+          {data.structure === 'PODS' ? null : (
+            <Choice label="Format des LK">
+              {data.formats.length ? (
+                data.formats.map((f) => (
+                  <Chip
+                    key={f.id}
+                    label={f.label}
+                    active={data.formatId === f.id}
+                    color={colors.event}
+                    onPress={() => manager && !busy && settings.mutate({ formatId: f.id })}
+                  />
+                ))
+              ) : (
+                <Typography variant="small">
+                  Le jeu de l’événement n’a pas de format classé : le tournoi ne compte pas pour les
+                  LK.
+                </Typography>
+              )}
+            </Choice>
+          )}
+          {data.structure === 'ELIMINATION' ? (
+            <Typography variant="small">
+              {`Bracket de ${checked.length} joueurs : ${data.roundsTotal} tours. Têtes de série tirées au sort ; si l’effectif n’est pas une puissance de 2, les premières passent le premier tour.`}
+            </Typography>
+          ) : (
+            <Choice label={data.structure === 'SWISS' ? 'Rondes suisses' : 'Rondes'}>
+              <Chip
+                label={`Auto · ${data.structure === 'PODS' ? 3 : auto}`}
+                active={data.roundsPlanned === null}
+                color={colors.event}
+                onPress={() => manager && !busy && settings.mutate({ roundsPlanned: null })}
+              />
+              {(data.structure === 'PODS' ? [2, 3, 4, 5] : [3, 4, 5, 6, 7]).map((n) => (
+                <Chip
+                  key={n}
+                  label={String(n)}
+                  active={data.roundsPlanned === n}
+                  color={colors.event}
+                  onPress={() => manager && !busy && settings.mutate({ roundsPlanned: n })}
+                />
+              ))}
+            </Choice>
+          )}
           <Choice label="Durée d’une ronde">
             {MINUTES.map((m) => (
               <Chip
@@ -203,13 +263,15 @@ function Setup({
             ))}
           </Choice>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
-            <Labelled label="Compte pour les LK">
-              <Toggle
-                label="Compte pour les LK"
-                value={data.ranked}
-                onChange={(ranked) => manager && settings.mutate({ ranked })}
-              />
-            </Labelled>
+            {data.structure === 'PODS' ? null : (
+              <Labelled label="Compte pour les LK">
+                <Toggle
+                  label="Compte pour les LK"
+                  value={data.ranked}
+                  onChange={(ranked) => manager && settings.mutate({ ranked })}
+                />
+              </Labelled>
+            )}
             <Labelled label="Decklist obligatoire">
               <Toggle
                 label="Decklist obligatoire"
@@ -244,11 +306,38 @@ function Setup({
       <Panel
         title={`Check-in · ${checked.length} / ${registered.length}`}
         right={
-          data.capacity ? (
-            <Typography variant="small">{`${data.capacity} places`}</Typography>
-          ) : undefined
+          <Button
+            small
+            kind={scanning ? 'ink' : 'ghost'}
+            icon={QrCode}
+            label={scanning ? 'Fermer le scan' : 'Scanner un QR'}
+            onPress={() => {
+              qrCheckIn.reset()
+              setScanning(!scanning)
+            }}
+          />
         }
       >
+        {scanning ? (
+          <View style={{ marginBottom: 14 }}>
+            <QrCheckIn
+              busy={qrCheckIn.isPending}
+              error={qrCheckIn.error?.message}
+              done={
+                qrCheckIn.isSuccess
+                  ? (qrCheckIn.data.players.find(
+                      (p) => p.checkedIn && !checkedBefore.current.has(p.id),
+                    )?.pseudo ?? 'Le joueur')
+                  : undefined
+              }
+              onScan={(token) => {
+                checkedBefore.current = new Set(checked.map((p) => p.id))
+                qrCheckIn.mutate(token)
+              }}
+              onNext={() => qrCheckIn.reset()}
+            />
+          </View>
+        ) : null}
         {data.players.length === 0 ? (
           <EmptyState
             dashed
@@ -293,7 +382,7 @@ function Setup({
       <ConfirmDialog
         visible={starting}
         title="Lancer le tournoi ?"
-        message={`${checked.length} joueurs pointés, ${data.roundsPlanned ?? auto} rondes de ${data.roundMinutes} min. Les inscrits non pointés ne seront pas appariés, et les réglages seront figés.`}
+        message={`${checked.length} joueurs pointés, ${data.structure === 'ELIMINATION' ? `${data.roundsTotal} tours d’élimination` : `${data.roundsTotal} rondes`} de ${data.roundMinutes} min. Les inscrits non pointés ne seront pas appariés, et les réglages seront figés.`}
         confirmLabel="Lancer"
         cancelLabel="Pas encore"
         destructive={false}
@@ -423,7 +512,7 @@ function Running({
   wide: boolean
   mutations: Mutations
 }) {
-  const { timer, result, nextRound, close, drop } = mutations
+  const { timer, result, nextRound, close, drop, podResult } = mutations
   const round = data.currentRound
   const seconds = useRoundSeconds(round)
   const [editing, setEditing] = useState<string | null>(null)
@@ -431,8 +520,13 @@ function Running({
   const [dropping, setDropping] = useState<Player | null>(null)
   if (!round) return null
   const paused = round.pausedRemainingSec !== null
-  const pending = round.matches.filter((m) => m.b && !m.validated).length
-  const last = round.number >= data.roundsTotal
+  const pending =
+    round.matches.filter((m) => m.b && !m.validated).length +
+    round.pods.filter((p) => !p.validated).length
+  const next = nextAction(data)
+  const last = next === null
+  const elimination = round.phase === 'ELIMINATION'
+  const pods = data.structure === 'PODS'
   const active = data.players.filter((p) => p.checkedIn && !p.dropped)
 
   return (
@@ -484,6 +578,29 @@ function Running({
         title={`Tables · ${pending ? `${pending} résultat${pending > 1 ? 's' : ''} attendu${pending > 1 ? 's' : ''}` : 'tout est saisi'}`}
       >
         <View style={{ gap: 8 }}>
+          {round.pods.map((pod) => (
+            <View key={pod.id} style={{ gap: 8 }}>
+              <PodRow
+                pod={pod}
+                action={{
+                  label: editing === pod.id ? 'Fermer' : pod.validated ? 'Corriger' : 'Saisir',
+                  onPress: () => setEditing(editing === pod.id ? null : pod.id),
+                }}
+              />
+              {editing === pod.id ? (
+                <PodEditor
+                  pod={pod}
+                  busy={podResult.isPending}
+                  onSave={(body) =>
+                    podResult.mutate(
+                      { podId: pod.id, ...body },
+                      { onSuccess: () => setEditing(null) },
+                    )
+                  }
+                />
+              ) : null}
+            </View>
+          ))}
           {round.matches.map((m) => {
             const status = matchStatus(m)
             return (
@@ -518,13 +635,22 @@ function Running({
                     />
                   </View>
                 ) : null}
+                {m.disputed && editing !== m.id ? (
+                  <Typography variant="small" style={{ color: colors.room }}>
+                    {`Litige : ${m.a.pseudo} et ${m.b?.pseudo} ne déclarent pas le même score. Tranche en saisissant le bon.`}
+                  </Typography>
+                ) : null}
                 {editing === m.id && m.b ? (
                   <View style={{ gap: 6, paddingHorizontal: 4 }}>
                     <Typography variant="small">
                       {`Score de ${m.a.pseudo} contre ${m.b.pseudo}`}
+                      {m.report
+                        ? ` · déclaré par ${m.report.byId === m.a.id ? m.a.pseudo : m.b.pseudo} : ${resultScore(m.report)}`
+                        : ''}
                     </Typography>
                     <ScorePicker
                       bestOf={3}
+                      allowDraw={!elimination}
                       wide={wide}
                       value={resultScore(m)}
                       onChange={(score) =>
@@ -556,12 +682,12 @@ function Running({
         ) : (
           <Button
             kind="venue"
-            label={`Apparier la ronde ${round.number + 1}`}
+            label={next}
             disabled={pending > 0 || nextRound.isPending}
             onPress={() => nextRound.mutate()}
           />
         )}
-        {!last && manager ? (
+        {!last && manager && !elimination ? (
           <Button
             kind="ghost"
             label="Clôturer maintenant"
@@ -576,8 +702,8 @@ function Running({
         </Typography>
       ) : null}
 
-      <Panel title="Classement provisoire">
-        <StandingsTable standings={data.standings} compact={!wide} />
+      <Panel title={elimination ? 'Classement du suisse' : 'Classement provisoire'}>
+        <StandingsTable standings={data.standings} compact={!wide || pods} />
       </Panel>
 
       <Panel title={`Joueurs en lice · ${active.length}`}>
@@ -623,6 +749,57 @@ function Running({
   )
 }
 
+// * LIGUE
+
+/** Ligue maison (LKO-70) : le gérant rattache le tournoi ; sa place compte au classement de la ligue. */
+function LeaguePanel({
+  data,
+  manager,
+  mutations,
+}: {
+  data: TournamentOrga
+  manager: boolean
+  mutations: Mutations
+}) {
+  if (!data.league && !data.leagues.length) return null
+  return (
+    <Panel
+      title="Ligue"
+      right={
+        data.league ? (
+          <TextLink
+            label="Classement de la ligue"
+            onPress={() => openLeague(data.league?.id as string)}
+          />
+        ) : undefined
+      }
+    >
+      <View style={{ gap: 10 }}>
+        <Typography variant="small">
+          À la clôture, les points du tournoi s’ajoutent au classement de la ligue.
+        </Typography>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Chip
+            label="Hors ligue"
+            active={!data.league}
+            color={colors.venue}
+            onPress={() => manager && mutations.settings.mutate({ leagueId: null })}
+          />
+          {data.leagues.map((l) => (
+            <Chip
+              key={l.id}
+              label={l.name}
+              active={data.league?.id === l.id}
+              color={colors.venue}
+              onPress={() => manager && mutations.settings.mutate({ leagueId: l.id })}
+            />
+          ))}
+        </View>
+      </View>
+    </Panel>
+  )
+}
+
 // * ÉCRAN TV
 
 function TvPanel({
@@ -664,5 +841,58 @@ function TvPanel({
         </View>
       </View>
     </Panel>
+  )
+}
+
+/** Résultat d'un pod : la place de chaque joueur (ex æquo permis), ou partie nulle. */
+function PodEditor({
+  pod,
+  busy,
+  onSave,
+}: {
+  pod: TournamentOrga['rounds'][number]['pods'][number]
+  busy: boolean
+  onSave: (body: { draw: boolean; places: number[] | null }) => void
+}) {
+  const [places, setPlaces] = useState<(number | null)[]>(pod.seats.map((s) => s.place))
+  const ready = places.every((p) => p !== null) && places.includes(1)
+  return (
+    <View style={{ gap: 10, paddingHorizontal: 4 }}>
+      {pod.seats.map((seat, i) => (
+        <View
+          key={seat.id}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
+        >
+          <Typography weight={700} style={{ width: 110 }}>
+            {seat.pseudo}
+          </Typography>
+          {pod.seats.map((other, k) => (
+            <Chip
+              key={other.id}
+              label={k === 0 ? '1er' : `${k + 1}e`}
+              active={places[i] === k + 1}
+              color={k === 0 ? colors.rating : colors.event}
+              onPress={() => setPlaces(places.map((p, j) => (j === i ? k + 1 : p)))}
+            />
+          ))}
+        </View>
+      ))}
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <Button
+          small
+          kind="venue"
+          label="Valider les places"
+          disabled={busy || !ready}
+          onPress={() => onSave({ draw: false, places: places as number[] })}
+        />
+        <Button
+          small
+          kind="ghost"
+          label="Partie nulle"
+          disabled={busy}
+          onPress={() => onSave({ draw: true, places: null })}
+        />
+      </View>
+    </View>
   )
 }
