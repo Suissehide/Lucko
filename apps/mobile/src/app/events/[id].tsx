@@ -19,6 +19,7 @@ import {
   formatPrice,
   REPORT_REASON_LABELS,
   type ReportReason,
+  shareLink,
 } from '@lucko/shared'
 import { createURL } from 'expo-linking'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -26,6 +27,7 @@ import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { Linking, View } from 'react-native'
 import { DetailScreen } from '@/components/DetailScreen'
+import { ShareButton } from '@/components/ShareButton'
 import { PlayerTournament } from '@/components/tournament/PlayerTournament'
 import { addToCalendar } from '@/lib/calendar'
 import { eventPlaces, eventWhen, gameLabel, isFull } from '@/lib/explore'
@@ -151,8 +153,14 @@ export default function EventScreen() {
           />
         </View>
       ) : null}
-      {member || calendar ? (
+      {member || calendar || event.status === 'PUBLISHED' ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {event.status === 'PUBLISHED' ? (
+            <ShareButton
+              path={shareLink.event(event.id, event.type === 'TOURNAMENT')}
+              title={`${event.title} · ${event.venue.name}`}
+            />
+          ) : null}
           {member ? (
             <Button
               small

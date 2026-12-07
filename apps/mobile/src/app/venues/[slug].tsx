@@ -29,7 +29,7 @@ import {
   Typography,
   WebScreen,
 } from '@lucko/design-system'
-import { formatDistance, metersBetween, VENUE_TYPE_LABELS } from '@lucko/shared'
+import { formatDistance, metersBetween, shareLink, VENUE_TYPE_LABELS } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { ArrowLeft, Plus } from 'lucide-react-native'
 import { type ReactNode, useState } from 'react'
@@ -37,6 +37,7 @@ import { Linking, Text, useWindowDimensions, View, type ViewStyle } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ExploreMap } from '@/components/explore/ExploreMap'
 import { PlayerNav } from '@/components/PlayerNav'
+import { ShareButton } from '@/components/ShareButton'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
 import { VenueLeagues } from '@/components/venue/VenueLeagues'
 import { roomCardProps } from '@/lib/explore'
@@ -129,6 +130,7 @@ export default function VenueScreen() {
     />
   )
   const itineraryButton = <Button kind="ghost" label="Itinéraire" onPress={itinerary} />
+  const share = <ShareButton path={shareLink.venue(venue.slug)} title={venue.name} />
 
   const hours = venue.openingHours.length ? (
     <HoursCard
@@ -200,7 +202,10 @@ export default function VenueScreen() {
           <Typography variant="h1" style={{ fontSize: 32, lineHeight: 32 }}>
             {venue.name}
           </Typography>
-          {pill ? <StatusPill tone={pill.tone} label={pill.label} /> : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            {pill ? <StatusPill tone={pill.tone} label={pill.label} /> : null}
+            {share}
+          </View>
         </View>
         {venue.description ? (
           <Text style={{ ...font('body', 500), fontSize: 15, lineHeight: 22, color: colors.ink }}>
@@ -290,6 +295,7 @@ export default function VenueScreen() {
             {pill ? <StatusPill tone={pill.tone} label={pill.label} /> : null}
             <Text style={{ ...font('body', 500), fontSize: 15, color: colors.ink }}>{address}</Text>
             {distance ? <Mono>{distance}</Mono> : null}
+            {share}
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
