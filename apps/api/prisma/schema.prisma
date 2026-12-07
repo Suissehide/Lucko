@@ -92,6 +92,8 @@ model User {
   consentRequests    ParentalConsent[]    @relation("ConsentChild")
   consentsGiven      ParentalConsent[]    @relation("ConsentParent")
   feedback           Feedback[]
+  tournamentMatchesA TournamentMatch[]    @relation("TournamentPlayerA")
+  tournamentMatchesB TournamentMatch[]    @relation("TournamentPlayerB")
 }
 
 enum NotificationTopic {
@@ -245,6 +247,7 @@ model GameFormat {
   hasBrackets     Boolean             @default(false)
   profiles        PlayerGameProfile[]
   rooms           Room[]
+  tournaments     Tournament[]
 
   @@unique([gameId, slug])
 }
@@ -282,6 +285,9 @@ model RatingChange {
   /// Room classée d'origine (null pour un tournoi, ou si la room a été supprimée)
   roomId       String?
   room         Room?             @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  /// Tournoi d'origine (LKO-69) : une ligne par joueur pour tout le tournoi
+  eventId      String?
+  event        Event?            @relation(fields: [eventId], references: [id], onDelete: SetNull)
   ratingBefore Int
   ratingAfter  Int
   place        Int
@@ -410,12 +416,15 @@ model VenueClosure {
 }
 
 model VenuePhoto {
-  id      String  @id @default(cuid())
-  venueId String
-  venue   Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
-  url     String
-  caption String?
-  order   Int     @default(0)
+  id        String       @id @default(cuid())
+  venueId   String
+  venue     Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String?
+  order     Int          @default(0)
+  /// Modération (comme les avatars) : seules les photos validées sont publiques
+  status    AvatarStatus @default(APPROVED)
+  createdAt DateTime     @default(now())
 
   @@index([venueId, order])
 }
@@ -717,6 +726,9 @@ model Event {
 
   registrations EventRegistration[]
   conversation  Conversation?
+  /// Déroulé d'un événement de type TOURNAMENT (LKO-65 à 69)
+  tournament    Tournament?
+  ratingChanges RatingChange[]
   reports       Report[]
 
   @@unique([seriesId, occurrenceDate])
@@ -730,6 +742,76 @@ enum RegistrationStatus {
   CANCELLED
 }
 
+enum TournamentStructure {
+  SWISS
+}
+
+enum TournamentStatus {
+  SETUP
+  RUNNING
+  FINISHED
+}
+
+/// Tournoi (LKO-65 à 69) : un événement de type TOURNAMENT et son déroulé. Les joueurs sont les inscrits
+/// pointés au check-in (EventRegistration).
+model Tournament {
+  eventId          String              @id
+  event            Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  /// Format joué : sert aux LK d'un tournoi classé
+  formatId         String?
+  format           GameFormat?         @relation(fields: [formatId], references: [id], onDelete: SetNull)
+  structure        TournamentStructure @default(SWISS)
+  /// Rondes prévues ; null = nombre conseillé selon les joueurs pointés
+  roundsPlanned    Int?
+  roundMinutes     Int                 @default(50)
+  /// Classé (TCG) : LK mis à jour à la clôture, ×1,5 (LKO-69)
+  ranked           Boolean             @default(true)
+  decklistRequired Boolean             @default(false)
+  /// Lots annoncés, ex. « 1er : display ; top 4 : boosters »
+  prizes           String?
+  status           TournamentStatus    @default(SETUP)
+  /// Graine des appariements : un tirage reproductible
+  seed             String
+  /// Lien secret de l'écran TV (LKO-68), régénérable
+  tvToken          String              @unique
+  startedAt        DateTime?
+  finishedAt       DateTime?
+  rounds           TournamentRound[]
+}
+
+model TournamentRound {
+  id                 String            @id @default(cuid())
+  tournamentId       String
+  tournament         Tournament        @relation(fields: [tournamentId], references: [eventId], onDelete: Cascade)
+  number             Int
+  /// Minuteur côté serveur : fin prévue, ou temps restant figé pendant une pause
+  endsAt             DateTime?
+  pausedRemainingSec Int?
+  finishedAt         DateTime?
+  createdAt          DateTime          @default(now())
+  matches            TournamentMatch[]
+
+  @@unique([tournamentId, number])
+}
+
+/// Table d'une ronde ; sans joueur B : bye (victoire 2-0). Résultat en manches, validé par l'orga.
+model TournamentMatch {
+  id          String          @id @default(cuid())
+  roundId     String
+  round       TournamentRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  table       Int
+  playerAId   String
+  playerA     User            @relation("TournamentPlayerA", fields: [playerAId], references: [id], onDelete: Cascade)
+  playerBId   String?
+  playerB     User?           @relation("TournamentPlayerB", fields: [playerBId], references: [id], onDelete: Cascade)
+  winsA       Int?
+  winsB       Int?
+  draws       Int             @default(0)
+  validatedAt DateTime?
+
+  @@index([roundId])
+}
+
 /// Inscription d'un joueur à un événement (un seul enregistrement par joueur et par événement).
 model EventRegistration {
   eventId     String
@@ -737,8 +819,14 @@ model EventRegistration {
   userId      String
   user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   status      RegistrationStatus @default(REGISTERED)
-  /// Présence pointée par le lieu (pointage, LKO-78)
+  /// Présence pointée par le lieu (pointage, LKO-78) ; check-in d'un tournoi (LKO-65)
   checkedInAt DateTime?
+  /// Tournoi (LKO-65) : decklist saisie par le joueur, visible de l'orga seulement ; verrouillée au début
+  decklist    String?
+  /// Inscription réglée sur place, cochée par l'orga (v1 ; Stripe Connect plus tard)
+  paid        Boolean            @default(false)
+  /// Abandon (LKO-67) : plus apparié à partir de la ronde suivante, gardé au classement
+  droppedAt   DateTime?
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
 
@@ -932,6 +1020,8 @@ enum AdminActionKind {
   USER_UNSUSPEND
   AVATAR_APPROVE
   AVATAR_REJECT
+  VENUE_PHOTO_APPROVE
+  VENUE_PHOTO_REJECT
   VENUE_CREATE
   VENUE_UPDATE
   EVENT_CREATE

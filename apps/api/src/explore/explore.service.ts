@@ -255,7 +255,12 @@ export class ExploreService {
       include: {
         openingHours: { orderBy: [{ weekday: 'asc' }, { opensAtMinute: 'asc' }] },
         closures: { where: { endsOn: { gte: monthStart } }, orderBy: { startsOn: 'asc' } },
-        photos: { orderBy: { order: 'asc' }, select: { url: true, caption: true } },
+        // Photos en attente de modération : pas encore publiques
+        photos: {
+          where: { status: 'APPROVED' },
+          orderBy: { order: 'asc' },
+          select: { url: true, caption: true },
+        },
         games: { select: { slug: true, name: true, kind: true }, orderBy: { name: 'asc' } },
         events: {
           where: { startsAt: { gte: agendaFrom, lt: agendaTo }, status: 'PUBLISHED' },
