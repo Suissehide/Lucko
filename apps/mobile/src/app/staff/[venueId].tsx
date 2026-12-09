@@ -59,7 +59,7 @@ export default function VenueStaffScreen() {
 
   return (
     <VenueScreen venueId={venueId} section="staff">
-      <PageTitle eyebrow="Espace gérant" title="Équipe" />
+      <PageTitle title="Équipe" />
 
       {adding ? (
         <Panel title="Ajouter à l’équipe">
