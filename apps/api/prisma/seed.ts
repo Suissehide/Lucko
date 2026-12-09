@@ -3,7 +3,7 @@ import { config } from 'dotenv'
 // Lit apps/api/.env s'il existe, sinon le .env à la racine du monorepo
 config({ path: ['.env', '../../.env'], quiet: true })
 
-import { presenceXp } from '@lucko/shared'
+import { addDays, fromLocalDateTime, localDateTime, presenceXp } from '@lucko/shared'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { hashPassword } from 'better-auth/crypto'
 import type { PlayVibe, UserRole } from '../src/generated/prisma/client'
@@ -953,34 +953,31 @@ async function upsertVenue(
   return venue
 }
 
-/** Prochain jour ISO `weekday` (1 = lundi) à hh:mm, décalé de `weeksLater` semaines. Heure locale de la machine. */
+// Dates du seed à l'heure des lieux (Europe/Paris), quel que soit le fuseau de la machine : le serveur
+// de staging et de prod tourne en UTC, ce qui décalait toutes les soirées d'une heure.
+
+/** Prochain jour ISO `weekday` (1 = lundi) à hh:mm heure des lieux, décalé de `weeksLater` semaines. */
 function nextWeekday(weekday: number, hours: number, minutes: number, weeksLater: number) {
-  const date = new Date()
-  const today = date.getDay() || 7
-  date.setDate(date.getDate() + ((weekday - today + 7) % 7 || 7) + weeksLater * 7)
-  date.setHours(hours, minutes, 0, 0)
-  return date
+  const { date, weekday: today } = localDateTime(new Date())
+  const days = ((weekday - today + 7) % 7 || 7) + weeksLater * 7
+  return fromLocalDateTime(addDays(date, days), hours * 60 + minutes)
 }
 
 function daysLater(days: number, hours: number, minutes: number) {
-  const date = today(hours, minutes)
-  date.setDate(date.getDate() + days)
-  return date
+  return fromLocalDateTime(addDays(localDateTime(new Date()).date, days), hours * 60 + minutes)
 }
 
 function daysAgo(days: number, hours: number, minutes: number) {
   return daysLater(-days, hours, minutes)
 }
 
-/** Colonne `@db.Date` : la date locale de la machine, à minuit UTC. */
+/** Colonne `@db.Date` : la date à l'heure des lieux, à minuit UTC. */
 function localDate(date: Date) {
-  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  return new Date(`${localDateTime(date).date}T00:00:00Z`)
 }
 
 function today(hours: number, minutes: number) {
-  const date = new Date()
-  date.setHours(hours, minutes, 0, 0)
-  return date
+  return daysLater(0, hours, minutes)
 }
 
 function yearsAgo(years: number) {

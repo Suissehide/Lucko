@@ -7141,6 +7141,10 @@
                     },
                     "fillTonight": {
                       "type": "boolean"
+                    },
+                    "ageRefusal": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -7161,7 +7165,8 @@
                     "games",
                     "venue",
                     "myRegistration",
-                    "fillTonight"
+                    "fillTonight",
+                    "ageRefusal"
                   ]
                 }
               }
@@ -7809,6 +7814,10 @@
                     },
                     "fillTonight": {
                       "type": "boolean"
+                    },
+                    "ageRefusal": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -7829,7 +7838,8 @@
                     "games",
                     "venue",
                     "myRegistration",
-                    "fillTonight"
+                    "fillTonight",
+                    "ageRefusal"
                   ]
                 }
               }
@@ -7994,6 +8004,10 @@
                     },
                     "fillTonight": {
                       "type": "boolean"
+                    },
+                    "ageRefusal": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -8014,7 +8028,8 @@
                     "games",
                     "venue",
                     "myRegistration",
-                    "fillTonight"
+                    "fillTonight",
+                    "ageRefusal"
                   ]
                 }
               }

@@ -150,6 +150,8 @@ export const eventDetailSchema = z.object({
   myRegistration: z.enum(REGISTRATION_STATUSES).nullable(),
   /** Soirée ouverte par « Remplir ce soir » (LKO-93) : bouton « J'y vais ». */
   fillTonight: z.boolean(),
+  /** Joueur connecté trop jeune pour l'âge minimum : le refus, montré à la place du bouton (LKO-51). */
+  ageRefusal: z.string().nullable(),
 })
 
 /** Date locale « 2026-11-01 » (fermetures). */

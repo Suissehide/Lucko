@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { Plus } from 'lucide-react-native'
 import { openCreateRoom, openHome, openSettings, openSite, openTab } from '@/lib/navigation'
 import { visibleAvatar } from '@/lib/profile'
+import { openVenueSpace } from '@/lib/venueSpace'
 import { useTabBadges } from '@/queries/useChat'
 import { signOut, useMeQuery } from '@/queries/useMe'
 
@@ -37,6 +38,11 @@ export function PlayerNav({ active, create = true }: { active: string; create?: 
                 { label: 'Mon profil', onPress: () => openTab('profil') },
                 { label: 'Réglages du compte', onPress: openSettings },
                 { label: 'Aide', onPress: () => openSite('/help') },
+                // Gérant ou staff : son espace lieu en un clic, comme le back-office pour l'admin
+                ...me.venues.map((venue) => ({
+                  label: me.venues.length > 1 ? `Espace lieu · ${venue.name}` : 'Espace lieu',
+                  onPress: () => openVenueSpace(venue.id),
+                })),
                 ...(me.role === 'ADMIN'
                   ? [{ label: 'Back-office', onPress: () => router.push('/admin') }]
                   : []),

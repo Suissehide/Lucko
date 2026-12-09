@@ -5,7 +5,7 @@ import type { User } from '../generated/prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { RealtimeGateway } from '../realtime/realtime.gateway'
 import { promoteWaitlist } from './event-capacity'
-import { registrationOutcome, seriesView, withUtm } from './events.rules'
+import { ageRefusal, registrationOutcome, seriesView, withUtm } from './events.rules'
 
 const registered = { registrations: { where: { status: 'REGISTERED' as const } } }
 
@@ -64,6 +64,7 @@ export class EventsService {
       registeredCount: _count.registrations,
       myRegistration: mine && mine !== 'CANCELLED' ? mine : null,
       fillTonight: fillCampaign !== null,
+      ageRefusal: user ? ageRefusal(rest.minAge, user.birthDate) : null,
     }
   }
 

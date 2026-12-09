@@ -119,6 +119,9 @@ export default function EventScreen() {
         disabled={pending}
         onPress={() => setConfirmCancel(true)}
       />
+    ) : event.ageRefusal ? (
+      // Trop jeune (LKO-51) : le refus se lit avant de cliquer, pas après
+      <Button disabled label={event.ageRefusal} />
     ) : (
       <Button
         kind="event"
