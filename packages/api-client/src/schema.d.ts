@@ -4316,6 +4316,7 @@ export interface operations {
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
                         fillTonight: boolean;
+                        ageRefusal: string | null;
                     };
                 };
             };
@@ -4510,6 +4511,7 @@ export interface operations {
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
                         fillTonight: boolean;
+                        ageRefusal: string | null;
                     };
                 };
             };
@@ -4565,6 +4567,7 @@ export interface operations {
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
                         fillTonight: boolean;
+                        ageRefusal: string | null;
                     };
                 };
             };

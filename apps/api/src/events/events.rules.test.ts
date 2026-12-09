@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ageRefusal,
   durationOf,
   eventChangeMessages,
   isEditable,
@@ -58,6 +59,15 @@ describe('registrationOutcome', () => {
     expect(registrationOutcome(event, 0, null, now)).toEqual({
       refused: 'Renseigne ta date de naissance pour t’inscrire',
     })
+  })
+})
+
+describe('ageRefusal', () => {
+  it('donne le refus d’un joueur trop jeune, rien sinon', () => {
+    expect(ageRefusal(18, new Date('2010-10-05'), now)).toBe('Réservé aux 18 ans et plus')
+    expect(ageRefusal(16, new Date('2010-10-04'), now)).toBeNull()
+    expect(ageRefusal(null, new Date('2015-01-01'), now)).toBeNull()
+    expect(ageRefusal(18, null, now)).toBeNull()
   })
 })
 
