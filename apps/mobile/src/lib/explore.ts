@@ -1,3 +1,4 @@
+import { venuePin } from '@lucko/design-system'
 import {
   EVENT_TYPE_LABELS,
   type EventListItem,
@@ -7,6 +8,8 @@ import {
   formatHourBand,
   formatMinuteOfDay,
   formatRating,
+  type MapVenue,
+  metersBetween,
   type RoomListItem,
   VENUE_TIME_ZONE,
   VENUE_TYPE_LABELS,
@@ -146,6 +149,35 @@ export function venueRowProps(venue: VenueListItem) {
     subtitle: `${VENUE_TYPE_LABELS[venue.type]}${closes}`,
     distance: formatDistance(venue.distanceMeters),
     partner: venue.isPartner,
+    pinColor: venuePin.type[venue.type],
     perk: venue.isPartner ? venue.luckoPerk : null,
+  }
+}
+
+/**
+ * Aperçu au tap sur une épingle (LKO-186). `item` : le lieu s'il est dans la liste (horaires, soirées) ;
+ * une épingle de la zone seule n'a que son nom, son type et sa position.
+ */
+export function venuePreviewProps(
+  pin: Pick<MapVenue, 'name' | 'type' | 'isPartner' | 'latitude' | 'longitude'>,
+  item: VenueListItem | undefined,
+  me: { lat: number; lng: number },
+) {
+  const open =
+    item?.openNow && item.closesAtMinute !== null
+      ? ` · ouvert jusqu'à ${formatMinuteOfDay(item.closesAtMinute)}`
+      : item?.openNow === false
+        ? ' · fermé'
+        : ''
+  const events = item?.upcomingEventCount ?? 0
+  return {
+    name: pin.name,
+    subtitle: `${VENUE_TYPE_LABELS[pin.type]}${open}`,
+    distance: formatDistance(
+      item?.distanceMeters ?? metersBetween({ latitude: me.lat, longitude: me.lng }, pin),
+    ),
+    partner: pin.isPartner,
+    pinColor: venuePin.type[pin.type],
+    note: events ? `${events} événement${events > 1 ? 's' : ''} à venir` : null,
   }
 }
