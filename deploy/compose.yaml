@@ -99,7 +99,7 @@ services:
       NODE_ENV: production
       API_PORT: 3000
       DATABASE_URL: postgresql://lucko:lucko@postgres:5432/lucko?schema=public
-      CORS_ORIGINS: http://localhost:3010,http://localhost:8081
+      CORS_ORIGINS: http://lucko.localhost:3010,http://lucko.localhost:8081
       # Stack locale uniquement (comme les identifiants Postgres ci-dessus) : à remplacer sur un vrai serveur
       BETTER_AUTH_SECRET: lucko-local-docker-only-not-a-real-secret
       HOME_ADDRESS_KEYS: 1:bHVja28tbG9jYWwtZG9ja2VyLW9ubHkta2V5LTMyYiE=
@@ -127,8 +127,8 @@ services:
       context: ..
       dockerfile: deploy/web/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:3000
-        NEXT_PUBLIC_SITE_URL: http://localhost:3010
+        NEXT_PUBLIC_API_URL: http://lucko.localhost:3000
+        NEXT_PUBLIC_SITE_URL: http://lucko.localhost:3010
     ports:
       - "127.0.0.1:3010:3000"
 

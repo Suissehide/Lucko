@@ -13,7 +13,7 @@ const envSchema = z
     DATABASE_URL: z.string().url(),
     CORS_ORIGINS: z
       .string()
-      .default('http://localhost:3010,http://localhost:8081')
+      .default('http://lucko.localhost:3010,http://lucko.localhost:8081')
       .transform((value) => value.split(',').map((origin) => origin.trim())),
     /** Dev uniquement : l'en-tête `x-dev-user-id` vaut connexion (joueurs de démo du seed, sans mot de passe). */
     DEV_AUTH_HEADER: z
@@ -21,7 +21,7 @@ const envSchema = z
       .default('false')
       .transform((value) => value === 'true'),
     /** URL publique de l'API, base des callbacks Apple / Google. */
-    BETTER_AUTH_URL: z.string().url().default('http://localhost:3000'),
+    BETTER_AUTH_URL: z.string().url().default('http://lucko.localhost:3000'),
     /** Clé de signature des sessions (32 caractères min.) ; Better Auth refuse de démarrer sans en production. */
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
     GOOGLE_CLIENT_ID: z.string().optional(),
@@ -35,7 +35,7 @@ const envSchema = z
     SMTP_URL: z.string().url().optional(),
     MAIL_FROM: z.string().default('Lucko <noreply@lucko.fr>'),
     /** Adresse de l'app web (Expo), pour les liens des e-mails. */
-    APP_URL: z.string().url().default('http://localhost:8081'),
+    APP_URL: z.string().url().default('http://lucko.localhost:8081'),
     /** Stockage objet S3 (RustFS en local, voir deploy/compose.yaml) ; sans bucket, l'envoi de photo répond 503. */
     S3_ENDPOINT: z.string().url().optional(),
     S3_REGION: z.string().default('fr-par'),
