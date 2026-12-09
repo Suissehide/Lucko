@@ -28,6 +28,8 @@ services:
       - EXPO_ACCESS_TOKEN=${EXPO_ACCESS_TOKEN:-}
       - SMTP_URL=${SMTP_URL}
       - MAIL_FROM=${MAIL_FROM}
+      # Adresse de l'app web, pour les liens des e-mails
+      - APP_URL=${APP_URL}
       - S3_ENDPOINT=${S3_ENDPOINT}
       - S3_REGION=${S3_REGION}
       - S3_BUCKET=${S3_BUCKET}
@@ -67,7 +69,14 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
         NEXT_PUBLIC_SENTRY_DSN: ${SENTRY_DSN_WEB:-}
         NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+        NEXT_PUBLIC_APP_URL: ${APP_URL}
     image: ${APP_IMAGE_NAME:-lucko}-web:${VERSION:?VERSION manquante (ex. 0.1.0)}
+    environment:
+      # Lues à l'exécution par les routes /.well-known (liens universels iOS, App Links Android)
+      - APPLE_TEAM_ID=${APPLE_TEAM_ID:-}
+      - APPLE_BUNDLE_IDS=${APPLE_BUNDLE_IDS:-fr.lucko.app}
+      - ANDROID_CERT_SHA256=${ANDROID_CERT_SHA256:-}
+      - ANDROID_PACKAGES=${ANDROID_PACKAGES:-fr.lucko.app}
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
       interval: 30s
