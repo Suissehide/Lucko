@@ -31,7 +31,7 @@ export default function PasswordScreen() {
       if (error?.code === 'CREDENTIAL_ACCOUNT_NOT_FOUND')
         return formApi.setErrorMap({
           onSubmit: {
-            form: 'Tu te connectes avec Apple ou Google : ton compte n’a pas de mot de passe Lucko.',
+            form: 'Tu te connectes avec Apple, Google ou Discord : ton compte n’a pas de mot de passe Lucko.',
             fields: {},
           },
         })

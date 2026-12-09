@@ -58,7 +58,7 @@ export function useMeMutations() {
     onSuccess: (me) => client.setQueryData(meQueryOptions.queryKey, me),
   })
 
-  /** Date de naissance après une première connexion Apple / Google. ApiError 403 : trop jeune, compte supprimé. */
+  /** Date de naissance après une première connexion Apple / Google / Discord. ApiError 403 : trop jeune, compte supprimé. */
   const setBirthDate = useMutation({
     mutationKey: [ME.SET_BIRTH_DATE],
     mutationFn: (birthDate: string) => unwrap(api.POST('/me/birth-date', { body: { birthDate } })),

@@ -58,7 +58,7 @@ export default function AuthScreen() {
   const [mode, setMode] = useState<AccountMode>('login')
   /** Création par e-mail : date de naissance demandée d'abord, le compte est créé à l'étape e-mail (LKO-162). */
   const [birth, setBirth] = useState<{ date: string; regime: AgeRegime } | null>(null)
-  /** Connecté par Apple / Google, il ne manque que la date de naissance (le compte existe déjà). */
+  /** Connecté par Apple / Google / Discord, il ne manque que la date de naissance (le compte existe déjà). */
   const [social, setSocial] = useState(false)
   const [providerError, setProviderError] = useState(false)
   const { signedOut, next } = useLocalSearchParams<{ signedOut?: string; next?: string }>()
@@ -66,7 +66,7 @@ export default function AuthScreen() {
   const wide = width >= WIDE
   const { setBirthDate } = useMeMutations()
 
-  /** Après une connexion : accueil, ou date de naissance si Apple / Google vient de créer le compte. */
+  /** Après une connexion : accueil, ou date de naissance si Apple / Google / Discord vient de créer le compte. */
   const resume = useCallback(async () => {
     const { data: session } = await authClient.getSession()
     if (!session) return
@@ -77,14 +77,14 @@ export default function AuthScreen() {
     setStep('birth')
   }, [])
 
-  // Retour d'Apple / Google sur le web (la page est rechargée sur /auth), ou joueur déjà connecté.
+  // Retour d'Apple / Google / Discord sur le web (la page est rechargée sur /auth), ou joueur déjà connecté.
   // Le profil gardé en mémoire peut être celui d'un autre compte : on l'oublie
   useEffect(() => {
     forgetMe()
     void resume()
   }, [resume])
 
-  const signInWith = async (provider: 'apple' | 'google') => {
+  const signInWith = async (provider: 'apple' | 'google' | 'discord') => {
     setProviderError(false)
     const { error } = await authClient.signIn.social({
       provider,
@@ -96,7 +96,7 @@ export default function AuthScreen() {
   }
 
   /**
-   * Fin de l'étape date de naissance : complète le compte d'Apple / Google ; en création par e-mail,
+   * Fin de l'étape date de naissance : complète le compte d'Apple / Google / Discord ; en création par e-mail,
    * retient la date et passe à l'e-mail et au mot de passe (refus immédiat avant 13 ans).
    */
   const finishBirth = async (date: Date): Promise<string | undefined> => {
@@ -107,7 +107,7 @@ export default function AuthScreen() {
         .mutateAsync(birthDate)
         .then(() => null)
         .catch((e: unknown) => e)
-      // 403 : trop jeune, l'API a supprimé le compte créé par Apple / Google
+      // 403 : trop jeune, l'API a supprimé le compte créé par Apple / Google / Discord
       if (error instanceof ApiError && error.status === 403)
         await authClient.signOut().catch(() => undefined)
       else if (error) return 'Impossible d’enregistrer ta date de naissance. Réessaie.'
@@ -144,7 +144,7 @@ export default function AuthScreen() {
         phoneTitle={false}
         footer={
           <>
-            {/* Desktop : le trio prend la largeur du plus long bouton, pas toute la carte */}
+            {/* Desktop : les boutons prennent la largeur du plus long bouton, pas toute la carte */}
             <View style={wide ? { alignSelf: 'flex-start', gap: 12 } : { gap: 10 }}>
               <Button
                 label="Continuer avec Apple"
@@ -156,11 +156,17 @@ export default function AuthScreen() {
                 kind="ghost"
                 onPress={() => void signInWith('google')}
               />
+              <Button
+                label="Continuer avec Discord"
+                kind="ghost"
+                onPress={() => void signInWith('discord')}
+              />
               <Button label="Continuer avec un e-mail" onPress={() => setStep('email')} />
             </View>
             {providerError ? (
               <Note>
-                La connexion avec Apple ou Google n’a pas marché. Réessaie, ou utilise ton e-mail.
+                La connexion avec Apple, Google ou Discord n’a pas marché. Réessaie, ou utilise ton
+                e-mail.
               </Note>
             ) : null}
             <Typography variant="small" style={wide ? null : { textAlign: 'center' }}>

@@ -8,7 +8,7 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://lucko.localhos
 
 /**
  * Client Better Auth (LKO-9). Sur téléphone, le cookie de session est gardé dans SecureStore
- * et Apple / Google s'ouvrent dans le navigateur système ; sur le web, cookie classique du navigateur.
+ * et Apple / Google / Discord s'ouvrent dans le navigateur système ; sur le web, cookie classique du navigateur.
  */
 export const authClient = createAuthClient({
   baseURL: API_URL,

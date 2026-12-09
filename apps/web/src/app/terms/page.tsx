@@ -32,9 +32,9 @@ export default function TermsPage() {
           parent, qui donne son accord.
         </li>
         <li>
-          Tu crées ton compte avec ton e-mail ou via Apple / Google. Tes informations doivent être
-          exactes, en particulier ta date de naissance : certains événements sont réservés à un âge
-          minimum.
+          Tu crées ton compte avec ton e-mail ou via Apple / Google / Discord. Tes informations
+          doivent être exactes, en particulier ta date de naissance : certains événements sont
+          réservés à un âge minimum.
         </li>
         <li>Un compte par personne. Tu es responsable de ce qui est fait avec ton compte.</li>
         <li>Tu peux supprimer ton compte à tout moment depuis l’app (« Supprimer mon compte »).</li>

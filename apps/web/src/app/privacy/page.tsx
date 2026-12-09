@@ -28,9 +28,9 @@ export default function PrivacyPage() {
       <h3>Ton compte</h3>
       <ul>
         <li>
-          E-mail, mot de passe chiffré ou identifiant Apple / Google, nom transmis par Apple ou
-          Google : pour te connecter. Base légale : exécution du contrat (les conditions
-          d’utilisation).
+          E-mail, mot de passe chiffré ou identifiant Apple / Google / Discord, nom transmis par
+          Apple, Google ou Discord : pour te connecter. Base légale : exécution du contrat (les
+          conditions d’utilisation).
         </li>
         <li>
           Date de naissance : pour vérifier l’âge minimum du service ainsi que celui de certains
@@ -176,8 +176,8 @@ export default function PrivacyPage() {
         </li>
         <li>Resend : envoi des e-mails (confirmation, mot de passe oublié, informations) ;</li>
         <li>
-          Apple et Google : uniquement si tu choisis de te connecter avec eux, selon leurs propres
-          politiques ;
+          Apple, Google et Discord : uniquement si tu choisis de te connecter avec eux, selon leurs
+          propres politiques ;
         </li>
         <li>
           Géoplateforme de l’IGN (France) : recherche de ta ville, et de ton adresse si tu organises
