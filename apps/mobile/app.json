@@ -8,6 +8,9 @@
     "runtimeVersion": {
       "policy": "fingerprint"
     },
+    "updates": {
+      "url": "https://u.expo.dev/362d517e-6c51-4bbd-8f6c-074df517fa6e"
+    },
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
