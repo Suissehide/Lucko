@@ -4311,8 +4311,15 @@ export interface operations {
                             slug: string;
                             name: string;
                             address: string;
+                            /** @enum {string} */
+                            type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                            latitude: number;
+                            longitude: number;
                             isPartner: boolean;
                         };
+                        attendees: {
+                            initial: string;
+                        }[];
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
                         fillTonight: boolean;
@@ -4506,8 +4513,15 @@ export interface operations {
                             slug: string;
                             name: string;
                             address: string;
+                            /** @enum {string} */
+                            type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                            latitude: number;
+                            longitude: number;
                             isPartner: boolean;
                         };
+                        attendees: {
+                            initial: string;
+                        }[];
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
                         fillTonight: boolean;
@@ -4562,8 +4576,15 @@ export interface operations {
                             slug: string;
                             name: string;
                             address: string;
+                            /** @enum {string} */
+                            type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                            latitude: number;
+                            longitude: number;
                             isPartner: boolean;
                         };
+                        attendees: {
+                            initial: string;
+                        }[];
                         /** @enum {string|null} */
                         myRegistration: "REGISTERED" | "WAITLISTED" | null;
                         fillTonight: boolean;

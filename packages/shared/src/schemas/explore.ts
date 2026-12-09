@@ -144,8 +144,13 @@ export const eventDetailSchema = z.object({
     slug: z.string(),
     name: z.string(),
     address: z.string(),
+    type: z.enum(VENUE_TYPES),
+    latitude: z.number(),
+    longitude: z.number(),
     isPartner: z.boolean(),
   }),
+  /** Trois premiers inscrits (initiales). */
+  attendees: z.array(z.object({ initial: z.string() })),
   /** Inscription du joueur connecté ; null s'il n'est pas inscrit ou pas connecté. */
   myRegistration: z.enum(REGISTRATION_STATUSES).nullable(),
   /** Soirée ouverte par « Remplir ce soir » (LKO-93) : bouton « J'y vais ». */
