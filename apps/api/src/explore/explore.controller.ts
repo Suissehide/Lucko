@@ -6,6 +6,7 @@ import {
   mapVenueSchema,
   mapVenuesQuerySchema,
   roomListItemSchema,
+  siteMapSchema,
   type VenuesQuery,
   venueDetailSchema,
   venueListItemSchema,
@@ -48,6 +49,13 @@ export class ExploreController {
   @ZodResponse(venueDetailSchema)
   venue(@Param('slug') slug: string, @CurrentUser() user?: User) {
     return this.explore.venue(slug, user ?? null)
+  }
+
+  /** Plan du site web (sitemap.xml) : événements des 30 derniers et 90 prochains jours, lieux publiés. */
+  @Get('site/sitemap')
+  @ZodResponse(siteMapSchema)
+  siteMap() {
+    return this.explore.siteMap()
   }
 
   /** Événements des prochains jours autour d'un point, par date puis distance. */

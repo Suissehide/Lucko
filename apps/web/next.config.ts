@@ -8,6 +8,8 @@ try {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Dev sur http://lucko.localhost:3010 : sans ça Next bloque le HMR (origine autre que localhost)
+  allowedDevOrigins: ['lucko.localhost'],
   // Image Docker légère : serveur Node autonome (voir deploy/web/Dockerfile)
   output: 'standalone',
   // Monorepo : trace les dépendances depuis la racine du dépôt

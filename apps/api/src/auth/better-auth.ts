@@ -48,6 +48,7 @@ export function createAuth(
     trustedOrigins: [
       ...env.CORS_ORIGINS,
       'lucko://',
+      'lucko-staging://',
       ...(env.NODE_ENV === 'production' ? [] : ['exp://']),
       'https://appleid.apple.com',
     ],

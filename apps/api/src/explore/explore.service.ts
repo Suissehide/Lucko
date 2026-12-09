@@ -255,7 +255,12 @@ export class ExploreService {
       include: {
         openingHours: { orderBy: [{ weekday: 'asc' }, { opensAtMinute: 'asc' }] },
         closures: { where: { endsOn: { gte: monthStart } }, orderBy: { startsOn: 'asc' } },
-        photos: { orderBy: { order: 'asc' }, select: { url: true, caption: true } },
+        // Photos en attente de modération : pas encore publiques
+        photos: {
+          where: { status: 'APPROVED' },
+          orderBy: { order: 'asc' },
+          select: { url: true, caption: true },
+        },
         games: { select: { slug: true, name: true, kind: true }, orderBy: { name: 'asc' } },
         events: {
           where: { startsAt: { gte: agendaFrom, lt: agendaTo }, status: 'PUBLISHED' },
@@ -276,8 +281,15 @@ export class ExploreService {
     })
     if (!venue) throw new NotFoundException('Lieu introuvable')
     const closures = venue.closures.map(closureRange)
+    const follow = viewer
+      ? await this.prisma.venueFollow.findUnique({
+          where: { userId_venueId: { userId: viewer.id, venueId: venue.id } },
+          select: { venueId: true },
+        })
+      : null
     return {
       ...venue,
+      following: follow !== null,
       ...openingStatus(venue.openingHours, closures, now),
       closures,
       accessibility: accessibilityItemSchema.array().parse(venue.accessibility),
@@ -294,6 +306,30 @@ export class ExploreService {
         .filter((room) => roomVisibleTo({ ...room, venue }, viewer, now))
         .map((room) => roomItem(room, viewer)),
     }
+  }
+
+  async siteMap(now = new Date()) {
+    const [events, venues] = await Promise.all([
+      this.prisma.event.findMany({
+        where: {
+          status: 'PUBLISHED',
+          venue: { status: 'PUBLISHED' },
+          startsAt: {
+            gte: new Date(now.getTime() - 30 * DAY_MS),
+            lt: new Date(now.getTime() + 90 * DAY_MS),
+          },
+        },
+        orderBy: { startsAt: 'asc' },
+        select: { id: true, title: true, startsAt: true, updatedAt: true },
+        take: 5000,
+      }),
+      this.prisma.venue.findMany({
+        where: { status: 'PUBLISHED' },
+        select: { slug: true, updatedAt: true },
+        take: 5000,
+      }),
+    ])
+    return { events, venues }
   }
 
   /** Agenda des prochains jours autour du point : trié par date, puis distance (même règle que les lieux). */

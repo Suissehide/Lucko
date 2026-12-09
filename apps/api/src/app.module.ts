@@ -10,9 +10,11 @@ import { ConsentModule } from './consent/consent.module'
 import { EventsModule } from './events/events.module'
 import { ExploreModule } from './explore/explore.module'
 import { FeedbackModule } from './feedback/feedback.module'
+import { FillTonightModule } from './fill-tonight/fill-tonight.module'
 import { GamesModule } from './games/games.module'
 import { HealthModule } from './health/health.module'
 import { JobsModule } from './jobs/jobs.module'
+import { LeaguesModule } from './leagues/leagues.module'
 import { MailModule } from './mail/mail.module'
 import { ModerationModule } from './moderation/moderation.module'
 import { PlayIntentsModule } from './play-intents/play-intents.module'
@@ -21,7 +23,9 @@ import { PushModule } from './push/push.module'
 import { RealtimeModule } from './realtime/realtime.module'
 import { RoomsModule } from './rooms/rooms.module'
 import { StorageModule } from './storage/storage.module'
+import { TournamentsModule } from './tournaments/tournaments.module'
 import { UsersModule } from './users/users.module'
+import { VenueFollowsModule } from './venue-follows/venue-follows.module'
 import { VenuesModule } from './venues/venues.module'
 import { WaitlistModule } from './waitlist/waitlist.module'
 
@@ -43,6 +47,10 @@ import { WaitlistModule } from './waitlist/waitlist.module'
     ExploreModule,
     VenuesModule,
     EventsModule,
+    TournamentsModule,
+    LeaguesModule,
+    VenueFollowsModule,
+    FillTonightModule,
     WaitlistModule,
     ModerationModule,
     FeedbackModule,

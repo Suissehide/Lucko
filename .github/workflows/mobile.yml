@@ -26,6 +26,8 @@ jobs:
       group: mobile-${{ github.event_name == 'workflow_dispatch' && 'production' || 'preview' }}
     env:
       PROFILE: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'preview' }}
+      # Comme le profil EAS preview (eas.json) : sans elle, la runtime version de l'OTA ne correspond pas aux builds staging
+      APP_VARIANT: ${{ github.event_name != 'workflow_dispatch' && 'staging' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:

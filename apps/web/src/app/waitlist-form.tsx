@@ -4,7 +4,7 @@ import { joinWaitlistSchema } from '@lucko/shared'
 import { type FormEvent, useState } from 'react'
 import s from './landing.module.css'
 
-const api = createApiClient(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000')
+const api = createApiClient(process.env.NEXT_PUBLIC_API_URL ?? 'http://lucko.localhost:3000')
 
 type Status = { tone: 'ok' | 'err'; message: string } | null
 

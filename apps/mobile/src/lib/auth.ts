@@ -1,9 +1,10 @@
 import { expoClient } from '@better-auth/expo/client'
 import { inferAdditionalFields } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
+import Constants from 'expo-constants'
 import * as SecureStore from 'expo-secure-store'
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000'
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://lucko.localhost:3000'
 
 /**
  * Client Better Auth (LKO-9). Sur téléphone, le cookie de session est gardé dans SecureStore
@@ -13,7 +14,12 @@ export const authClient = createAuthClient({
   baseURL: API_URL,
   fetchOptions: { credentials: 'include' },
   plugins: [
-    expoClient({ scheme: 'lucko', storagePrefix: 'lucko', storage: SecureStore }),
+    expoClient({
+      // `lucko-staging` pour l'appli staging (voir app.config.ts)
+      scheme: (Constants.expoConfig?.scheme as string | undefined) ?? 'lucko',
+      storagePrefix: 'lucko',
+      storage: SecureStore,
+    }),
     // Envoyée en AAAA-MM-JJ à l'inscription par e-mail (l'API la valide et la convertit en date)
     inferAdditionalFields({ user: { birthDate: { type: 'string', required: false } } }),
   ],

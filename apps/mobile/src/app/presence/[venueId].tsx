@@ -11,8 +11,8 @@ import { formatTime } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { UserCheck } from 'lucide-react-native'
 import { useState } from 'react'
-import { DetailScreen } from '@/components/DetailScreen'
 import { AttendanceSheet } from '@/components/rooms/AttendanceSheet'
+import { VenueScreen } from '@/components/venue/VenueScreen'
 import { useVenueAttendanceQuery } from '@/queries/useAttendance'
 import { useMeQuery } from '@/queries/useMe'
 
@@ -28,7 +28,7 @@ export default function VenueAttendanceScreen() {
   const [search, setSearch] = useState('')
 
   return (
-    <DetailScreen title={venue?.name ?? 'Mon lieu'}>
+    <VenueScreen venueId={venueId} section="presence">
       <PageTitle eyebrow={venue?.name ?? 'Mon lieu'} title="Pointage du soir" />
       <TextField
         placeholder="Rechercher un pseudo"
@@ -59,6 +59,6 @@ export default function VenueAttendanceScreen() {
           </Panel>
         ))
       )}
-    </DetailScreen>
+    </VenueScreen>
   )
 }

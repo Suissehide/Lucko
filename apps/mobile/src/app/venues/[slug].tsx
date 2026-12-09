@@ -29,7 +29,7 @@ import {
   Typography,
   WebScreen,
 } from '@lucko/design-system'
-import { formatDistance, metersBetween, VENUE_TYPE_LABELS } from '@lucko/shared'
+import { formatDistance, metersBetween, shareLink, VENUE_TYPE_LABELS } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { ArrowLeft, Plus } from 'lucide-react-native'
 import { type ReactNode, useState } from 'react'
@@ -37,9 +37,12 @@ import { Linking, Text, useWindowDimensions, View, type ViewStyle } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ExploreMap } from '@/components/explore/ExploreMap'
 import { PlayerNav } from '@/components/PlayerNav'
+import { ShareButton } from '@/components/ShareButton'
+import { FollowButton } from '@/components/venue/FollowButton'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
+import { VenueLeagues } from '@/components/venue/VenueLeagues'
 import { roomCardProps } from '@/lib/explore'
-import { goBack, openCreateRoom, openRoom } from '@/lib/navigation'
+import { goBack, openClaimVenue, openCreateRoom, openRoom } from '@/lib/navigation'
 import { useLocation } from '@/lib/useLocation'
 import {
   accessibilityItems,
@@ -49,6 +52,7 @@ import {
   upcomingClosures,
   venueFacts,
 } from '@/lib/venue'
+import { useMeQuery } from '@/queries/useMe'
 import { useVenueQuery } from '@/queries/useVenue'
 
 const WIDE = 900
@@ -127,6 +131,7 @@ export default function VenueScreen() {
     />
   )
   const itineraryButton = <Button kind="ghost" label="Itinéraire" onPress={itinerary} />
+  const share = <ShareButton path={shareLink.venue(venue.slug)} title={venue.name} />
 
   const hours = venue.openingHours.length ? (
     <HoursCard
@@ -198,7 +203,15 @@ export default function VenueScreen() {
           <Typography variant="h1" style={{ fontSize: 32, lineHeight: 32 }}>
             {venue.name}
           </Typography>
-          {pill ? <StatusPill tone={pill.tone} label={pill.label} /> : null}
+          {pill ? (
+            <View style={{ flexDirection: 'row' }}>
+              <StatusPill tone={pill.tone} label={pill.label} />
+            </View>
+          ) : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            <FollowButton venue={venue} small />
+            {share}
+          </View>
         </View>
         {venue.description ? (
           <Text style={{ ...font('body', 500), fontSize: 15, lineHeight: 22, color: colors.ink }}>
@@ -226,6 +239,8 @@ export default function VenueScreen() {
 
         <VenueAgenda venue={venue} wide={false} />
 
+        <VenueLeagues venueId={venue.id} />
+
         {rooms.length ? (
           <Section title="Rooms ouvertes">
             <Carousel>
@@ -247,6 +262,8 @@ export default function VenueScreen() {
             transit={venue.transitInfo}
             contact={contact}
             fromOsm={!!venue.osmId}
+            venueId={venue.id}
+            venueName={venue.name}
           />
         </Section>
       </MobileScreen>
@@ -284,9 +301,11 @@ export default function VenueScreen() {
             {pill ? <StatusPill tone={pill.tone} label={pill.label} /> : null}
             <Text style={{ ...font('body', 500), fontSize: 15, color: colors.ink }}>{address}</Text>
             {distance ? <Mono>{distance}</Mono> : null}
+            {share}
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
+          <FollowButton venue={venue} />
           {itineraryButton}
           {createRoom}
         </View>
@@ -317,6 +336,7 @@ export default function VenueScreen() {
           </View>
 
           <VenueAgenda venue={venue} wide />
+          <VenueLeagues venueId={venue.id} />
 
           <Section
             title="Rooms ouvertes ici"
@@ -369,6 +389,8 @@ export default function VenueScreen() {
                 transit={venue.transitInfo}
                 contact={contact}
                 fromOsm={!!venue.osmId}
+                venueId={venue.id}
+                venueName={venue.name}
               />
             </View>
           </ListCard>
@@ -387,11 +409,15 @@ function AddressBlock({
   transit,
   contact,
   fromOsm,
+  venueId,
+  venueName,
 }: {
   address: string
   transit: string | null
   contact: string
   fromOsm: boolean
+  venueId: string
+  venueName: string
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -404,6 +430,22 @@ function AddressBlock({
           href="https://www.openstreetmap.org/copyright"
         />
       ) : null}
+      <ClaimLink venueId={venueId} venueName={venueName} />
+    </View>
+  )
+}
+
+/** « C'est mon lieu » (LKO-172) : le gérant demande à gérer la fiche ; rien s'il en fait déjà partie. */
+function ClaimLink({ venueId, venueName }: { venueId: string; venueName: string }) {
+  const me = useMeQuery()
+  if (me?.venues.some((v) => v.id === venueId)) return null
+  return (
+    <View style={{ alignSelf: 'flex-start', marginTop: 6 }}>
+      <TextLink
+        muted
+        label="Tu gères ce lieu ? Revendique la fiche"
+        onPress={() => openClaimVenue(venueId, venueName)}
+      />
     </View>
   )
 }

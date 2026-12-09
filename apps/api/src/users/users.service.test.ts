@@ -41,6 +41,7 @@ function setup(children: User[]) {
       storage as never,
       mail as never,
       { disconnectUser: vi.fn() } as never,
+      { verdict: vi.fn() } as never,
     ),
     prisma,
     mail,

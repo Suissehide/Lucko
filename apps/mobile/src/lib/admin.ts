@@ -39,6 +39,7 @@ export type AdminSection =
   | 'results'
   | 'visits'
   | 'venues'
+  | 'claims'
   | 'games'
   | 'waitlist'
   | 'feedback'
@@ -51,6 +52,7 @@ const ROUTES: Record<AdminSection, Href> = {
   results: '/admin/results',
   visits: '/admin/visits',
   venues: '/admin/venues',
+  claims: '/admin/claims',
   games: '/admin/games',
   waitlist: '/admin/waitlist',
   feedback: '/admin/feedback',
@@ -76,7 +78,11 @@ export const adminSidebarItems = (dashboard?: AdminDashboard): SidebarItem[] => 
     badge: badge(dashboard?.openReports),
     alert: !!dashboard?.minorReports,
   },
-  { key: 'avatars', label: 'Photos de profil', badge: badge(dashboard?.pendingAvatars) },
+  {
+    key: 'avatars',
+    label: 'Photos',
+    badge: badge((dashboard?.pendingAvatars ?? 0) + (dashboard?.pendingVenuePhotos ?? 0)),
+  },
   { key: 'users', label: 'Joueurs', badge: badge(dashboard?.suspendedPlayers) },
   { key: 'results', label: 'Résultats contestés', badge: badge(dashboard?.disputedResults) },
   { key: 'visits', label: 'Venues contestées', badge: badge(dashboard?.disputedVisits) },
@@ -86,6 +92,7 @@ export const adminSidebarItems = (dashboard?: AdminDashboard): SidebarItem[] => 
     group: 'Catalogue',
     badge: badge(dashboard?.pendingVenues),
   },
+  { key: 'claims', label: 'Revendications', badge: badge(dashboard?.pendingClaims) },
   { key: 'games', label: 'Jeux' },
   { key: 'waitlist', label: 'Liste d’attente', group: 'Lancement' },
   { key: 'feedback', label: 'Retours', badge: badge(dashboard?.newFeedback) },
@@ -95,10 +102,11 @@ export const ADMIN_TITLES: Record<AdminSection, string> = {
   dashboard: 'Back-office',
   reports: 'Signalements',
   users: 'Joueurs',
-  avatars: 'Photos de profil',
+  avatars: 'Photos à valider',
   results: 'Résultats contestés',
   visits: 'Venues contestées',
   venues: 'Lieux et événements',
+  claims: 'Revendications de lieux',
   games: 'Jeux',
   waitlist: 'Liste d’attente',
   feedback: 'Retours utilisateurs',
@@ -112,6 +120,7 @@ export const ADMIN_KICKERS: Record<AdminSection, string> = {
   results: 'Modération',
   visits: 'Modération',
   venues: 'Catalogue',
+  claims: 'Catalogue',
   games: 'Catalogue',
   waitlist: 'Lancement',
   feedback: 'Lancement',
@@ -167,10 +176,14 @@ export function queueCards(d: AdminDashboard) {
     },
     {
       key: 'avatars',
-      value: d.pendingAvatars,
+      value: d.pendingAvatars + d.pendingVenuePhotos,
       label: 'Photos à valider',
       color: colors.event,
-      note: d.oldestAvatarAt ? `La plus ancienne : ${formatAgo(d.oldestAvatarAt)}` : 'File vide',
+      note: d.pendingVenuePhotos
+        ? `Dont ${d.pendingVenuePhotos} de lieu${d.pendingVenuePhotos > 1 ? 'x' : ''}`
+        : d.oldestAvatarAt
+          ? `La plus ancienne : ${formatAgo(d.oldestAvatarAt)}`
+          : 'File vide',
     },
     {
       key: 'venues',
@@ -178,6 +191,13 @@ export function queueCards(d: AdminDashboard) {
       label: 'Lieux à publier',
       color: colors.venue,
       note: d.pendingVenueNames.join(', ') || 'File vide',
+    },
+    {
+      key: 'claims',
+      value: d.pendingClaims,
+      label: 'Revendications de lieux',
+      color: colors.venue,
+      note: d.pendingClaims ? 'Joueurs qui disent gérer un lieu' : 'File vide',
     },
     {
       key: 'users',
@@ -230,6 +250,8 @@ const ACTION_GROUP: Record<AdminActionKind, Exclude<JournalFilter, 'all'>> = {
   USER_UNSUSPEND: 'moderation',
   AVATAR_APPROVE: 'photos',
   AVATAR_REJECT: 'photos',
+  VENUE_PHOTO_APPROVE: 'photos',
+  VENUE_PHOTO_REJECT: 'photos',
   VENUE_CREATE: 'catalogue',
   VENUE_UPDATE: 'catalogue',
   EVENT_CREATE: 'catalogue',
@@ -244,6 +266,9 @@ const ACTION_GROUP: Record<AdminActionKind, Exclude<JournalFilter, 'all'>> = {
   RESULT_DECIDE: 'moderation',
   RESULT_VOID: 'moderation',
   FEEDBACK_UPDATE: 'moderation',
+  VENUE_STAFF_SET: 'catalogue',
+  VENUE_STAFF_REMOVE: 'catalogue',
+  VENUE_CLAIM_DECIDE: 'catalogue',
 }
 
 export const inJournal = (filter: JournalFilter) => (a: AdminActionItem) =>
@@ -258,6 +283,8 @@ export const ACTION_COLOR: Record<AdminActionKind, string> = {
   USER_UNSUSPEND: colors.venue,
   AVATAR_APPROVE: colors.venue,
   AVATAR_REJECT: colors.room,
+  VENUE_PHOTO_APPROVE: colors.venue,
+  VENUE_PHOTO_REJECT: colors.room,
   VENUE_CREATE: colors.venue,
   VENUE_UPDATE: colors.event,
   EVENT_CREATE: colors.event,
@@ -272,6 +299,9 @@ export const ACTION_COLOR: Record<AdminActionKind, string> = {
   RESULT_DECIDE: colors.rating,
   RESULT_VOID: colors.room,
   FEEDBACK_UPDATE: colors.venue,
+  VENUE_STAFF_SET: colors.venue,
+  VENUE_STAFF_REMOVE: colors.room,
+  VENUE_CLAIM_DECIDE: colors.rating,
 }
 
 export function openTarget(target: NonNullable<AdminActionItem['target']>) {
