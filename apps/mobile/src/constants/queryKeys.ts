@@ -54,6 +54,85 @@ export const VENUE = {
   GET: 'venue',
 } as const
 
+/** Lieux suivis (LKO-63) et « Remplir ce soir » (LKO-93). */
+export const VENUE_FOLLOW = {
+  MINE: 'followed_venues',
+  FOLLOW: 'follow_venue',
+  NOTIFY: 'follow_venue_notify',
+} as const
+
+export const FILL_TONIGHT = {
+  GET: 'fill_tonight',
+  PREVIEW: 'fill_tonight_preview',
+  SEND: 'fill_tonight_send',
+} as const
+
+/** Équipe du lieu (LKO-169) et « C'est mon lieu » (LKO-172). */
+export const VENUE_STAFF = {
+  LIST: 'venue_staff',
+  ADD: 'add_venue_staff',
+  SET_ROLE: 'set_venue_staff_role',
+  REMOVE: 'remove_venue_staff',
+  LEAVE: 'leave_venue_staff',
+  MY_CLAIM: 'my_venue_claim',
+  CLAIM: 'claim_venue',
+} as const
+
+/** Espace lieu : fiche tenue par le gérant (LKO-175 à 178) et accueil « Ce soir » (LKO-180). */
+export const VENUE_MANAGE = {
+  GET: 'venue_manage',
+  UPDATE: 'update_venue_manage',
+  SET_HOURS: 'set_venue_hours',
+  ADD_CLOSURE: 'add_venue_closure',
+  REMOVE_CLOSURE: 'remove_venue_closure',
+  ADD_PHOTO: 'add_venue_photo',
+  REMOVE_PHOTO: 'remove_venue_photo',
+  ORDER_PHOTOS: 'order_venue_photos',
+  SET_GAMES: 'set_venue_games',
+  TONIGHT: 'venue_tonight',
+} as const
+
+/** Tournois (LKO-65 à 68) : pilotage par le lieu, vue joueur, écran TV. */
+export const TOURNAMENT = {
+  ORGA: 'tournament_orga',
+  PLAYER: 'tournament_player',
+  TV: 'tournament_tv',
+  SETTINGS: 'tournament_settings',
+  PLAYER_UPDATE: 'tournament_player_update',
+  START: 'tournament_start',
+  TIMER: 'tournament_timer',
+  RESULT: 'tournament_result',
+  NEXT: 'tournament_next_round',
+  DROP: 'tournament_drop',
+  CLOSE: 'tournament_close',
+  TV_TOKEN: 'tournament_tv_token',
+  DECKLIST: 'tournament_decklist',
+  MY_DROP: 'tournament_my_drop',
+  POD_RESULT: 'tournament_pod_result',
+  PENALTY: 'tournament_penalty',
+  QR_CHECK_IN: 'tournament_qr_check_in',
+  REPORT: 'tournament_report',
+  CONFIRM: 'tournament_confirm',
+} as const
+
+/** Ligues maison d'un lieu (LKO-70). */
+export const LEAGUE = {
+  LIST: 'league_list',
+  VENUE_LIST: 'league_venue_list',
+  GET: 'league_get',
+  SAVE: 'league_save',
+  CLOSE: 'league_close',
+} as const
+
+/** Back-office : équipe d'un lieu (LKO-168) et revendications (LKO-173). */
+export const ADMIN_VENUE_STAFF = {
+  LIST: 'admin_venue_staff',
+  SET: 'admin_set_venue_staff',
+  REMOVE: 'admin_remove_venue_staff',
+  CLAIMS: 'admin_venue_claims',
+  DECIDE: 'admin_decide_venue_claim',
+} as const
+
 export const GEOCODE = {
   SEARCH: 'geocode_search',
   SUGGEST: 'geocode_suggest',
@@ -101,6 +180,8 @@ export const ADMIN = {
   UNSUSPEND: 'admin_unsuspend',
   AVATARS: 'admin_avatars',
   REVIEW_AVATAR: 'admin_review_avatar',
+  VENUE_PHOTOS: 'admin_venue_photos',
+  REVIEW_VENUE_PHOTO: 'admin_review_venue_photo',
   VENUES: 'admin_venues',
   UPDATE_VENUE: 'admin_update_venue',
   EVENTS: 'admin_events',

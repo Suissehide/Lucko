@@ -8,6 +8,9 @@
     "runtimeVersion": {
       "policy": "fingerprint"
     },
+    "updates": {
+      "url": "https://u.expo.dev/362d517e-6c51-4bbd-8f6c-074df517fa6e"
+    },
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -15,7 +18,8 @@
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "associatedDomains": ["applinks:lucko.fr"]
     },
     "android": {
       "package": "fr.lucko.app",
@@ -33,6 +37,35 @@
         "android.permission.READ_CALENDAR",
         "android.permission.WRITE_CALENDAR",
         "android.permission.CAMERA"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "lucko.fr",
+              "pathPrefix": "/e/"
+            },
+            {
+              "scheme": "https",
+              "host": "lucko.fr",
+              "pathPrefix": "/t/"
+            },
+            {
+              "scheme": "https",
+              "host": "lucko.fr",
+              "pathPrefix": "/r/"
+            },
+            {
+              "scheme": "https",
+              "host": "lucko.fr",
+              "pathPrefix": "/v/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
       ]
     },
     "web": {

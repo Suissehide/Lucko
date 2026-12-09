@@ -25,3 +25,23 @@ export async function pickAvatar() {
   else form.append('file', { uri: image.uri, name: 'avatar.jpg', type: 'image/jpeg' } as never)
   return form
 }
+
+// Assez large pour la galerie plein écran de la fiche lieu, et bien sous la limite de 8 Mo de l'API
+const VENUE_PHOTO_PX = 1600
+
+/** Photo du lieu choisie dans la galerie, réduite, prête pour POST /venues/:venueId/photos ; null si annulé. */
+export async function pickVenuePhoto() {
+  const picked = await launchImageLibraryAsync({ mediaTypes: ['images'] })
+  const asset = picked.assets?.[0]
+  if (picked.canceled || !asset) return null
+  const manip = ImageManipulator.manipulate(asset.uri)
+  if (asset.width > VENUE_PHOTO_PX) manip.resize({ width: VENUE_PHOTO_PX })
+  const image = await (await manip.renderAsync()).saveAsync({
+    compress: 0.8,
+    format: SaveFormat.JPEG,
+  })
+  const form = new FormData()
+  if (Platform.OS === 'web') form.append('file', await (await fetch(image.uri)).blob(), 'lieu.jpg')
+  else form.append('file', { uri: image.uri, name: 'lieu.jpg', type: 'image/jpeg' } as never)
+  return form
+}

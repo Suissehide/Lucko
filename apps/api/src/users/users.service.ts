@@ -14,20 +14,19 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  Logger,
   UnprocessableEntityException,
 } from '@nestjs/common'
 import type { z } from 'zod'
 import { isMinor, needsParentalConsent } from '../common/minors.rules'
-import { loadEnv } from '../config/env'
 import { withdrawnChildMail } from '../consent/consent.rules'
 import { Prisma, type User } from '../generated/prisma/client'
 import { MailService } from '../mail/mail.service'
 import { PrismaService } from '../prisma/prisma.service'
 import { RealtimeGateway } from '../realtime/realtime.gateway'
+import { ImageScanService } from '../storage/image-scan.service'
 import { StorageService } from '../storage/storage.service'
 import { eventStatus, roomStatus, STILL_UPCOMING_MS } from './agenda.rules'
-import { avatarVerdict, type ImageScores, imageType, SIGHTENGINE_MODELS } from './avatar.rules'
+import { imageType } from './avatar.rules'
 import { myGamesRefusal, profileData } from './my-games.rules'
 
 type AgendaItem = z.output<typeof agendaItemSchema>
@@ -37,14 +36,12 @@ const PAST_LIMIT = 50
 
 @Injectable()
 export class UsersService {
-  private readonly logger = new Logger(UsersService.name)
-  private readonly env = loadEnv()
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly mail: MailService,
     private readonly realtime: RealtimeGateway,
+    private readonly imageScan: ImageScanService,
   ) {}
 
   async profile(user: User): Promise<z.output<typeof meSchema>> {
@@ -117,7 +114,7 @@ export class UsersService {
   async setAvatar(user: User, file: Buffer) {
     const type = imageType(file)
     if (!type) throw new BadRequestException('Photo en JPEG, PNG ou WebP uniquement')
-    const status = avatarVerdict(await this.scan(file, type.mime))
+    const status = await this.imageScan.verdict(file, type.mime)
     if (status === 'REJECTED')
       throw new UnprocessableEntityException(
         'Cette photo ne respecte pas la charte de la communauté',
@@ -133,30 +130,6 @@ export class UsersService {
     })
     await this.storage.remove(user.avatarUrl)
     return saved
-  }
-
-  /** Scores Sightengine ; null sans clé ou si le service ne répond pas (la photo attend alors un admin). */
-  private async scan(file: Buffer, mime: string): Promise<ImageScores | null> {
-    const { SIGHTENGINE_API_USER: apiUser, SIGHTENGINE_API_SECRET: apiSecret } = this.env
-    if (!apiUser || !apiSecret) return null
-    const form = new FormData()
-    form.append('media', new Blob([new Uint8Array(file)], { type: mime }), 'avatar')
-    form.append('models', SIGHTENGINE_MODELS)
-    form.append('api_user', apiUser)
-    form.append('api_secret', apiSecret)
-    try {
-      const response = await fetch('https://api.sightengine.com/1.0/check.json', {
-        method: 'POST',
-        body: form,
-        signal: AbortSignal.timeout(10_000),
-      })
-      const result = (await response.json()) as ImageScores & { status: string; error?: unknown }
-      if (result.status === 'success') return result
-      this.logger.warn(`Analyse Sightengine en échec : ${JSON.stringify(result.error)}`)
-    } catch (error) {
-      this.logger.warn(`Sightengine injoignable : ${error}`)
-    }
-    return null
   }
 
   /** Mes parties : événements où le joueur est inscrit et rooms qu'il a rejointes ou demandées. */

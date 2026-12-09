@@ -61,9 +61,8 @@ export class CheckinService {
     return { ...signed, code: this.codes.add(signed.token, signed.expiresAt) }
   }
 
-  /** `input` : jeton lu dans le QR, ou code à 6 chiffres saisi à la main (sans caméra). */
-  async scan(venueId: string, input: string): Promise<ScanResult> {
-    const now = new Date()
+  /** QR Lucko vérifié : jeton lu par la caméra, ou code à 6 chiffres saisi à la main. 400 sinon. */
+  verify(input: string, now = new Date()) {
     const token = MANUAL_CODE.test(input) ? this.codes.token(input, now.getTime()) : input
     if (!token)
       throw new BadRequestException(
@@ -71,6 +70,13 @@ export class CheckinService {
       )
     const check = verifyQrToken(this.key, token, now)
     if ('refused' in check) throw new BadRequestException(check.refused)
+    return check
+  }
+
+  /** `input` : jeton lu dans le QR, ou code à 6 chiffres saisi à la main (sans caméra). */
+  async scan(venueId: string, input: string): Promise<ScanResult> {
+    const now = new Date()
+    const check = this.verify(input, now)
     const [venue, player] = await Promise.all([
       this.prisma.venue.findUnique({
         where: { id: venueId },
