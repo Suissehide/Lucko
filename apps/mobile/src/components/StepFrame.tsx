@@ -2,6 +2,7 @@ import {
   Button,
   border,
   colors,
+  IconButton,
   MobileScreen,
   ProgressSteps,
   Raised,
@@ -12,6 +13,7 @@ import {
   Typography,
   WebScreen,
 } from '@lucko/design-system'
+import { X } from 'lucide-react-native'
 import { createContext, type ReactNode, useContext } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -42,6 +44,7 @@ export function StepLayout({ aside, children }: { aside: ReactNode; children: Re
 export function Frame({
   title,
   onBack,
+  onClose,
   progress,
   total = 2,
   phoneTitle = true,
@@ -52,6 +55,8 @@ export function Frame({
   /** Téléphone, étape sans retour : affiche le titre en tête du contenu (l'accueil a son propre bloc). */
   phoneTitle?: boolean
   onBack?: () => void
+  /** Téléphone, étape sans retour : croix en haut à droite pour quitter le parcours (le desktop a sa barre du site). */
+  onClose?: () => void
   /** Étape courante sur `total`. */
   progress?: number
   total?: number
@@ -68,7 +73,21 @@ export function Frame({
         siteFooter={false}
         insets={insets}
         scroll={!!onBack}
-        header={onBack ? <ScreenHeader title={title} onBack={onBack} /> : undefined}
+        header={
+          onBack ? (
+            <ScreenHeader title={title} onBack={onBack} />
+          ) : onClose ? (
+            <View
+              style={{ alignItems: 'flex-end', paddingHorizontal: space.screen, paddingTop: 8 }}
+            >
+              <IconButton
+                icon={<X size={20} color={colors.ink} />}
+                label="Fermer"
+                onPress={onClose}
+              />
+            </View>
+          ) : undefined
+        }
         footer={footer}
       >
         {!onBack && phoneTitle ? (

@@ -28,6 +28,7 @@ import { Frame, StepAction, StepButton, StepLayout, WIDE, Wide } from '@/compone
 import { TableScene } from '@/components/TableScene'
 import { useAppForm } from '@/hooks/formConfig'
 import { authClient } from '@/lib/auth'
+import { goBack } from '@/lib/navigation'
 import { ApiError, queryClient } from '@/lib/queryClient'
 import { forgetMe, meQueryOptions, useMeMutations } from '@/queries/useMe'
 
@@ -35,7 +36,11 @@ type Step = 'welcome' | 'email' | 'forgot' | 'birth' | AgeRegime
 
 /** Page à rouvrir après la connexion (`/auth?next=/consent/…`), seulement un chemin de l'app. */
 const afterAuth = { next: '/' }
-const goNext = () => router.replace(afterAuth.next as '/')
+/** Sans `next` : retour à l'écran qui a ouvert la connexion (fiche événement, room…), sinon l'accueil. */
+const goNext = () =>
+  afterAuth.next === '/' && router.canGoBack()
+    ? router.back()
+    : router.replace(afterAuth.next as '/')
 
 /**
  * Refus « moins de 13 ans » retenu 24 h sur l'appareil (LKO-162) : pas de nouvel essai tout de suite avec
@@ -88,7 +93,8 @@ export default function AuthScreen() {
     setProviderError(false)
     const { error } = await authClient.signIn.social({
       provider,
-      callbackURL: Linking.createURL('/auth'),
+      // Le web recharge la page au retour : `next` doit faire l'aller-retour
+      callbackURL: Linking.createURL('/auth', { queryParams: { next: afterAuth.next } }),
     })
     if (error) return setProviderError(true)
     // Téléphone : le navigateur système est refermé, la session est là
@@ -142,6 +148,7 @@ export default function AuthScreen() {
       <Frame
         title="Connexion"
         phoneTitle={false}
+        onClose={goBack}
         footer={
           <>
             {/* Desktop : les boutons prennent la largeur du plus long bouton, pas toute la carte */}

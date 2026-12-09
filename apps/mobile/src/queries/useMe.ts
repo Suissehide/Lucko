@@ -1,6 +1,6 @@
 import { HOME_SAFETY_VERSION, type UpdateProfileInput } from '@lucko/shared'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, usePathname } from 'expo-router'
 import { useEffect } from 'react'
 import { ME } from '@/constants/queryKeys'
 import { api } from '@/lib/api'
@@ -23,14 +23,17 @@ export const meQueryOptions = queryOptions({
 
 /**
  * Joueur connecté (gardé entre deux lancements, voir lib/queryClient.ts) ; null s'il n'est pas connu.
- * `required` : écran réservé aux joueurs connectés, renvoie vers /auth sans session.
+ * `required` : écran réservé aux joueurs connectés, renvoie vers /auth sans session puis revient sur cet écran.
+ * `replace` : l'écran protégé quitte l'historique (sinon le retour depuis /auth y renverrait), l'écran d'avant reste.
  */
 export function useMeQuery({ required = false } = {}) {
-  const { data, isSuccess } = useQuery(meQueryOptions)
-  const unauthenticated = isSuccess && data === null
+  const { data, isSuccess, isFetching } = useQuery(meQueryOptions)
+  const path = usePathname()
+  // Pendant un chargement, le null en cache peut dater d'avant la connexion (LKO-187)
+  const unauthenticated = isSuccess && data === null && !isFetching
   useEffect(() => {
-    if (unauthenticated && required) router.replace('/auth')
-  }, [unauthenticated, required])
+    if (unauthenticated && required) router.replace({ pathname: '/auth', params: { next: path } })
+  }, [unauthenticated, required, path])
   return data ?? null
 }
 
@@ -43,6 +46,8 @@ export async function signOut() {
   await authClient.signOut().catch(() => undefined)
   disconnectRealtime()
   queryClient.clear()
+  // Pile vidée : fermer la connexion ne doit pas ramener sur un écran réservé aux joueurs connectés
+  if (router.canDismiss()) router.dismissAll()
   router.replace({ pathname: '/auth', params: { signedOut: '1' } })
 }
 
