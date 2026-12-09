@@ -562,7 +562,7 @@ function WhereStep({
         center={{ ...center, label: '' }}
         venues={venues.filter((v) => v.openNow !== false)}
         selectedId={draft.venueId || null}
-        onSelect={(id) => set({ venueId: id })}
+        onSelect={(id) => id && set({ venueId: id })}
       />
     </View>
   )

@@ -11,6 +11,7 @@ export function PlayerScreen({
   wide,
   header,
   pushed,
+  scroll,
   footer,
   children,
 }: {
@@ -21,6 +22,8 @@ export function PlayerScreen({
   header?: ReactNode
   /** Écran poussé (édition) : pas de barre d'onglets sur téléphone. */
   pushed?: boolean
+  /** Téléphone : `false` pour un contenu qui prend toute la hauteur (carte plein écran). */
+  scroll?: boolean
   /** Actions : pied fixe sur téléphone, à la suite du contenu sur desktop. */
   footer?: ReactNode
   children: ReactNode
@@ -32,6 +35,7 @@ export function PlayerScreen({
       <MobileScreen
         insets={insets}
         header={header}
+        scroll={scroll}
         footer={footer}
         tabBar={
           pushed ? undefined : (

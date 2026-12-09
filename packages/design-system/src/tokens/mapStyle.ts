@@ -189,8 +189,8 @@ const gameBar = '#8C5AD8'
 const play = '#1F9AAA'
 
 /**
- * Remplissage des épingles de lieu par type (carte et `MapLegend`). Le partenaire se distingue par un
- * anneau `colors.venue`, le lieu choisi par `selected`.
+ * Remplissage des épingles de lieu par type (carte, `VenuePin`, `MapLegend`). Le partenaire se distingue
+ * par un anneau `colors.venue` ; le lieu choisi garde sa couleur, agrandi avec un halo.
  */
 export const venuePin = {
   type: {
@@ -203,5 +203,4 @@ export const venuePin = {
     OTHER: colors.inactive,
   },
   partnerRing: colors.venue,
-  selected: colors.room,
 } as const
