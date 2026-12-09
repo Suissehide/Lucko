@@ -9,6 +9,7 @@ import {
   radius,
   ScreenHeader,
   space,
+  TextLink,
   TopNav,
   Typography,
   WebScreen,
@@ -55,7 +56,7 @@ export function Frame({
   /** Téléphone, étape sans retour : affiche le titre en tête du contenu (l'accueil a son propre bloc). */
   phoneTitle?: boolean
   onBack?: () => void
-  /** Téléphone, étape sans retour : croix en haut à droite pour quitter le parcours (le desktop a sa barre du site). */
+  /** Téléphone, étape sans retour : croix et « Plus tard » pour quitter le parcours (le desktop a sa barre du site). */
   onClose?: () => void
   /** Étape courante sur `total`. */
   progress?: number
@@ -78,13 +79,20 @@ export function Frame({
             <ScreenHeader title={title} onBack={onBack} />
           ) : onClose ? (
             <View
-              style={{ alignItems: 'flex-end', paddingHorizontal: space.screen, paddingTop: 8 }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingHorizontal: space.screen,
+                paddingTop: 8,
+              }}
             >
               <IconButton
                 icon={<X size={20} color={colors.ink} />}
-                label="Fermer"
+                label="Fermer et revenir à la page précédente"
                 onPress={onClose}
               />
+              <TextLink label="Plus tard" onPress={onClose} />
             </View>
           ) : undefined
         }
