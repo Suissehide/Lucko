@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import { VENUE_ROLES } from '../auth/auth.decorators'
+import { claimError, staffCandidateError, staffChangeError } from './staff.rules'
+import { VenueStaffController } from './venue-staff.controller'
+
+const now = new Date('2026-12-07T12:00:00Z')
+const adult = {
+  birthDate: new Date('1990-05-01'),
+  parentId: null,
+  suspendedAt: null,
+  suspendedUntil: null,
+}
+
+describe('staffCandidateError', () => {
+  it('un majeur peut rejoindre une équipe', () => {
+    expect(staffCandidateError(adult, now)).toBeNull()
+  })
+
+  it('refuse un mineur, et un compte sans date de naissance (régime le plus protecteur)', () => {
+    expect(staffCandidateError({ ...adult, birthDate: new Date('2010-01-01') }, now)).toMatch(
+      /mineur/,
+    )
+    expect(staffCandidateError({ ...adult, birthDate: null }, now)).toMatch(/mineur/)
+  })
+
+  it('refuse un compte suspendu, mais plus une fois la suspension échue', () => {
+    const suspended = { ...adult, suspendedAt: new Date('2026-12-01') }
+    expect(staffCandidateError({ ...suspended, suspendedUntil: null }, now)).toMatch(/suspendu/)
+    expect(
+      staffCandidateError({ ...suspended, suspendedUntil: new Date('2026-12-05') }, now),
+    ).toBeNull()
+  })
+})
+
+describe('staffChangeError', () => {
+  const solo = [
+    { userId: 'g1', role: 'MANAGER' as const },
+    { userId: 's1', role: 'STAFF' as const },
+  ]
+  const duo = [...solo, { userId: 'g2', role: 'MANAGER' as const }]
+
+  it('le staff peut être promu, rétrogradé ou retiré librement', () => {
+    expect(staffChangeError(solo, 's1', 'MANAGER', false)).toBeNull()
+    expect(staffChangeError(solo, 's1', null, false)).toBeNull()
+  })
+
+  it('le dernier gérant ne peut ni partir ni passer staff', () => {
+    expect(staffChangeError(solo, 'g1', null, false)).toMatch(/au moins un gérant/)
+    expect(staffChangeError(solo, 'g1', 'STAFF', false)).toMatch(/au moins un gérant/)
+    expect(staffChangeError(solo, 'g1', 'MANAGER', false)).toBeNull()
+  })
+
+  it('avec deux gérants, l’un peut partir', () => {
+    expect(staffChangeError(duo, 'g1', null, false)).toBeNull()
+    expect(staffChangeError(duo, 'g2', 'STAFF', false)).toBeNull()
+  })
+
+  it('un admin peut retirer le dernier gérant (fiche abandonnée, compte usurpé)', () => {
+    expect(staffChangeError(solo, 'g1', null, true)).toBeNull()
+  })
+
+  it('un joueur hors de l’équipe', () => {
+    expect(staffChangeError(solo, 'x', null, true)).toMatch(/ne fait pas partie/)
+  })
+})
+
+describe('claimError', () => {
+  const published = { status: 'PUBLISHED' }
+
+  it('un joueur peut revendiquer un lieu publié', () => {
+    expect(claimError(published, false, false)).toBeNull()
+  })
+
+  it('refuse un lieu en attente, un membre de l’équipe, une 2e demande en attente', () => {
+    expect(claimError({ status: 'PENDING' }, false, false)).toMatch(/pas encore publié/)
+    expect(claimError(published, true, false)).toMatch(/déjà partie/)
+    expect(claimError(published, false, true)).toMatch(/déjà en cours/)
+  })
+})
+
+describe('droits par rôle (LKO-170)', () => {
+  const proto = VenueStaffController.prototype
+
+  it('gérer l’équipe : gérant seulement', () => {
+    for (const handler of [proto.list, proto.add, proto.setRole, proto.remove])
+      expect(Reflect.getMetadata(VENUE_ROLES, handler)).toEqual(['MANAGER'])
+  })
+
+  it('quitter l’équipe : tout membre', () => {
+    expect(Reflect.getMetadata(VENUE_ROLES, proto.leave)).toEqual(['MANAGER', 'STAFF'])
+  })
+
+  it('« C’est mon lieu » : tout joueur connecté', () => {
+    expect(Reflect.getMetadata(VENUE_ROLES, proto.claim)).toBeUndefined()
+    expect(Reflect.getMetadata(VENUE_ROLES, proto.myClaim)).toBeUndefined()
+  })
+})

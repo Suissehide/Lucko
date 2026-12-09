@@ -17,7 +17,7 @@ import { useLocalSearchParams } from 'expo-router'
 import { ChevronRight, Receipt } from 'lucide-react-native'
 import { useState } from 'react'
 import { Platform, Share, View } from 'react-native'
-import { DetailScreen } from '@/components/DetailScreen'
+import { VenueScreen } from '@/components/venue/VenueScreen'
 import { useDisputeVisitMutation, useVenueVisitsQuery } from '@/queries/useBilling'
 import { useMeQuery } from '@/queries/useMe'
 
@@ -70,17 +70,9 @@ export default function VenueBillingScreen() {
   const dispute = useDisputeVisitMutation(venueId)
   const [disputing, setDisputing] = useState<string | null>(null)
 
-  if (me && venue?.role !== 'MANAGER') {
-    return (
-      <DetailScreen title="Mon lieu">
-        <Banner tone="err" message="Réservé au gérant du lieu." />
-      </DetailScreen>
-    )
-  }
-
   const data = visits.data
   return (
-    <DetailScreen title={venue?.name ?? 'Mon lieu'}>
+    <VenueScreen venueId={venueId} section="billing">
       <PageTitle eyebrow={venue?.name ?? 'Mon lieu'} title="Venues facturables" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Button
@@ -185,6 +177,6 @@ export default function VenueBillingScreen() {
           )}
         </>
       )}
-    </DetailScreen>
+    </VenueScreen>
   )
 }

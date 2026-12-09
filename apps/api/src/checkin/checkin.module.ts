@@ -8,5 +8,6 @@ import { CheckinService } from './checkin.service'
   imports: [BillingModule, XpModule],
   controllers: [CheckinController],
   providers: [CheckinService],
+  exports: [CheckinService],
 })
 export class CheckinModule {}

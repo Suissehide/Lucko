@@ -25,30 +25,24 @@ export function ListRow({
   onPress?: () => void
 }) {
   const { hovered, hoverProps } = useHover()
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      role={onPress ? 'button' : undefined}
-      aria-pressed={onPress ? !!selected : undefined}
-      {...hoverProps}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        minHeight: sizes.rowComfort,
-        paddingVertical: 10,
-        paddingHorizontal: inset,
-        borderBottomWidth: last ? 0 : border.thin,
-        borderColor: colors.line,
-        backgroundColor: selected
-          ? colors.ratingSoft
-          : onPress && hovered
-            ? colors.hover
-            : 'transparent',
-        ...transition(['background-color']),
-      }}
-    >
+  const style = {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: sizes.rowComfort,
+    paddingVertical: 10,
+    paddingHorizontal: inset,
+    borderBottomWidth: last ? 0 : border.thin,
+    borderColor: colors.line,
+    backgroundColor: selected
+      ? colors.ratingSoft
+      : onPress && hovered
+        ? colors.hover
+        : 'transparent',
+    ...transition(['background-color']),
+  } as const
+  const content = (
+    <>
       {left}
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text numberOfLines={1} style={{ ...font('body', 800), fontSize: 15, color: colors.ink }}>
@@ -69,6 +63,20 @@ export function ListRow({
         ) : null}
       </View>
       {right}
+    </>
+  )
+  // Ligne sans action : simple View, pour que les boutons posés à droite (`right`) restent actifs
+  // (un Pressable désactivé marque toute la ligne aria-disabled sur le web)
+  if (!onPress) return <View style={style}>{content}</View>
+  return (
+    <Pressable
+      onPress={onPress}
+      role="button"
+      aria-pressed={!!selected}
+      {...hoverProps}
+      style={style}
+    >
+      {content}
     </Pressable>
   )
 }

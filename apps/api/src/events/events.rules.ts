@@ -37,10 +37,19 @@ export function registrationOutcome(
   if (event.status !== 'PUBLISHED') return { refused: 'Cet événement est annulé' }
   if (event.startsAt <= now) return { refused: 'Cet événement a déjà commencé' }
   if (!birthDate) return { refused: 'Renseigne ta date de naissance pour t’inscrire' }
-  if (event.minAge !== null && ageOn(birthDate, now) < event.minAge)
-    return { refused: `Réservé aux ${event.minAge} ans et plus` }
+  const tooYoung = ageRefusal(event.minAge, birthDate, now)
+  if (tooYoung) return { refused: tooYoung }
   const full = event.capacity !== null && registeredCount >= event.capacity
   return { status: full ? 'WAITLISTED' : 'REGISTERED' }
+}
+
+/**
+ * Refus pour l'âge minimum, montré sur la fiche avant tout clic (LKO-51) ; null si le joueur a l'âge
+ * ou si l'âge est inconnu (compte sans date de naissance : refusé à l'inscription pour une autre raison).
+ */
+export function ageRefusal(minAge: number | null, birthDate: Date | null, now = new Date()) {
+  if (minAge === null || !birthDate || ageOn(birthDate, now) >= minAge) return null
+  return `Réservé aux ${minAge} ans et plus`
 }
 
 /** « 20:30 » → 1230. */

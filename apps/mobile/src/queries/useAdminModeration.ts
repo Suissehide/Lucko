@@ -44,6 +44,13 @@ export const useAdminUserQuery = (id: string) =>
 export const useAdminAvatarsQuery = () =>
   useQuery({ queryKey: [ADMIN.AVATARS], queryFn: () => unwrap(api.GET('/admin/avatars')) })
 
+/** Photos de lieux envoyées par les gérants, en attente. */
+export const useAdminVenuePhotosQuery = () =>
+  useQuery({
+    queryKey: [ADMIN.VENUE_PHOTOS],
+    queryFn: () => unwrap(api.GET('/admin/venue-photos')),
+  })
+
 // * MUTATIONS
 
 /** Une action d'admin change les compteurs, les files et les fiches : tout le cache est rafraîchi. */
@@ -86,6 +93,33 @@ export function useAdminModerationMutations() {
     onSuccess,
   })
 
+  const approveVenuePhoto = useMutation({
+    mutationKey: [ADMIN.REVIEW_VENUE_PHOTO, 'approve'],
+    mutationFn: ({ venueId, photoId }: { venueId: string; photoId: string }) =>
+      unwrap(
+        api.POST('/admin/venues/{id}/photos/{photoId}/approve', {
+          params: { path: { id: venueId, photoId } },
+        }),
+      ),
+    onSuccess,
+  })
+
+  const rejectVenuePhoto = useMutation({
+    mutationKey: [ADMIN.REVIEW_VENUE_PHOTO, 'reject'],
+    mutationFn: ({
+      venueId,
+      photoId,
+      ...body
+    }: AdminReasonInput & { venueId: string; photoId: string }) =>
+      unwrap(
+        api.POST('/admin/venues/{id}/photos/{photoId}/reject', {
+          params: { path: { id: venueId, photoId } },
+          body,
+        }),
+      ),
+    onSuccess,
+  })
+
   /** Masquer un événement signalé (LKO-153) : il disparaît de l'app, les inscrits sont prévenus. */
   const hideEvent = useMutation({
     mutationKey: [ADMIN.HIDE_EVENT],
@@ -99,5 +133,14 @@ export function useAdminModerationMutations() {
     onSuccess,
   })
 
-  return { resolveReport, suspend, unsuspend, approveAvatar, rejectAvatar, hideEvent }
+  return {
+    resolveReport,
+    suspend,
+    unsuspend,
+    approveAvatar,
+    rejectAvatar,
+    approveVenuePhoto,
+    rejectVenuePhoto,
+    hideEvent,
+  }
 }

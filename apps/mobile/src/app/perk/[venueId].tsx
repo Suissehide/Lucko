@@ -1,6 +1,6 @@
 import { Banner, Note, SkeletonCard, Typography } from '@lucko/design-system'
 import { useLocalSearchParams } from 'expo-router'
-import { DetailScreen } from '@/components/DetailScreen'
+import { VenueScreen } from '@/components/venue/VenueScreen'
 import { useAppForm } from '@/hooks/formConfig'
 import { useSetVenuePerkMutation, useVenuePerkQuery } from '@/queries/useCheckin'
 import { useMeQuery } from '@/queries/useMe'
@@ -16,7 +16,7 @@ export default function VenuePerkScreen() {
   const perk = useVenuePerkQuery(venueId)
 
   return (
-    <DetailScreen title="Avantage Lucko">
+    <VenueScreen venueId={venueId} section="perk">
       <Typography variant="h1">Avantage Lucko</Typography>
       {venue ? <Typography variant="small">{venue.name}</Typography> : null}
       {perk.isError ? (
@@ -26,7 +26,7 @@ export default function VenuePerkScreen() {
       ) : (
         <SkeletonCard />
       )}
-    </DetailScreen>
+    </VenueScreen>
   )
 }
 

@@ -35,6 +35,9 @@ export const openVenue = (slug: string) =>
 
 export const openEvent = (id: string) => router.push({ pathname: '/events/[id]', params: { id } })
 
+/** Classement d'une ligue maison (LKO-70). */
+export const openLeague = (id: string) => router.push({ pathname: '/leagues/[id]', params: { id } })
+
 export const openRoom = (id: string) => router.push({ pathname: '/rooms/[id]', params: { id } })
 
 export const openChat = (type: 'room' | 'event', id: string) =>
@@ -45,6 +48,14 @@ export const openSettings = () => router.push('/settings')
 /** Espace gérant d'un lieu : ses événements (LKO-61). */
 export const openManageVenue = (venueId: string) =>
   router.push({ pathname: '/manage/[venueId]', params: { venueId } })
+
+/** Équipe du lieu, pour son gérant (LKO-169). */
+export const openVenueStaff = (venueId: string) =>
+  router.push({ pathname: '/staff/[venueId]', params: { venueId } })
+
+/** « C'est mon lieu » : demander à gérer la fiche d'un lieu (LKO-172). */
+export const openClaimVenue = (venueId: string, name: string) =>
+  router.push({ pathname: '/claim/[venueId]', params: { venueId, name } })
 
 /** Mon QR Lucko, à montrer au comptoir d'un lieu partenaire (LKO-77). */
 export const openQr = () => router.push('/qr')

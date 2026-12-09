@@ -20,6 +20,7 @@ import {
   ROOM_VIBE_LABELS,
   type RoomCandidate,
   type RoomDetail,
+  shareLink,
 } from '@lucko/shared'
 import * as Linking from 'expo-linking'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -29,6 +30,7 @@ import { View } from 'react-native'
 import { DetailScreen } from '@/components/DetailScreen'
 import { HomeSafetyDialog } from '@/components/HomeSafetyDialog'
 import { HomeZoneCard } from '@/components/rooms/HomeZoneCard'
+import { ShareButton } from '@/components/ShareButton'
 import { addToCalendar } from '@/lib/calendar'
 import { eventWhen, gameLabel } from '@/lib/explore'
 import { openAttendance, openChat, openResult, openVenue } from '@/lib/navigation'
@@ -183,6 +185,11 @@ export default function RoomScreen() {
         {room.venue?.isPartner ? <Tag variant="partner" label="Lieu partenaire" /> : null}
       </View>
       {error ? <Banner tone="err" message={error.message} onClose={clearError} /> : null}
+      {room.status === 'OPEN' ? (
+        <View style={{ flexDirection: 'row' }}>
+          <ShareButton path={shareLink.room(room.id)} title={`${room.game.name} · ${title}`} />
+        </View>
+      ) : null}
       {member ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Button

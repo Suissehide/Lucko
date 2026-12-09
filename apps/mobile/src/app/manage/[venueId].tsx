@@ -17,13 +17,13 @@ import { useLocalSearchParams } from 'expo-router'
 import { CalendarX, Plus } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { DetailScreen } from '@/components/DetailScreen'
 import { ManagerEventForm } from '@/components/venue/ManagerEventForm'
+import { VenueScreen } from '@/components/venue/VenueScreen'
 import { eventWhen } from '@/lib/explore'
 import { openEvent } from '@/lib/navigation'
 import type { EditMode } from '@/lib/venueEvents'
+import { openVenueTournament } from '@/lib/venueSpace'
 import { useGamesQuery } from '@/queries/useGames'
-import { useMeQuery } from '@/queries/useMe'
 import { useVenueEventMutations, useVenueEventsQuery } from '@/queries/useVenueEvents'
 
 const WHEN = ['upcoming', 'past'] as const
@@ -41,8 +41,6 @@ const STATUS_PILLS = {
  */
 export default function ManageVenueEventsScreen() {
   const { venueId } = useLocalSearchParams<{ venueId: string }>()
-  const me = useMeQuery({ required: true })
-  const venue = me?.venues.find((v) => v.id === venueId)
   const [when, setWhen] = useState(0)
   const events = useVenueEventsQuery(venueId, WHEN[when] ?? 'upcoming')
   const games = useGamesQuery().data ?? []
@@ -55,16 +53,8 @@ export default function ManageVenueEventsScreen() {
     cancel.reset()
   }
 
-  if (me && venue?.role !== 'MANAGER') {
-    return (
-      <DetailScreen title="Mon lieu">
-        <Banner tone="err" message="Réservé au gérant du lieu." />
-      </DetailScreen>
-    )
-  }
-
   return (
-    <DetailScreen title={venue?.name ?? 'Mon lieu'}>
+    <VenueScreen venueId={venueId} section="events">
       <PageTitle eyebrow="Espace gérant" title="Événements" />
 
       {editing ? (
@@ -162,6 +152,14 @@ export default function ManageVenueEventsScreen() {
                     {event.status !== 'DRAFT' && event.status !== 'HIDDEN' ? (
                       <Button small kind="ghost" label="Voir" onPress={() => openEvent(event.id)} />
                     ) : null}
+                    {event.type === 'TOURNAMENT' && event.status === 'PUBLISHED' ? (
+                      <Button
+                        small
+                        kind="event"
+                        label="Piloter le tournoi"
+                        onPress={() => openVenueTournament(venueId, event.id)}
+                      />
+                    ) : null}
                     {live ? (
                       <Button
                         small
@@ -225,6 +223,6 @@ export default function ManageVenueEventsScreen() {
           setCancelling(null)
         }}
       />
-    </DetailScreen>
+    </VenueScreen>
   )
 }

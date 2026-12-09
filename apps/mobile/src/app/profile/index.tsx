@@ -21,19 +21,10 @@ import { Settings } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
 import { MeLoading } from '@/components/MeLoading'
 import { PlayerScreen } from '@/components/PlayerScreen'
-import {
-  openFeedback,
-  openManageVenue,
-  openQr,
-  openScan,
-  openSettings,
-  openVenueAttendance,
-  openVenueBilling,
-  openVenueDisputes,
-  openVenuePerk,
-  openXp,
-} from '@/lib/navigation'
+import { FollowedVenues } from '@/components/venue/FollowedVenues'
+import { openQr, openSettings, openXp } from '@/lib/navigation'
 import { placeLine, rankProps, vibeLabels, visibleAvatar } from '@/lib/profile'
+import { openVenueSpace } from '@/lib/venueSpace'
 import { useMeQuery } from '@/queries/useMe'
 
 const WIDE = 900
@@ -122,72 +113,13 @@ export default function ProfileScreen() {
     </Typography>
   )
 
-  // Espace gérant (LKO-61) : publier les événements de son lieu, partenaire ou non ;
-  // pointage du soir (LKO-78) pour tout le staff ; scan des QR Lucko (LKO-77) dans un lieu partenaire
-  const venueRows = me.venues.flatMap((venue) => [
-    ...(venue.role === 'MANAGER'
-      ? [
-          {
-            key: `${venue.id}-manage`,
-            title: venue.name,
-            subtitle: 'Publier et gérer les événements',
-            onPress: () => openManageVenue(venue.id),
-          },
-        ]
-      : []),
-    ...(venue.isPartner
-      ? [
-          {
-            key: `${venue.id}-scan`,
-            title: venue.name,
-            subtitle: 'Scanner un QR Lucko',
-            onPress: () => openScan(venue.id),
-          },
-        ]
-      : []),
-    // Avantage Lucko (LKO-92) et venues facturables du mois (LKO-79) : gérant d'un lieu partenaire
-    ...(venue.isPartner && venue.role === 'MANAGER'
-      ? [
-          {
-            key: `${venue.id}-perk`,
-            title: venue.name,
-            subtitle: 'Avantage Lucko offert aux joueurs',
-            onPress: () => openVenuePerk(venue.id),
-          },
-          {
-            key: `${venue.id}-billing`,
-            title: venue.name,
-            subtitle: 'Venues facturables du mois',
-            onPress: () => openVenueBilling(venue.id),
-          },
-        ]
-      : []),
-    // Résultats contestés des rooms classées (LKO-83) : le lieu partenaire tranche
-    ...(venue.isPartner
-      ? [
-          {
-            key: `${venue.id}-disputes`,
-            title: venue.name,
-            subtitle: 'Résultats contestés à trancher',
-            onPress: () => openVenueDisputes(venue.id),
-          },
-        ]
-      : []),
-    {
-      key: `${venue.id}-attendance`,
-      title: venue.name,
-      subtitle: 'Pointer les présents du soir',
-      onPress: () => openVenueAttendance(venue.id),
-    },
-  ])
-  // Retour sur l'espace lieu (LKO-166), une fois pour tous ses lieux
-  if (venueRows.length)
-    venueRows.push({
-      key: 'feedback',
-      title: 'Un souci, une idée ?',
-      subtitle: 'Envoyer un retour à l’équipe Lucko',
-      onPress: () => openFeedback('Profil · espace lieu'),
-    })
+  // Mode lieu (LKO-181) : une entrée par lieu, vers son espace (soirée, fiche, équipe, scan…)
+  const venueRows = me.venues.map((venue) => ({
+    key: venue.id,
+    title: venue.name,
+    subtitle: `${venue.role === 'MANAGER' ? 'Gérant' : 'Staff'} · Ouvrir l’espace lieu`,
+    onPress: () => openVenueSpace(venue.id),
+  }))
   const myVenues = venueRows.length ? (
     <Section title={me.venues.length > 1 ? 'Mes lieux' : 'Mon lieu'}>
       <ListCard>
@@ -222,6 +154,7 @@ export default function ProfileScreen() {
         {identity}
         {qr}
         {myVenues}
+        <FollowedVenues />
         <Section title="Classements" link="Mes jeux" onLink={openGames}>
           {rankings}
         </Section>
@@ -247,6 +180,7 @@ export default function ProfileScreen() {
       </View>
       {qr}
       {myVenues}
+      <FollowedVenues />
       <Section title="Disponibilités" link="Modifier" onLink={openEdit}>
         <Panel>
           <AvailabilityGrid value={me.availability} />

@@ -19,6 +19,7 @@ import {
   formatPrice,
   REPORT_REASON_LABELS,
   type ReportReason,
+  shareLink,
 } from '@lucko/shared'
 import { createURL } from 'expo-linking'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -26,9 +27,12 @@ import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { Linking, View } from 'react-native'
 import { DetailScreen } from '@/components/DetailScreen'
+import { ShareButton } from '@/components/ShareButton'
+import { PlayerTournament } from '@/components/tournament/PlayerTournament'
 import { addToCalendar } from '@/lib/calendar'
 import { eventPlaces, eventWhen, gameLabel, isFull } from '@/lib/explore'
 import { openChat, openManageVenue, openVenue } from '@/lib/navigation'
+import { openVenueTournament } from '@/lib/venueSpace'
 import { useChatUnread } from '@/queries/useChat'
 import { useEventMutations, useEventQuery } from '@/queries/useEvent'
 import { useMeQuery } from '@/queries/useMe'
@@ -115,10 +119,19 @@ export default function EventScreen() {
         disabled={pending}
         onPress={() => setConfirmCancel(true)}
       />
+    ) : event.ageRefusal ? (
+      // Trop jeune (LKO-51) : le refus se lit avant de cliquer, pas après
+      <Button disabled label={event.ageRefusal} />
     ) : (
       <Button
         kind="event"
-        label={isFull(event) ? "Rejoindre la liste d'attente" : "S'inscrire"}
+        label={
+          isFull(event)
+            ? "Rejoindre la liste d'attente"
+            : event.fillTonight
+              ? "J'y vais"
+              : "S'inscrire"
+        }
         disabled={pending}
         onPress={() => register.mutate()}
       />
@@ -149,8 +162,14 @@ export default function EventScreen() {
           />
         </View>
       ) : null}
-      {member || calendar ? (
+      {member || calendar || event.status === 'PUBLISHED' ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {event.status === 'PUBLISHED' ? (
+            <ShareButton
+              path={shareLink.event(event.id, event.type === 'TOURNAMENT')}
+              title={`${event.title} · ${event.venue.name}`}
+            />
+          ) : null}
           {member ? (
             <Button
               small
@@ -200,6 +219,22 @@ export default function EventScreen() {
           onPress={() => openVenue(event.venue.slug)}
         />
       </ListCard>
+
+      {event.type === 'TOURNAMENT' && event.status === 'PUBLISHED' ? (
+        <>
+          {staffRole ? (
+            <View style={{ alignSelf: 'flex-start' }}>
+              <Button
+                small
+                kind="event"
+                label="Piloter le tournoi"
+                onPress={() => openVenueTournament(event.venue.id, id)}
+              />
+            </View>
+          ) : null}
+          <PlayerTournament eventId={id} meId={me?.id} />
+        </>
+      ) : null}
 
       {event.description ? <Typography>{event.description}</Typography> : null}
 

@@ -80,6 +80,10 @@ export const adminDashboardSchema = z.object({
   disputedVisits: z.number().int(),
   /** Retours utilisateurs pas encore lus (LKO-166). */
   newFeedback: z.number().int(),
+  /** Demandes « C'est mon lieu » à vérifier (LKO-173). */
+  pendingClaims: z.number().int(),
+  /** Photos de lieux envoyées par les gérants, à valider. */
+  pendingVenuePhotos: z.number().int(),
   oldestReportAt: isoDateTime.nullable(),
   oldestAvatarAt: isoDateTime.nullable(),
   /** Les 3 premiers lieux en attente. */
@@ -149,6 +153,14 @@ export const pendingAvatarSchema = z.object({
   submittedAt: isoDateTime,
 })
 export type PendingAvatar = z.input<typeof pendingAvatarSchema>
+
+export const pendingVenuePhotoSchema = z.object({
+  id: z.string(),
+  url: z.string(),
+  venue: z.object({ id: z.string(), name: z.string() }),
+  submittedAt: isoDateTime,
+})
+export type PendingVenuePhoto = z.input<typeof pendingVenuePhotoSchema>
 
 export const adminVenueQuerySchema = adminSearchSchema.extend({
   status: z.enum(VENUE_STATUSES).optional(),
