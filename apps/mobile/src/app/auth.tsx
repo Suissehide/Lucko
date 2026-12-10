@@ -1,10 +1,12 @@
 import {
   Banner,
   Button,
+  colors,
   font,
   InlineLink,
   Logo,
   Note,
+  ProviderButton,
   Segmented,
   SITE_URL,
   TextLink,
@@ -22,12 +24,14 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Linking from 'expo-linking'
 import { router, useLocalSearchParams } from 'expo-router'
+import { Eye, EyeOff } from 'lucide-react-native'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { type TextInput, useWindowDimensions, View } from 'react-native'
+import { Pressable, type TextInput, useWindowDimensions, View } from 'react-native'
 import { Frame, StepAction, StepButton, StepLayout, WIDE, Wide } from '@/components/StepFrame'
 import { TableScene } from '@/components/TableScene'
 import { useAppForm } from '@/hooks/formConfig'
 import { authClient } from '@/lib/auth'
+import { goBack } from '@/lib/navigation'
 import { ApiError, queryClient } from '@/lib/queryClient'
 import { forgetMe, meQueryOptions, useMeMutations } from '@/queries/useMe'
 
@@ -35,7 +39,20 @@ type Step = 'welcome' | 'email' | 'forgot' | 'birth' | AgeRegime
 
 /** Page à rouvrir après la connexion (`/auth?next=/consent/…`), seulement un chemin de l'app. */
 const afterAuth = { next: '/' }
-const goNext = () => router.replace(afterAuth.next as '/')
+/** Sans `next` : retour à l'écran qui a ouvert la connexion (fiche événement, room…), sinon l'accueil. */
+const goNext = () =>
+  afterAuth.next === '/' && router.canGoBack()
+    ? router.back()
+    : router.replace(afterAuth.next as '/')
+
+/** Écran rouvert après la connexion, nommé dans l'accroche (« Tu arrives sur Mes parties juste après »). */
+const NEXT_LABELS: Record<string, string> = {
+  '/my-games': 'Mes parties',
+  '/messages': 'Messages',
+  '/profile': 'ton profil',
+  '/rooms/new': 'la création de room',
+  '/settings': 'tes réglages',
+}
 
 /**
  * Refus « moins de 13 ans » retenu 24 h sur l'appareil (LKO-162) : pas de nouvel essai tout de suite avec
@@ -65,6 +82,17 @@ export default function AuthScreen() {
   afterAuth.next = next?.startsWith('/') && !next.startsWith('//') ? next : '/'
   const wide = width >= WIDE
   const { setBirthDate } = useMeMutations()
+  const nextName =
+    afterAuth.next === '/' ? null : (NEXT_LABELS[afterAuth.next] ?? 'la page demandée')
+  const nextLine = nextName ? (
+    <>
+      Tu arrives sur{' '}
+      <Typography weight={800} style={{ fontSize: 16 }}>
+        {nextName}
+      </Typography>{' '}
+      juste après.
+    </>
+  ) : null
 
   /** Après une connexion : accueil, ou date de naissance si Apple / Google / Discord vient de créer le compte. */
   const resume = useCallback(async () => {
@@ -88,7 +116,8 @@ export default function AuthScreen() {
     setProviderError(false)
     const { error } = await authClient.signIn.social({
       provider,
-      callbackURL: Linking.createURL('/auth'),
+      // Le web recharge la page au retour : `next` doit faire l'aller-retour
+      callbackURL: Linking.createURL('/auth', { queryParams: { next: afterAuth.next } }),
     })
     if (error) return setProviderError(true)
     // Téléphone : le navigateur système est refermé, la session est là
@@ -142,25 +171,14 @@ export default function AuthScreen() {
       <Frame
         title="Connexion"
         phoneTitle={false}
+        onClose={goBack}
         footer={
           <>
             {/* Desktop : les boutons prennent la largeur du plus long bouton, pas toute la carte */}
             <View style={wide ? { alignSelf: 'flex-start', gap: 12 } : { gap: 10 }}>
-              <Button
-                label="Continuer avec Apple"
-                kind="ink"
-                onPress={() => void signInWith('apple')}
-              />
-              <Button
-                label="Continuer avec Google"
-                kind="ghost"
-                onPress={() => void signInWith('google')}
-              />
-              <Button
-                label="Continuer avec Discord"
-                kind="ghost"
-                onPress={() => void signInWith('discord')}
-              />
+              <ProviderButton provider="apple" onPress={() => void signInWith('apple')} />
+              <ProviderButton provider="google" onPress={() => void signInWith('google')} />
+              <ProviderButton provider="discord" onPress={() => void signInWith('discord')} />
               <Button label="Continuer avec un e-mail" onPress={() => setStep('email')} />
             </View>
             {providerError ? (
@@ -180,8 +198,16 @@ export default function AuthScreen() {
         {wide ? (
           <>
             {signedOut ? <Banner tone="ok" message="Tu es déconnecté·e." /> : null}
-            <Typography>Connecte-toi ou crée ton compte Lucko.</Typography>
+            <Typography>{nextLine ?? 'Connecte-toi ou crée ton compte Lucko.'}</Typography>
           </>
+        ) : nextLine ? (
+          <View style={{ flex: 1, paddingTop: 28, gap: 12 }}>
+            <Typography variant="label">Lucko</Typography>
+            <Typography variant="h1">Connecte-toi pour continuer</Typography>
+            <Typography style={{ ...font('body', 500), fontSize: 16, lineHeight: 23 }}>
+              {nextLine}
+            </Typography>
+          </View>
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
             <Logo size={44} />
@@ -284,6 +310,7 @@ function AccountStep({
   onForgot: (email: string) => void
 }) {
   const passwordRef = useRef<TextInput>(null)
+  const [showPassword, setShowPassword] = useState(false)
   const create = mode === 'create'
   const form = useAppForm({
     defaultValues: { email, password: '' },
@@ -305,7 +332,8 @@ function AccountStep({
 
   return (
     <Frame
-      title={create ? 'Créer un compte' : 'Se connecter'}
+      // Titre neutre : « Se connecter » n'est écrit que sur l'onglet actif et le bouton (LKO-200)
+      title="Avec ton e-mail"
       onBack={onBack}
       progress={create ? 2 : undefined}
       footer={
@@ -363,7 +391,21 @@ function AccountStep({
             ref={passwordRef}
             label="Mot de passe"
             help={create ? `${PASSWORD_MIN} caractères minimum` : undefined}
-            secureTextEntry
+            secureTextEntry={!showPassword}
+            right={
+              <Pressable
+                role="button"
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                hitSlop={12}
+                onPress={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? (
+                  <EyeOff size={22} color={colors.ink} />
+                ) : (
+                  <Eye size={22} color={colors.ink} />
+                )}
+              </Pressable>
+            }
             autoCapitalize="none"
             autoComplete={create ? 'new-password' : 'current-password'}
             returnKeyType="done"

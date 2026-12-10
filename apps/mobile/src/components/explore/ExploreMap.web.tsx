@@ -1,8 +1,4 @@
-import maplibregl, {
-  type AddLayerObject,
-  type GeoJSONSource,
-  type MapLayerMouseEvent,
-} from 'maplibre-gl'
+import type { AddLayerObject, GeoJSONSource } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import type { Place } from '@/lib/useLocation'
 import {
@@ -14,7 +10,9 @@ import {
   meHaloLayer,
   meLayer,
   point,
+  venueLabelLayer,
   venueLayer,
+  venueSelectedLayer,
   venuesGeoJSON,
 } from './mapLayers'
 import { useMapLibre } from './maplibre.web'
@@ -22,7 +20,8 @@ import type { MapBounds, MapPin } from './mapPins'
 
 /**
  * Carte des lieux sur le web (LKO-122) : MapLibre au style Lucko, épingles regroupées quand on dézoome.
- * Partenaires en vert, lieu sélectionné en rouge ; `onBoundsChange` à chaque fin de déplacement.
+ * Noms sous les épingles, aperçu du lieu touché (LKO-186) ; `onSelect(null)` au tap à côté.
+ * `onBoundsChange` à chaque fin de déplacement.
  */
 export function ExploreMap({
   center,
@@ -35,7 +34,7 @@ export function ExploreMap({
   center: Place
   venues: MapPin[]
   selectedId: string | null
-  onSelect: (id: string) => void
+  onSelect: (id: string | null) => void
   onBoundsChange?: (bounds: MapBounds) => void
   /** Cadre d'ouverture (joueur et lieux les plus proches), appliqué une fois. */
   frame?: MapBounds | null
@@ -52,30 +51,31 @@ export function ExploreMap({
     map.addSource('venues', { type: 'geojson', data: EMPTY, ...CLUSTER })
     map.addLayer({ ...meHaloLayer, source: 'me' } as AddLayerObject)
     map.addLayer({ ...meLayer, source: 'me' } as AddLayerObject)
-    for (const layer of [clusterLayer, clusterCountLayer, venueLayer])
+    for (const layer of [
+      clusterLayer,
+      clusterCountLayer,
+      venueSelectedLayer,
+      venueLayer,
+      venueLabelLayer,
+    ])
       map.addLayer({ ...layer, source: 'venues' } as AddLayerObject)
 
-    const popup = new maplibregl.Popup({ closeButton: false, offset: 12, className: 'lucko-pin' })
-    const hover = (e: MapLayerMouseEvent) => {
-      const feature = e.features?.[0]
+    const pointer = () => {
       map.getCanvas().style.cursor = 'pointer'
-      if (feature?.geometry.type === 'Point' && feature.properties.name)
-        popup
-          .setLngLat(feature.geometry.coordinates as [number, number])
-          .setText(String(feature.properties.name))
-          .addTo(map)
     }
     const leave = () => {
       map.getCanvas().style.cursor = ''
-      popup.remove()
     }
-    map.on('mouseenter', 'venue', hover)
-    map.on('mouseenter', 'clusters', hover)
-    map.on('mouseleave', 'venue', leave)
-    map.on('mouseleave', 'clusters', leave)
-    map.on('click', 'venue', (e) => {
-      const id = e.features?.[0]?.properties.id
-      if (typeof id === 'string') handlers.current.onSelect(id)
+    for (const layer of ['venue', 'clusters']) {
+      map.on('mouseenter', layer, pointer)
+      map.on('mouseleave', layer, leave)
+    }
+    map.on('click', (e) => {
+      const [feature] = map.queryRenderedFeatures(e.point, { layers: ['venue', 'clusters'] })
+      const id = feature?.properties.id
+      // Tap à côté d'une épingle : l'aperçu se ferme
+      if (!feature) handlers.current.onSelect(null)
+      else if (typeof id === 'string') handlers.current.onSelect(id)
     })
     map.on('click', 'clusters', async (e) => {
       const feature = e.features?.[0]
@@ -120,7 +120,7 @@ export function ExploreMap({
     )
   }, [map, frame])
 
-  // Lieu choisi (épingle ou liste) : la carte s'y déplace, assez près pour défaire les regroupements
+  // Lieu touché : recentré sans changer le zoom (l'épingle était déjà visible)
   const selected = venues.find((v) => v.id === selectedId)
   const target: LngLat | null = selected
     ? { lat: selected.latitude, lng: selected.longitude }
@@ -129,7 +129,7 @@ export function ExploreMap({
   const lng = target?.lng
   useEffect(() => {
     if (!map || lat === undefined || lng === undefined) return
-    map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 15), duration: 600 })
+    map.easeTo({ center: [lng, lat], duration: 400 })
   }, [map, lat, lng])
 
   return <div ref={container} style={{ width: '100%', height: '100%' }} />

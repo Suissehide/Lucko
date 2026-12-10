@@ -37,6 +37,7 @@ import {
   formatDistance,
   formatMinuteOfDay,
   type Game,
+  type GameDemand,
   localDateTime,
   monthGrid,
   PLAY_INTENT_MIN_COUNT,
@@ -62,6 +63,7 @@ import {
   clockLabel,
   dayChip,
   formatOf,
+  gameGroups,
   MINUTE_RANGE,
   otherDayLabel,
   PRESET_MINUTES,
@@ -80,11 +82,11 @@ import {
 import { useScrollToRow } from '@/hooks/useScrollToRow'
 import { gameLabel } from '@/lib/explore'
 import { goBack } from '@/lib/navigation'
-import { gameColor } from '@/lib/profile'
 import { ApiError } from '@/lib/queryClient'
 import { venuesQueryOptions } from '@/queries/useExplore'
 import { useGamesQuery } from '@/queries/useGames'
 import { useMeQuery } from '@/queries/useMe'
+import { useMyGamesQuery } from '@/queries/useMyGames'
 import { gameDemandQueryOptions } from '@/queries/usePlayIntents'
 import { useRoomMutations } from '@/queries/useRoom'
 
@@ -225,7 +227,14 @@ export default function CreateRoomScreen() {
       <SkeletonCard />
     )
   ) : step === 0 ? (
-    <GameStep games={games.data} game={game} draft={draft} setDraft={setDraft} wide={wide} />
+    <GameStep
+      games={games.data}
+      demand={demand.data ?? []}
+      game={game}
+      draft={draft}
+      setDraft={setDraft}
+      wide={wide}
+    />
   ) : step === 1 ? (
     <WhereStep
       draft={draft}
@@ -367,7 +376,7 @@ function Field({ label, aside, children }: { label: string; aside?: string; chil
 }
 
 /** Cartes en `columns` colonnes égales ; la dernière ligne garde la largeur des autres. */
-function Grid({ columns, children }: { columns: number; children: ReactNode[] }) {
+function _Grid({ columns, children }: { columns: number; children: ReactNode[] }) {
   const rows = Array.from({ length: Math.ceil(children.length / columns) }, (_, r) =>
     children.slice(r * columns, r * columns + columns),
   )
@@ -387,21 +396,18 @@ function Grid({ columns, children }: { columns: number; children: ReactNode[] })
   )
 }
 
-/** « Stratégie, ambiance, coopératif… » : les catégories se choisissent juste après. */
-const BOARD_GAME_HINT = `${BOARD_GAME_CATEGORIES.slice(0, 3)
-  .map((c) => BOARD_GAME_CATEGORY_LABELS[c].label.toLowerCase())
-  .join(', ')}…`.replace(/^./, (c) => c.toUpperCase())
-
 const pills = { flexDirection: 'row', flexWrap: 'wrap', gap: 6 } as const
 
 function GameStep({
   games,
+  demand,
   game,
   draft,
   setDraft,
   wide,
 }: {
   games: Game[]
+  demand: GameDemand[]
   game: Game | undefined
   draft: RoomDraft
   setDraft: (update: (d: RoomDraft) => RoomDraft) => void
@@ -409,39 +415,47 @@ function GameStep({
 }) {
   const board = game ? game.kind !== 'TCG' : false
   const format = formatOf(game, draft)
-  const tcgs = games.filter((g) => g.kind === 'TCG')
-  const boardGames = games.filter((g) => g.kind !== 'TCG')
+  const [query, setQuery] = useState('')
+  const me = useMeQuery()
+  const mine = useMyGamesQuery()
+  const groups = gameGroups(games, {
+    mine: mine.data?.gameIds ?? [],
+    rankings: me?.rankings ?? [],
+    demand,
+    query,
+  })
   return (
     <>
-      <Field label="Cartes à collectionner">
-        <Grid columns={wide ? 4 : 2}>
-          {tcgs.map((g) => (
-            <ChoiceCard
-              key={g.id}
-              label={gameLabel(g)}
-              swatch={gameColor(g.slug)}
-              selected={g.id === draft.gameId}
-              onPress={() => setDraft((d) => withGame(d, g))}
-            />
-          ))}
-        </Grid>
-      </Field>
-      {boardGames.length ? (
-        <Field label="Jeux de société">
-          <Grid columns={wide ? 2 : 1}>
-            {boardGames.map((g) => (
-              <ChoiceCard
-                key={g.id}
-                label={gameLabel(g)}
-                description={BOARD_GAME_HINT}
-                swatch={colors.venue}
-                selected={g.id === draft.gameId}
-                onPress={() => setDraft((d) => withGame(d, g))}
-              />
-            ))}
-          </Grid>
-        </Field>
-      ) : null}
+      <TextField
+        placeholder="Chercher un jeu"
+        accessibilityLabel="Chercher un jeu"
+        value={query}
+        onChangeText={setQuery}
+        autoCorrect={false}
+      />
+      {groups.length ? (
+        groups.map((group) => (
+          <Field key={group.title} label={group.title}>
+            <ListCard>
+              {group.items.map(({ game: g, info }, i) => (
+                <ListRow
+                  key={g.id}
+                  inset={16}
+                  last={i === group.items.length - 1}
+                  title={gameLabel(g)}
+                  right={<Typography variant="small">{info}</Typography>}
+                  selected={g.id === draft.gameId}
+                  onPress={() => setDraft((d) => withGame(d, g))}
+                />
+              ))}
+            </ListCard>
+          </Field>
+        ))
+      ) : (
+        <Typography variant="small">
+          Aucun jeu à ce nom. Vérifie l'orthographe ou propose-le depuis Aide.
+        </Typography>
+      )}
       {game ? (
         <Field label={board ? 'Catégorie' : 'Format'}>
           <View style={pills}>
@@ -562,7 +576,7 @@ function WhereStep({
         center={{ ...center, label: '' }}
         venues={venues.filter((v) => v.openNow !== false)}
         selectedId={draft.venueId || null}
-        onSelect={(id) => set({ venueId: id })}
+        onSelect={(id) => id && set({ venueId: id })}
       />
     </View>
   )

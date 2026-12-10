@@ -33,7 +33,7 @@ import { formatDistance, metersBetween, shareLink, VENUE_TYPE_LABELS } from '@lu
 import { useLocalSearchParams } from 'expo-router'
 import { ArrowLeft, Plus } from 'lucide-react-native'
 import { type ReactNode, useState } from 'react'
-import { Linking, Text, useWindowDimensions, View, type ViewStyle } from 'react-native'
+import { Text, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ExploreMap } from '@/components/explore/ExploreMap'
 import { PlayerNav } from '@/components/PlayerNav'
@@ -42,7 +42,7 @@ import { FollowButton } from '@/components/venue/FollowButton'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
 import { VenueLeagues } from '@/components/venue/VenueLeagues'
 import { roomCardProps } from '@/lib/explore'
-import { goBack, openClaimVenue, openCreateRoom, openRoom } from '@/lib/navigation'
+import { goBack, openClaimVenue, openCreateRoom, openDirections, openRoom } from '@/lib/navigation'
 import { useLocation } from '@/lib/useLocation'
 import {
   accessibilityItems,
@@ -97,10 +97,7 @@ export default function VenueScreen() {
     )
   }
 
-  const itinerary = () =>
-    Linking.openURL(
-      `https://www.google.com/maps/dir/?api=1&destination=${venue.latitude},${venue.longitude}`,
-    )
+  const itinerary = () => openDirections(venue)
   const pill = openingPill(venue)
   const distance = located
     ? formatDistance(metersBetween({ latitude: place.lat, longitude: place.lng }, venue))
@@ -177,7 +174,11 @@ export default function VenueScreen() {
       <MobileScreen
         insets={insets}
         header={
-          venue.photos.length ? undefined : <ScreenHeader title={venue.name} onBack={goBack} />
+          venue.photos.length
+            ? undefined
+            : (scrolled: boolean) => (
+                <ScreenHeader title={venue.name} titleHidden={!scrolled} onBack={goBack} />
+              )
         }
         hero={
           venue.photos.length ? (
@@ -380,7 +381,7 @@ export default function VenueScreen() {
                 center={{ lat: venue.latitude, lng: venue.longitude, label: venue.name }}
                 venues={[venue]}
                 selectedId={venue.id}
-                onSelect={itinerary}
+                onSelect={(id) => id && itinerary()}
               />
             </View>
             <View style={{ paddingVertical: 14, paddingHorizontal: 18 }}>

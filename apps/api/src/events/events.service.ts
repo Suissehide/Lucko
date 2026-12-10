@@ -32,6 +32,9 @@ export class EventsService {
             slug: true,
             name: true,
             address: true,
+            type: true,
+            latitude: true,
+            longitude: true,
             isPartner: true,
             staff: { where: { userId: userId ?? '' }, select: { userId: true } },
           },
@@ -44,6 +47,13 @@ export class EventsService {
       },
     })
     if (!event) throw new NotFoundException('Événement introuvable')
+    // Initiales seulement, comme les joueurs d'une room publique
+    const attendees = await this.prisma.eventRegistration.findMany({
+      where: { eventId: id, status: 'REGISTERED' },
+      orderBy: { createdAt: 'asc' },
+      take: 3,
+      select: { user: { select: { pseudo: true } } },
+    })
     const hidden = event.status === 'DRAFT' || event.status === 'HIDDEN'
     if (hidden && user?.role !== 'ADMIN' && !event.venue.staff.length)
       throw new NotFoundException('Événement introuvable')
@@ -62,6 +72,7 @@ export class EventsService {
       externalUrl: withUtm(rest.externalUrl),
       recurrenceLabel: series ? (seriesView(series)?.label ?? null) : null,
       registeredCount: _count.registrations,
+      attendees: attendees.map(({ user }) => ({ initial: user.pseudo?.slice(0, 1) ?? '?' })),
       myRegistration: mine && mine !== 'CANCELLED' ? mine : null,
       fillTonight: fillCampaign !== null,
       ageRefusal: user ? ageRefusal(rest.minAge, user.birthDate) : null,

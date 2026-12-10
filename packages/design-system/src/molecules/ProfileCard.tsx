@@ -10,11 +10,13 @@ export function ProfileCard({
   format,
   rating,
   xp,
+  onRating,
 }: {
   pseudo: string
   format?: string
   rating?: string
   xp: { level: number; name: string; current: number; max: number }
+  onRating?: () => void
 }) {
   return (
     <Raised offset={shadow.card} r={radius.card}>
@@ -39,10 +41,11 @@ export function ProfileCard({
         >
           <Typography variant="title">{pseudo}</Typography>
           {rating ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              {format ? <Typography variant="small">{format}</Typography> : null}
-              <RatingBadge value={rating} />
-            </View>
+            <RatingBadge
+              value={rating}
+              label={format ? `LK ${format}` : undefined}
+              onPress={onRating}
+            />
           ) : null}
         </View>
         <XpBar {...xp} />

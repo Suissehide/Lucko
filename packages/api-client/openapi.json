@@ -7119,6 +7119,24 @@
                         "address": {
                           "type": "string"
                         },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "GAME_BAR",
+                            "TCG_SHOP",
+                            "CAFE",
+                            "LUDOTHEQUE",
+                            "ASSOCIATION",
+                            "BAR",
+                            "OTHER"
+                          ]
+                        },
+                        "latitude": {
+                          "type": "number"
+                        },
+                        "longitude": {
+                          "type": "number"
+                        },
                         "isPartner": {
                           "type": "boolean"
                         }
@@ -7128,8 +7146,25 @@
                         "slug",
                         "name",
                         "address",
+                        "type",
+                        "latitude",
+                        "longitude",
                         "isPartner"
                       ]
+                    },
+                    "attendees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "initial": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "initial"
+                        ]
+                      }
                     },
                     "myRegistration": {
                       "nullable": true,
@@ -7164,6 +7199,7 @@
                     "registeredCount",
                     "games",
                     "venue",
+                    "attendees",
                     "myRegistration",
                     "fillTonight",
                     "ageRefusal"
@@ -7792,6 +7828,24 @@
                         "address": {
                           "type": "string"
                         },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "GAME_BAR",
+                            "TCG_SHOP",
+                            "CAFE",
+                            "LUDOTHEQUE",
+                            "ASSOCIATION",
+                            "BAR",
+                            "OTHER"
+                          ]
+                        },
+                        "latitude": {
+                          "type": "number"
+                        },
+                        "longitude": {
+                          "type": "number"
+                        },
                         "isPartner": {
                           "type": "boolean"
                         }
@@ -7801,8 +7855,25 @@
                         "slug",
                         "name",
                         "address",
+                        "type",
+                        "latitude",
+                        "longitude",
                         "isPartner"
                       ]
+                    },
+                    "attendees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "initial": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "initial"
+                        ]
+                      }
                     },
                     "myRegistration": {
                       "nullable": true,
@@ -7837,6 +7908,7 @@
                     "registeredCount",
                     "games",
                     "venue",
+                    "attendees",
                     "myRegistration",
                     "fillTonight",
                     "ageRefusal"
@@ -7982,6 +8054,24 @@
                         "address": {
                           "type": "string"
                         },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "GAME_BAR",
+                            "TCG_SHOP",
+                            "CAFE",
+                            "LUDOTHEQUE",
+                            "ASSOCIATION",
+                            "BAR",
+                            "OTHER"
+                          ]
+                        },
+                        "latitude": {
+                          "type": "number"
+                        },
+                        "longitude": {
+                          "type": "number"
+                        },
                         "isPartner": {
                           "type": "boolean"
                         }
@@ -7991,8 +8081,25 @@
                         "slug",
                         "name",
                         "address",
+                        "type",
+                        "latitude",
+                        "longitude",
                         "isPartner"
                       ]
+                    },
+                    "attendees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "initial": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "initial"
+                        ]
+                      }
                     },
                     "myRegistration": {
                       "nullable": true,
@@ -8027,6 +8134,7 @@
                     "registeredCount",
                     "games",
                     "venue",
+                    "attendees",
                     "myRegistration",
                     "fillTonight",
                     "ageRefusal"

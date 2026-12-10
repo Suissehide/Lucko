@@ -2,8 +2,11 @@ import {
   Banner,
   Button,
   ConfirmDialog,
+  ContextMenu,
+  type ContextMenuItem,
   colors,
   EmptyState,
+  type MenuAnchor,
   PageTitle,
   Panel,
   ReviewCard,
@@ -14,7 +17,7 @@ import {
 } from '@lucko/design-system'
 import { EVENT_TYPE_LABELS, type VenueEvent } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
-import { CalendarX, Plus } from 'lucide-react-native'
+import { CalendarX, Copy, Pencil, Plus, Repeat, Trophy, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { ManagerEventForm } from '@/components/venue/ManagerEventForm'
@@ -36,8 +39,8 @@ const STATUS_PILLS = {
 }
 
 /**
- * Espace gérant (LKO-61) : les événements du lieu, publiés gratuitement qu'il soit partenaire ou non.
- * Créer (ponctuel ou récurrent), dupliquer, modifier une date ou la série, annuler.
+ * Événements du lieu (LKO-61), publiés gratuitement qu'il soit partenaire ou non. Tap sur une carte : la
+ * fiche ; « … » (LKO-195) : piloter, modifier une date ou la série, dupliquer, annuler avec confirmation.
  */
 export default function ManageVenueEventsScreen() {
   const { venueId } = useLocalSearchParams<{ venueId: string }>()
@@ -46,6 +49,7 @@ export default function ManageVenueEventsScreen() {
   const games = useGamesQuery().data ?? []
   const { cancel } = useVenueEventMutations(venueId)
   const [editing, setEditing] = useState<EditMode | null>(null)
+  const [menu, setMenu] = useState<{ event: VenueEvent; anchor: MenuAnchor } | null>(null)
   const [cancelling, setCancelling] = useState<{ event: VenueEvent; series: boolean } | null>(null)
   const gameName = (id: string) => games.find((g) => g.id === id)?.name
   const edit = (mode: EditMode) => {
@@ -53,9 +57,47 @@ export default function ManageVenueEventsScreen() {
     cancel.reset()
   }
 
+  const menuItems = (event: VenueEvent): ContextMenuItem[] => {
+    const live = (event.status === 'PUBLISHED' || event.status === 'DRAFT') && when === 0
+    const items: (ContextMenuItem | false)[] = [
+      event.type === 'TOURNAMENT' &&
+        event.status === 'PUBLISHED' && {
+          label: 'Piloter le tournoi',
+          icon: Trophy,
+          onPress: () => openVenueTournament(venueId, event.id),
+        },
+      live && {
+        label: event.series ? 'Modifier la date' : 'Modifier',
+        icon: Pencil,
+        onPress: () => edit({ kind: 'edit', event, scope: 'occurrence' }),
+      },
+      live &&
+        !!event.series && {
+          label: 'Modifier la série',
+          icon: Repeat,
+          onPress: () => edit({ kind: 'edit', event, scope: 'series' }),
+        },
+      { label: 'Dupliquer', icon: Copy, onPress: () => edit({ kind: 'duplicate', event }) },
+      live && {
+        label: event.series ? 'Annuler cette date' : 'Annuler l’événement',
+        icon: X,
+        danger: true,
+        onPress: () => setCancelling({ event, series: false }),
+      },
+      live &&
+        !!event.series && {
+          label: 'Arrêter la série',
+          icon: X,
+          danger: true,
+          onPress: () => setCancelling({ event, series: true }),
+        },
+    ]
+    return items.filter((item): item is ContextMenuItem => !!item)
+  }
+
   return (
     <VenueScreen venueId={venueId} section="events">
-      <PageTitle eyebrow="Espace gérant" title="Événements" />
+      <PageTitle title="Événements" />
 
       {editing ? (
         <Panel
@@ -116,7 +158,6 @@ export default function ManageVenueEventsScreen() {
       ) : (
         <View style={{ gap: 12 }}>
           {events.data.map((event) => {
-            const live = (event.status === 'PUBLISHED' || event.status === 'DRAFT') && when === 0
             const inscrits =
               event.registrationMode === 'IN_APP'
                 ? `${event.registered} inscrit${event.registered > 1 ? 's' : ''}${event.capacity ? ` / ${event.capacity}` : ''}${event.waitlisted ? ` · ${event.waitlisted} en attente` : ''}`
@@ -142,63 +183,26 @@ export default function ManageVenueEventsScreen() {
                   inscrits,
                   event.gameIds.map(gameName).filter(Boolean).join(', ') || 'Tous jeux',
                 ].join(' · ')}
-                actions={
-                  <>
-                    {event.status !== 'DRAFT' && event.status !== 'HIDDEN' ? (
-                      <Button small kind="ghost" label="Voir" onPress={() => openEvent(event.id)} />
-                    ) : null}
-                    {event.type === 'TOURNAMENT' && event.status === 'PUBLISHED' ? (
-                      <Button
-                        small
-                        label="Piloter le tournoi"
-                        onPress={() => openVenueTournament(venueId, event.id)}
-                      />
-                    ) : null}
-                    {live ? (
-                      <Button
-                        small
-                        kind="ghost"
-                        label={event.series ? 'Modifier la date' : 'Modifier'}
-                        onPress={() => edit({ kind: 'edit', event, scope: 'occurrence' })}
-                      />
-                    ) : null}
-                    {live && event.series ? (
-                      <Button
-                        small
-                        kind="ghost"
-                        label="Modifier la série"
-                        onPress={() => edit({ kind: 'edit', event, scope: 'series' })}
-                      />
-                    ) : null}
-                    <Button
-                      small
-                      kind="ghost"
-                      label="Dupliquer"
-                      onPress={() => edit({ kind: 'duplicate', event })}
-                    />
-                    {live ? (
-                      <Button
-                        small
-                        kind="room"
-                        label="Annuler"
-                        onPress={() => setCancelling({ event, series: false })}
-                      />
-                    ) : null}
-                    {live && event.series ? (
-                      <Button
-                        small
-                        kind="room"
-                        label="Arrêter la série"
-                        onPress={() => setCancelling({ event, series: true })}
-                      />
-                    ) : null}
-                  </>
-                }
+                onPress={() => openEvent(event.id)}
+                onMenu={(anchor) => setMenu({ event, anchor })}
               />
             )
           })}
         </View>
       )}
+
+      <ContextMenu
+        anchor={menu?.anchor ?? null}
+        align="right"
+        items={(menu ? menuItems(menu.event) : []).map((item) => ({
+          ...item,
+          onPress: () => {
+            setMenu(null)
+            item.onPress()
+          },
+        }))}
+        onClose={() => setMenu(null)}
+      />
 
       <ConfirmDialog
         visible={cancelling !== null}
@@ -209,7 +213,7 @@ export default function ManageVenueEventsScreen() {
             : 'Les inscrits et la liste d’attente sont prévenus par notification et e-mail.'
         }
         confirmLabel={cancelling?.series ? 'Arrêter la série' : 'Annuler la date'}
-        cancelLabel="Retour"
+        cancelLabel={cancelling?.series ? 'Garder la série' : 'Garder la date'}
         destructive
         onCancel={() => setCancelling(null)}
         onConfirm={() => {

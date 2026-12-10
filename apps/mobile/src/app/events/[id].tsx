@@ -1,9 +1,12 @@
 import {
+  AvatarStack,
   Banner,
   Button,
+  border,
   ChipGroup,
   ConfirmDialog,
   colors,
+  IconButton,
   ListCard,
   ListRow,
   Note,
@@ -16,22 +19,26 @@ import {
 } from '@lucko/design-system'
 import {
   EVENT_TYPE_LABELS,
+  formatDistance,
   formatPrice,
+  metersBetween,
   REPORT_REASON_LABELS,
   type ReportReason,
   shareLink,
 } from '@lucko/shared'
 import { createURL } from 'expo-linking'
 import { router, useLocalSearchParams } from 'expo-router'
-import { ChevronRight } from 'lucide-react-native'
+import { CalendarPlus, ChevronRight, Navigation } from 'lucide-react-native'
 import { useState } from 'react'
 import { Linking, View } from 'react-native'
 import { DetailScreen } from '@/components/DetailScreen'
+import { ExploreMap } from '@/components/explore/ExploreMap'
 import { ShareButton } from '@/components/ShareButton'
 import { PlayerTournament } from '@/components/tournament/PlayerTournament'
 import { addToCalendar } from '@/lib/calendar'
 import { eventPlaces, eventWhen, gameLabel, isFull } from '@/lib/explore'
 import { openChat, openManageVenue, openVenue } from '@/lib/navigation'
+import { useLocation } from '@/lib/useLocation'
 import { openVenueTournament } from '@/lib/venueSpace'
 import { useChatUnread } from '@/queries/useChat'
 import { useEventMutations, useEventQuery } from '@/queries/useEvent'
@@ -52,6 +59,7 @@ export default function EventScreen() {
   const [reportReason, setReportReason] = useState<ReportReason | null>(null)
   const unread = useChatUnread({ type: 'event', id }, member)
   const [confirmCancel, setConfirmCancel] = useState(false)
+  const { place, located } = useLocation()
   const pending = register.isPending || unregister.isPending
   const error = register.error ?? unregister.error
   const clearError = () => {
@@ -82,11 +90,18 @@ export default function EventScreen() {
     new Date(event.endsAt ?? event.startsAt) > new Date() &&
     (event.myRegistration === 'REGISTERED' || event.registrationMode !== 'IN_APP')
   const games = event.games.length ? event.games.map(gameLabel).join(', ') : 'Tous jeux'
+  const { venue } = event
+  const itinerary = () =>
+    Linking.openURL(
+      `https://www.google.com/maps/dir/?api=1&destination=${venue.latitude},${venue.longitude}`,
+    )
+  const distance = located
+    ? formatDistance(metersBetween({ latitude: place.lat, longitude: place.lng }, venue))
+    : null
+  const places = eventPlaces(event)
   const details = [
-    { title: 'Quand', value: eventWhen(event.startsAt, event.endsAt) },
     { title: 'Récurrence', value: event.recurrenceLabel },
     { title: 'Prix', value: formatPrice(event.priceCents) },
-    { title: 'Places', value: eventPlaces(event) },
     { title: 'Âge minimum', value: event.minAge ? `${event.minAge} ans` : null },
   ].filter((row): row is { title: string; value: string } => !!row.value)
 
@@ -132,35 +147,40 @@ export default function EventScreen() {
   }
 
   return (
-    <DetailScreen title={event.title} footer={footer}>
-      <PageTitle eyebrow={`${EVENT_TYPE_LABELS[event.type]} · ${games}`} title={event.title} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        {event.status === 'CANCELLED' ? <StatusPill tone="err" label="Annulé" /> : null}
-        {event.status === 'DRAFT' ? <StatusPill tone="warn" label="Brouillon" /> : null}
-        {event.status === 'HIDDEN' ? <StatusPill tone="err" label="Masqué par Lucko" /> : null}
-        {event.myRegistration === 'REGISTERED' ? <StatusPill tone="ok" label="Inscrit" /> : null}
-        {event.myRegistration === 'WAITLISTED' ? (
-          <StatusPill tone="warn" label="En liste d'attente" />
-        ) : null}
-        {event.venue.isPartner ? <Tag variant="partner" label="Lieu partenaire" /> : null}
-      </View>
-      {error ? <Banner tone="err" message={error.message} onClose={clearError} /> : null}
-      {staffRole === 'MANAGER' ? (
-        <View style={{ alignSelf: 'flex-start' }}>
-          <Button
-            small
-            kind="ghost"
-            label="Gérer les événements du lieu"
-            onPress={() => openManageVenue(event.venue.id)}
+    <DetailScreen
+      title={event.title}
+      footer={footer}
+      right={
+        event.status === 'PUBLISHED' ? (
+          <ShareButton
+            path={shareLink.event(event.id, event.type === 'TOURNAMENT')}
+            title={`${event.title} · ${venue.name}`}
           />
+        ) : null
+      }
+    >
+      <PageTitle eyebrow={`${EVENT_TYPE_LABELS[event.type]} · ${games}`} title={event.title} />
+      {event.status !== 'PUBLISHED' || event.myRegistration || venue.isPartner ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          {event.status === 'CANCELLED' ? <StatusPill tone="err" label="Annulé" /> : null}
+          {event.status === 'DRAFT' ? <StatusPill tone="warn" label="Brouillon" /> : null}
+          {event.status === 'HIDDEN' ? <StatusPill tone="err" label="Masqué par Lucko" /> : null}
+          {event.myRegistration === 'REGISTERED' ? <StatusPill tone="ok" label="Inscrit" /> : null}
+          {event.myRegistration === 'WAITLISTED' ? (
+            <StatusPill tone="warn" label="En liste d'attente" />
+          ) : null}
+          {venue.isPartner ? <Tag variant="partner" label="Lieu partenaire" /> : null}
         </View>
       ) : null}
-      {member || calendar || event.status === 'PUBLISHED' ? (
+      {error ? <Banner tone="err" message={error.message} onClose={clearError} /> : null}
+      {staffRole === 'MANAGER' || member ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {event.status === 'PUBLISHED' ? (
-            <ShareButton
-              path={shareLink.event(event.id, event.type === 'TOURNAMENT')}
-              title={`${event.title} · ${event.venue.name}`}
+          {staffRole === 'MANAGER' ? (
+            <Button
+              small
+              kind="ghost"
+              label="Gérer les événements du lieu"
+              onPress={() => openManageVenue(venue.id)}
             />
           ) : null}
           {member ? (
@@ -171,23 +191,6 @@ export default function EventScreen() {
               onPress={() => openChat('event', id)}
             />
           ) : null}
-          {calendar ? (
-            <Button
-              small
-              kind="ghost"
-              label="Ajouter au calendrier"
-              onPress={() =>
-                void addToCalendar({
-                  uid: `event-${id}`,
-                  title: event.title,
-                  startsAt: new Date(event.startsAt),
-                  endsAt: event.endsAt ? new Date(event.endsAt) : null,
-                  location: `${event.venue.name}, ${event.venue.address}`,
-                  url: createURL(`/events/${id}`),
-                })
-              }
-            />
-          ) : null}
         </View>
       ) : null}
       {event.registrationMode === 'NONE' && event.status === 'PUBLISHED' ? (
@@ -195,21 +198,94 @@ export default function EventScreen() {
       ) : null}
 
       <ListCard>
-        {details.map((row) => (
-          <ListRow key={row.title} inset={16} title={row.title} subtitle={row.value} />
-        ))}
         <ListRow
           inset={16}
-          title={event.venue.name}
-          subtitle={event.venue.address}
+          eyebrow="Quand"
+          title={eventWhen(event.startsAt, event.endsAt, true)}
+          right={
+            calendar ? (
+              <IconButton
+                size={40}
+                label="Ajouter au calendrier"
+                icon={<CalendarPlus size={18} color={colors.ink} strokeWidth={2.5} />}
+                onPress={() =>
+                  void addToCalendar({
+                    uid: `event-${id}`,
+                    title: event.title,
+                    startsAt: new Date(event.startsAt),
+                    endsAt: event.endsAt ? new Date(event.endsAt) : null,
+                    location: `${venue.name}, ${venue.address}`,
+                    url: createURL(`/events/${id}`),
+                  })
+                }
+              />
+            ) : null
+          }
+          last={!details.length && !places}
+        />
+        {details.map((row, i) => (
+          <ListRow
+            key={row.title}
+            inset={16}
+            eyebrow={row.title}
+            title={row.value}
+            last={!places && i === details.length - 1}
+          />
+        ))}
+        {places ? (
+          <ListRow
+            inset={16}
+            eyebrow="Places"
+            title={places}
+            right={
+              event.registeredCount ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <AvatarStack names={event.attendees.map((a) => a.initial)} size={24} />
+                  <Typography variant="small">
+                    {event.registeredCount} inscrit{event.registeredCount > 1 ? 's' : ''}
+                  </Typography>
+                </View>
+              ) : null
+            }
+            last
+          />
+        ) : null}
+      </ListCard>
+
+      {event.description ? (
+        <View style={{ gap: 6 }}>
+          <Typography variant="label">À propos</Typography>
+          <Typography>{event.description}</Typography>
+        </View>
+      ) : null}
+
+      <ListCard>
+        <View style={{ height: 130, borderBottomWidth: border.base, borderColor: colors.ink }}>
+          <ExploreMap
+            center={{ lat: venue.latitude, lng: venue.longitude, label: venue.name }}
+            venues={[venue]}
+            selectedId={venue.id}
+            onSelect={itinerary}
+          />
+        </View>
+        <ListRow
+          inset={16}
+          title={venue.name}
+          subtitle={[venue.address, distance].filter(Boolean).join(' · ')}
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
               <Typography variant="small">Voir le lieu</Typography>
               <ChevronRight size={16} color={colors.muted} strokeWidth={2.5} />
             </View>
           }
+          onPress={() => openVenue(venue.slug)}
+        />
+        <ListRow
+          inset={16}
+          left={<Navigation size={18} color={colors.ink} strokeWidth={2.5} />}
+          title="Itinéraire"
           last
-          onPress={() => openVenue(event.venue.slug)}
+          onPress={itinerary}
         />
       </ListCard>
 
@@ -227,8 +303,6 @@ export default function EventScreen() {
           <PlayerTournament eventId={id} meId={me?.id} />
         </>
       ) : null}
-
-      {event.description ? <Typography>{event.description}</Typography> : null}
 
       {me && !staffRole ? (
         report.isSuccess ? (

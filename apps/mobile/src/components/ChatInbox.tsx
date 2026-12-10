@@ -3,9 +3,11 @@ import {
   ChatGroupLabel,
   ChatRow,
   colors,
+  DisclosureCard,
   EmptyState,
   font,
   ListCard,
+  ListRow,
   Segmented,
   SkeletonCard,
   Typography,
@@ -13,7 +15,7 @@ import {
 import type { ChatRef } from '@lucko/shared'
 import { MessageCircle } from 'lucide-react-native'
 import { ScrollView, Text, View } from 'react-native'
-import { CHAT_FILTERS, chatGroups, chatRowProps } from '@/lib/chat'
+import { CHAT_FILTERS, chatGroups, chatRowProps, soonChatWhen } from '@/lib/chat'
 import type { ChatSummary } from '@/queries/useChat'
 
 /** Titre « Messages », compteur de non-lus et filtre Tout · Rooms · Événements. */
@@ -81,8 +83,8 @@ export function InboxList({
     ) : (
       <SkeletonCard />
     )
-  const groups = chatGroups(chats, filter)
-  if (!groups.length)
+  const { groups, soon } = chatGroups(chats, filter)
+  if (!groups.length && !soon.length)
     return (
       <EmptyState
         icon={<MessageCircle size={28} color={colors.ink} strokeWidth={2.5} />}
@@ -108,11 +110,37 @@ export function InboxList({
       ))}
     </View>
   ))
+  const later = soon.length ? (
+    <DisclosureCard
+      title={`À venir · ${soon.length} fil${soon.length > 1 ? 's' : ''} sans message`}
+      subtitle="Tes prochaines soirées et rooms"
+    >
+      {soon.map((chat, i) => (
+        <ListRow
+          key={`${chat.type}-${chat.id}`}
+          inset={16}
+          last={i === soon.length - 1}
+          title={chat.title}
+          subtitle={soonChatWhen(chat)}
+          right={
+            <Text style={{ ...font('body', 800), fontSize: 13, color: colors.event }}>Écrire</Text>
+          }
+          selected={selected?.type === chat.type && selected.id === chat.id}
+          onPress={() => onOpen({ type: chat.type, id: chat.id })}
+        />
+      ))}
+    </DisclosureCard>
+  ) : null
+  const list = groups.length ? <ListCard>{rows}</ListCard> : null
   return scroll ? (
-    <ListCard style={{ flex: 1, minHeight: 0 }}>
-      <ScrollView>{rows}</ScrollView>
-    </ListCard>
+    <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ gap: 14 }}>
+      {list}
+      {later}
+    </ScrollView>
   ) : (
-    <ListCard>{rows}</ListCard>
+    <View style={{ gap: 14 }}>
+      {list}
+      {later}
+    </View>
   )
 }

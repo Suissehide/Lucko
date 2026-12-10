@@ -65,6 +65,7 @@ import {
   DayEventRow,
   DecisionCard,
   DemandCard,
+  DisclosureCard,
   EmptyState,
   EventCard,
   FactCard,
@@ -367,6 +368,13 @@ export function Catalogue() {
             </View>
           )}
         </Popover>
+        <DisclosureCard
+          title="À venir · 2 fils sans message"
+          subtitle="Tes prochaines soirées et rooms"
+        >
+          <ListRow inset={16} title="Tournoi Standard" subtitle="Sam. 12 déc. · 19 h 30" />
+          <ListRow inset={16} last title="Soirée Commander" subtitle="Mar. 15 déc. · 19 h 30" />
+        </DisclosureCard>
         <DemandCard
           count="23"
           text="joueurs attendent du Magic près d'ici. Ils seront prévenus dès que la room est créée."
