@@ -5,7 +5,7 @@
   "description": "App Lucko iOS / Android (Expo) + back-office lieu",
   "main": "expo-router/entry",
   "scripts": {
-    "dev": "expo start",
+    "dev": "expo start --port 8089",
     "ios": "expo run:ios",
     "android": "expo run:android",
     "web": "expo start --web",
