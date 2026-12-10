@@ -174,7 +174,11 @@ export default function VenueScreen() {
       <MobileScreen
         insets={insets}
         header={
-          venue.photos.length ? undefined : <ScreenHeader title={venue.name} onBack={goBack} />
+          venue.photos.length
+            ? undefined
+            : (scrolled: boolean) => (
+                <ScreenHeader title={venue.name} titleHidden={!scrolled} onBack={goBack} />
+              )
         }
         hero={
           venue.photos.length ? (
