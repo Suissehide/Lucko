@@ -10,7 +10,7 @@ const MAIL_JOB = 'mail'
 export type MailContent = { to: string; subject: string; html: string }
 
 /**
- * E-mails transactionnels par SMTP : Mailpit en local (http://localhost:8025), Resend en production
+ * E-mails transactionnels par SMTP : Mailpit en local (http://lucko.localhost:8025), Resend en production
  * (`SMTP_URL=smtps://resend:<clé API>@smtp.resend.com:465`). Envoi par la file pg-boss : nouvel essai
  * si le serveur ne répond pas, et rien ne part si la transaction appelante échoue.
  */
