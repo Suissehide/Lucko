@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   agendaGroup,
   formatAgo,
+  formatDateRange,
   formatDayMonth,
   formatDistance,
   formatDuration,
@@ -88,5 +89,13 @@ describe('formatAgo', () => {
     expect(ago('2026-10-06T13:00:00Z')).toBe('il y a 3 h')
     expect(ago('2026-10-05T20:00:00Z')).toBe('hier')
     expect(ago('2026-10-02T16:00:00Z')).toBe('il y a 4 j')
+  })
+})
+
+describe('formatDateRange (LKO-201)', () => {
+  it('un jour, un mois, deux mois', () => {
+    expect(formatDateRange('2026-11-01', '2026-11-01')).toBe('1er nov.')
+    expect(formatDateRange('2026-12-23', '2026-12-27')).toBe('23 – 27 déc.')
+    expect(formatDateRange('2026-12-26', '2027-01-23')).toBe('26 déc. – 23 janv.')
   })
 })

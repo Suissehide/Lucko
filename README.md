@@ -43,7 +43,9 @@ Lancer une seule app : `pnpm dev:api`, `pnpm dev:web`, `pnpm dev:mobile`.
 
 Vérifier que tout marche : http://lucko.localhost:3000/health doit répondre `{"status":"ok","database":"up"}`, et http://lucko.localhost:3000/games lister les jeux.
 
-> Sur un téléphone physique, mets l'IP locale de ton ordinateur dans `EXPO_PUBLIC_API_URL` (pas `localhost`).
+> **Adresse locale unique : `lucko.localhost`** (API `:3000`, site `:3010`, Expo `:8081`, Mailpit `:8025`, console S3 `:9001`), jamais `localhost` ni `127.0.0.1` : les cookies de session et le CORS sont réglés sur ce nom. Il se résout tout seul vers la machine (navigateurs, Node, simulateur iOS), sans toucher à `/etc/hosts`.
+>
+> Sur un téléphone physique, mets l'IP locale de ton ordinateur dans `EXPO_PUBLIC_API_URL` (pas `lucko.localhost`, que seul l'ordinateur résout).
 
 ## Commandes utiles
 
@@ -136,7 +138,7 @@ deploy/
 ```
 
 **En local**
-- `pnpm db:up` : profil `db`, PostgreSQL/PostGIS (port `5469`, modifiable avec `POSTGRES_PORT`) et Mailpit (http://localhost:8025). L'API et le site tournent avec `pnpm dev`.
+- `pnpm db:up` : profil `db`, PostgreSQL/PostGIS (port `5469`, modifiable avec `POSTGRES_PORT`) et Mailpit (http://lucko.localhost:8025). L'API et le site tournent avec `pnpm dev`.
 - `pnpm docker:up` : profils `db` + `backend` + `frontend`, l'API (port 3000) et le site (port 3010) avec les images de production, pour vérifier un build avant de pousser.
 - `pnpm db:restore <fichier>` : remplace la base locale par une sauvegarde (par ex. téléchargée depuis Dokploy).
 

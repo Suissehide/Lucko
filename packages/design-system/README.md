@@ -4,7 +4,7 @@ Design system « Plateau pop » de Lucko : tokens + composants React Native, uti
 l'app Expo (`apps/mobile`) et par le site Next.js (`apps/web`, via react-native-web).
 
 Référence visuelle : handoff design « Lucko MVP » (`Lucko DS Plateau pop v2`). Catalogue vivant :
-http://localhost:3010/design-system (web) et `/design-system` dans l'app Expo.
+http://lucko.localhost:3010/design-system (web) et `/design-system` dans l'app Expo.
 
 ## Organisation (atomic design)
 
@@ -15,7 +15,7 @@ src/
 │                Toggle, Checkbox, Radio, ProgressSteps, Note, Skeleton, Spinner, Raised
 ├── molecules/   ScreenHeader, Segmented, TextField, Stepper, RatingBadge, XpBar, ContentCard, ListRow,
 │                RoomStatusTimeline, StatCard, ShareBar, Toast, Banner, ChatBubble, Pagination,
-│                EmptyState, SkeletonCard
+│                EmptyState, SkeletonCard, DisclosureCard
 ├── organisms/   DataTable, Accordion, BarChart, ConfirmDialog, BottomSheet,
 │                PlayerTabBar / VenueTabBar, Sidebar
 ├── templates/   MobileScreen, WebSidebarLayout

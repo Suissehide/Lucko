@@ -74,13 +74,13 @@ export const shortDay = (date: Date | string) =>
     }).format(new Date(date)),
   )
 
-/** « Samedi 10 octobre · 19 h – 23 h » */
-export function eventWhen(startsAt: string, endsAt: string | null) {
+/** « Samedi 3 octobre · 19 h 30 – 23 h » ; `short` : « Sam. 3 oct. · … ». */
+export function eventWhen(startsAt: string, endsAt: string | null, short = false) {
   const day = new Intl.DateTimeFormat('fr-FR', {
     timeZone: VENUE_TIME_ZONE,
-    weekday: 'long',
+    weekday: short ? 'short' : 'long',
     day: 'numeric',
-    month: 'long',
+    month: short ? 'short' : 'long',
   }).format(new Date(startsAt))
   const hours = endsAt ? `${formatHour(startsAt)} – ${formatHour(endsAt)}` : formatHour(startsAt)
   return `${capitalize(day)} · ${hours}`
