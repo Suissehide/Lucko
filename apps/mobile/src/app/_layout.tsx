@@ -12,12 +12,15 @@ import { useFonts } from 'expo-font'
 import { Stack, usePathname } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
-import { Platform } from 'react-native'
+import { LogBox, Platform } from 'react-native'
 import { trackPage } from '@/lib/analytics'
 import { usePush } from '@/lib/push'
 import { persistOptions, queryClient } from '@/lib/queryClient'
 import { Sentry } from '@/lib/sentry'
 import { useMeQuery } from '@/queries/useMe'
+
+// Tests Maestro : les avertissements de dev recouvrent la barre d'onglets
+if (process.env.EXPO_PUBLIC_E2E) LogBox.ignoreAllLogs()
 
 const TAB_SCREENS = ['index', 'agenda/index', 'my-games', 'messages', 'profile/index']
 

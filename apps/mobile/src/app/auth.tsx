@@ -339,7 +339,10 @@ function AccountStep({
       footer={
         <form.AppForm>
           <StepAction>
-            <form.SubmitButton label={create ? 'Créer mon compte' : 'Se connecter'} />
+            <form.SubmitButton
+              testID="auth-submit"
+              label={create ? 'Créer mon compte' : 'Se connecter'}
+            />
           </StepAction>
         </form.AppForm>
       }
@@ -364,6 +367,7 @@ function AccountStep({
       >
         {(field) => (
           <field.Text
+            testID="auth-email"
             label="Adresse e-mail"
             placeholder="toi@exemple.fr"
             autoFocus
@@ -389,6 +393,7 @@ function AccountStep({
         {(field) => (
           <field.Text
             ref={passwordRef}
+            testID="auth-password"
             label="Mot de passe"
             help={create ? `${PASSWORD_MIN} caractères minimum` : undefined}
             secureTextEntry={!showPassword}

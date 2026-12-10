@@ -1,0 +1,27 @@
+# LKO-185 / LKO-187 : un onglet protégé mène à la connexion, la croix revient en arrière,
+# la connexion ramène sur l'onglet demandé et la session tient après relance
+appId: fr.lucko.app
+name: Connexion et retour
+env:
+  EMAIL: player@lucko.dev
+  PASSWORD: Player123!
+---
+- runFlow: subflows/launch.yaml
+- tapOn: Mes parties
+- assertVisible: Connecte-toi pour continuer
+- assertVisible: .*Mes parties.*juste après.*
+- tapOn: Fermer et revenir à la page précédente
+- assertNotVisible: Connecte-toi pour continuer
+- assertVisible: Explorer
+- tapOn: Mes parties
+- runFlow: subflows/login.yaml
+# Le build de dev Android recharge parfois le JS ici : on attend le retour des onglets
+- extendedWaitUntil:
+    visible: Mes parties
+    timeout: 60000
+- tapOn: Mes parties
+- assertNotVisible: Connecte-toi pour continuer
+# Relance : la session persistée ne renvoie plus vers la connexion (LKO-187)
+- runFlow: subflows/relaunch.yaml
+- tapOn: Mes parties
+- assertNotVisible: Connecte-toi pour continuer

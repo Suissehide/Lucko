@@ -1,0 +1,20 @@
+# Connexion par e-mail depuis l'accueil de connexion (EMAIL, PASSWORD)
+# Entrée passe au mot de passe puis valide (hideKeyboard quitte l’écran sur Android)
+appId: fr.lucko.app
+---
+- tapOn: Continuer avec un e-mail
+- waitForAnimationToEnd
+- tapOn:
+    id: auth-email
+- inputText: ${EMAIL}
+# Saisie perdue si le champ n'avait pas encore le focus : on la refait
+- runFlow:
+    when:
+      notVisible: ${EMAIL}
+    commands:
+      - tapOn:
+          id: auth-email
+      - inputText: ${EMAIL}
+- pressKey: Enter
+- inputText: ${PASSWORD}
+- pressKey: Enter

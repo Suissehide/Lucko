@@ -1,0 +1,19 @@
+# Relance sans effacer les données : la session doit survivre
+appId: fr.lucko.app
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Explorer|Continue
+    timeout: 120000
+# Build de dev : le menu développeur s'ouvre au premier chargement
+- runFlow:
+    when:
+      visible: Continue
+    commands:
+      - tapOn: Continue
+      - tapOn:
+          point: 50%,10%
+- extendedWaitUntil:
+    visible: Explorer
+    timeout: 30000
