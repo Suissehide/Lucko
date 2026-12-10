@@ -1,5 +1,5 @@
 # Lance l'app sans état. Build de dev (expo-dev-client) : saisit l'adresse de Metro (DEV_SERVER,
-# ex. http://localhost:8083) dans le lanceur, puis passe l'accueil du menu développeur.
+# ex. http://lucko.localhost:8081) dans le lanceur, puis passe l'accueil du menu développeur.
 appId: fr.lucko.app
 ---
 - launchApp:
