@@ -8,7 +8,7 @@ const installedWebApp = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(display-mode: standalone)').matches
 
 /**
- * Squelette d'écran mobile : fond cream, pastille « MODE LIEU » optionnelle, en-tête,
+ * Squelette d'écran mobile : fond cream, pastille « ESPACE LIEU » optionnelle, en-tête,
  * contenu (défilant par défaut, suivi du pied de page du site), pied fixe (actions) et barre d'onglets.
  * Les marges de sécurité viennent de l'app (react-native-safe-area-context) via `insets`.
  */
@@ -33,7 +33,7 @@ export function MobileScreen({
   /** Pied de page du site en fin de contenu défilant, sur le web seulement (pas en PWA installée) ; `false` sur les parcours (auth…). */
   siteFooter?: boolean
   tabBar?: ReactNode
-  /** Nom du lieu : affiche la pastille « MODE LIEU · <nom> ». */
+  /** Nom du lieu : affiche la pastille « ESPACE LIEU · <nom> ». */
   venueMode?: string
   scroll?: boolean
   insets?: { top: number; bottom: number }
@@ -58,7 +58,7 @@ export function MobileScreen({
               paddingHorizontal: 10,
             }}
           >
-            Mode lieu · {venueMode}
+            Espace lieu · {venueMode}
           </Text>
         </View>
       ) : null}
