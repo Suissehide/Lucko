@@ -4,7 +4,7 @@ import { createAuthClient } from 'better-auth/react'
 import Constants from 'expo-constants'
 import * as SecureStore from 'expo-secure-store'
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://lucko.localhost:3000'
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://lucko.localhost:3009'
 
 /**
  * Client Better Auth (LKO-9). Sur téléphone, le cookie de session est gardé dans SecureStore

@@ -7,9 +7,9 @@ Monorepo TypeScript : app mobile (Expo), site public (Next.js), API (NestJS + Po
 ```
 lucko/
 ├── apps/
-│   ├── api/        → API NestJS, Prisma (schéma, migrations, seed)        http://lucko.localhost:3000
+│   ├── api/        → API NestJS, Prisma (schéma, migrations, seed)        http://lucko.localhost:3009
 │   ├── web/        → site public Next.js (SEO : ville, lieux, événements)   http://lucko.localhost:3010
-│   └── mobile/     → app Expo iOS / Android (+ back-office lieu)            Expo : http://lucko.localhost:8081
+│   └── mobile/     → app Expo iOS / Android (+ back-office lieu)            Expo : http://lucko.localhost:8089
 ├── packages/
 │   ├── shared/         → types, schémas Zod, constantes, règles (LK…)
 │   └── design-system/  → design system « Plateau pop » (tokens + composants RN, mobile et web)   catalogue : /design-system
@@ -41,9 +41,9 @@ pnpm dev                     # API + site + Expo en parallèle
 
 Lancer une seule app : `pnpm dev:api`, `pnpm dev:web`, `pnpm dev:mobile`.
 
-Vérifier que tout marche : http://lucko.localhost:3000/health doit répondre `{"status":"ok","database":"up"}`, et http://lucko.localhost:3000/games lister les jeux.
+Vérifier que tout marche : http://lucko.localhost:3009/health doit répondre `{"status":"ok","database":"up"}`, et http://lucko.localhost:3009/games lister les jeux.
 
-> **Adresse locale unique : `lucko.localhost`** (API `:3000`, site `:3010`, Expo `:8081`, Mailpit `:8025`, console S3 `:9001`), jamais `localhost` ni `127.0.0.1` : les cookies de session et le CORS sont réglés sur ce nom. Il se résout tout seul vers la machine (navigateurs, Node, simulateur iOS), sans toucher à `/etc/hosts`.
+> **Adresse locale unique : `lucko.localhost`** (API `:3009`, site `:3010`, Expo `:8089`, Mailpit `:8025`, console S3 `:9001`), jamais `localhost` ni `127.0.0.1` : les cookies de session et le CORS sont réglés sur ce nom. Il se résout tout seul vers la machine (navigateurs, Node, simulateur iOS), sans toucher à `/etc/hosts`.
 >
 > Sur un téléphone physique, mets l'IP locale de ton ordinateur dans `EXPO_PUBLIC_API_URL` (pas `lucko.localhost`, que seul l'ordinateur résout).
 
@@ -64,7 +64,7 @@ Vérifier que tout marche : http://lucko.localhost:3000/health doit répondre `{
 
 ## API : ajouter une route
 
-Documentation interactive en dev : http://lucko.localhost:3000/docs (OpenAPI brut : `/openapi.json`).
+Documentation interactive en dev : http://lucko.localhost:3009/docs (OpenAPI brut : `/openapi.json`).
 
 1. **Schémas dans `packages/shared`** (Zod) : ce que l'API reçoit et ce qu'elle renvoie, partagés avec l'app.
 2. **Contrôleur** : `@ZodBody(schema)` valide le corps (400 détaillé sinon), `@ZodResponse(schema)` documente la réponse **et retire tout champ non déclaré** (rien ne fuit par erreur). Voir `apps/api/src/common/zod.ts`.
