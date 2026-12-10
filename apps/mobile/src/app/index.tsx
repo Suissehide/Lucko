@@ -159,6 +159,7 @@ export default function HomeScreen() {
       openNow
       selectedId={selectedId}
       onSelect={setSelectedId}
+      onExpand={openVenues}
     />
   )
 
