@@ -398,7 +398,7 @@ export function venueEventRowProps(...args: Parameters<typeof agendaItem>) {
     type: KIND_LABELS[event.type],
     title: item.title,
     meta: [item.games, item.price, event.recurrenceLabel].filter(Boolean).join(' · '),
-    places: item.places,
+    places: item.placesShort,
     placesTone: item.placesAlert ? ('alert' as const) : undefined,
   }
 }

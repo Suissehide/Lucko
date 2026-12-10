@@ -229,7 +229,12 @@ function places(event: VenueEvent) {
     return { text: `Sur ${externalService(event.externalUrl)}`, alert: false }
   }
   const left = event.capacity === null ? null : event.capacity - event.registeredCount
-  return { text: eventPlaces(event), alert: left !== null && left <= 2 }
+  const text = eventPlaces(event)
+  return {
+    text,
+    short: left !== null && left > 0 ? `${left} libre${left > 1 ? 's' : ''}` : text,
+    alert: left !== null && left <= 2,
+  }
 }
 
 /** Date de l'agenda : couleur du type, bloc date, libellé, « 19 h 30 · 8 € · Chaque mardi », places. */
@@ -255,6 +260,7 @@ export function agendaItem(event: VenueEvent, playFeeCents: number | null) {
     price,
     meta: [hour, price, event.recurrenceLabel].filter(Boolean).join(' · '),
     places: spots.text,
+    placesShort: spots.short ?? spots.text,
     placesAlert: spots.alert,
     action: agendaAction(event),
   }

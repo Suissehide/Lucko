@@ -1,6 +1,15 @@
 'use client'
 
-import { CircleHelp, ExternalLink, Plus, SlidersHorizontal, Trash2 } from 'lucide-react-native'
+import {
+  BellRing,
+  CircleHelp,
+  ExternalLink,
+  Navigation,
+  Phone,
+  Plus,
+  SlidersHorizontal,
+  Trash2,
+} from 'lucide-react-native'
 import { type ReactNode, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import {
@@ -38,6 +47,7 @@ import {
 } from '../atoms'
 import {
   AccessibilityList,
+  ActionTile,
   AgendaCard,
   AgendaRow,
   AvailabilityGrid,
@@ -365,6 +375,11 @@ export function Catalogue() {
             </View>
           )}
         </Popover>
+        <View style={{ flexDirection: 'row', gap: 8, maxWidth: 420 }}>
+          <ActionTile primary icon={Navigation} label="Itinéraire" onPress={() => {}} />
+          <ActionTile icon={Phone} label="Appeler" onPress={() => {}} />
+          <ActionTile active icon={BellRing} label="Suivi" onPress={() => {}} />
+        </View>
         <DemandCard
           count="23"
           text="joueurs attendent du Magic près d'ici. Ils seront prévenus dès que la room est créée."

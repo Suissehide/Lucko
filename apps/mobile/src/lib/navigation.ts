@@ -95,6 +95,12 @@ export const openCreateRoom = (venueSlug?: string) =>
   router.push({ pathname: '/rooms/new', params: venueSlug ? { venue: venueSlug } : {} })
 
 /** Page du site public : aide, pages légales. */
+/** Itinéraire Google Maps jusqu'au lieu. */
+export const openItinerary = (venue: { latitude: number; longitude: number }) =>
+  void Linking.openURL(
+    `https://www.google.com/maps/dir/?api=1&destination=${venue.latitude},${venue.longitude}`,
+  )
+
 export const openSite = (path: string) => void Linking.openURL(SITE_URL + path)
 
 export function openTab(tab: string) {
