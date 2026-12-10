@@ -260,8 +260,8 @@ describe('reminderContent (LKO-59)', () => {
 
   it('jeu, heure et lieu', () => {
     expect(reminderContent('eve', base)).toEqual({
-      title: 'Demain : Magic à 20:00',
-      body: 'Le Dé Bordelais · 20:00.',
+      title: 'Demain : Magic à 20 h',
+      body: 'Le Dé Bordelais · 20 h.',
     })
     expect(reminderContent('soon', base).title).toBe('Magic dans 2 h')
   })
@@ -269,7 +269,7 @@ describe('reminderContent (LKO-59)', () => {
   it('à domicile : où trouver l’adresse, jamais l’adresse elle-même', () => {
     const home = { ...base, venue: null, homeAreaLabel: 'Chartrons' }
     expect(reminderContent('eve', { ...home, addressVisible: false }).body).toBe(
-      'À domicile · Chartrons · 20:00. L’adresse sera visible dans la room 24 h avant.',
+      'À domicile · Chartrons · 20 h. L’adresse sera visible dans la room 24 h avant.',
     )
     expect(reminderContent('soon', { ...home, addressVisible: true }).body).toMatch(
       /adresse est visible/,

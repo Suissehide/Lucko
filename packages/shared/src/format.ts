@@ -15,11 +15,16 @@ export function formatPrice(cents: number | null): string | null {
   return `${euros.toLocaleString('fr-FR', { minimumFractionDigits: cents % 100 ? 2 : 0 })} €`
 }
 
-/** Heure locale du lieu, « 19:30 ». */
+const clock = (date: Date | string, timeZone: string) =>
+  new Intl.DateTimeFormat('fr-FR', { timeZone, hour: '2-digit', minute: '2-digit' })
+    .format(new Date(date))
+    .split(':')
+    .map(Number)
+
+/** Heure locale du lieu, « 19 h 30 », « 20 h » : le seul format d'heure affiché (LKO-196). */
 export function formatTime(date: Date | string, timeZone = VENUE_TIME_ZONE): string {
-  return new Intl.DateTimeFormat('fr-FR', { timeZone, hour: '2-digit', minute: '2-digit' }).format(
-    new Date(date),
-  )
+  const [h = 0, m = 0] = clock(date, timeZone)
+  return formatMinuteOfDay(h * 60 + m)
 }
 
 /** Jour et mois abrégé pour un bloc date : { day: '06', month: 'OCT' }. */
@@ -59,16 +64,6 @@ export function formatMinuteOfDay(minute: number): string {
   const h = Math.floor(minute / 60)
   const m = minute % 60
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
-}
-
-export function formatHour(date: Date | string, timeZone = VENUE_TIME_ZONE): string {
-  const [h = 0, m = 0] = formatTime(date, timeZone).split(':').map(Number)
-  return formatMinuteOfDay(h * 60 + m)
-}
-
-export function formatHourBand(date: Date | string, timeZone = VENUE_TIME_ZONE): string {
-  const [h = '0', m = '00'] = formatTime(date, timeZone).split(':')
-  return `${Number(h)}H${m === '00' ? '' : m}`
 }
 
 export function formatRating(value: number): string {

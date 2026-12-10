@@ -75,8 +75,8 @@ Prêts dans le catalogue, à utiliser au lieu de recoder ces morceaux dans les �
 | Résultats et confiance (11a–11c) | `RankPicker`, `RatingScale` (`sm` web, `touch` mobile), `ProgressSteps labels` |
 | Progression (12a, 12b) | `Badge`, `XpBar tone="inverse" size="lg"` |
 | Tournoi (13a–13d) | `ScorePicker`, `PairingRow` (`list`, `orga`, `tv`), `Countdown` (`clock`, `tv`), `ChecklistRow`, `Segmented color={colors.ink}` |
-| Espace lieu (14a, 14c) | `StatCard`, `BarChart` (30–90 barres : `gap`, `color`), `CodeInput`, `SourceTag`, `AgendaEventCard time` |
-| Agenda de la ville (9a–9c) | `FilterMenu`, `WantToPlayRow` (`pill` web, `checkbox` mobile), `AgendaEventCard wide time tags price` |
+| Espace lieu (14a, 14c) | `StatCard`, `BarChart` (30–90 barres : `gap`, `color`), `CodeInput`, `SourceTag` |
+| Agenda de la ville (9a–9c) | `FilterMenu`, `WantToPlayRow` (`pill` web, `checkbox` mobile), `AgendaRow` (carte événement unique : accueil, agenda, fiche lieu ; `day` au-dessus de l'heure) |
 | Room à domicile (16a, 17a–17c) | `FuzzyZoneMap` (app, `components/explore`) avec `FuzzyZoneLabel` + `fuzzyZone`, `ChecklistRow` |
 
 - Écrans sombres (QR, TV, bandeau de ronde) : tokens `dark.*`.

@@ -21,7 +21,7 @@ import {
   ROOM_STATUS_LABELS,
   shortDay,
 } from './explore'
-import { type AgendaAction, agendaAction } from './venue'
+import { type AgendaAction, agendaAction, agendaItem } from './venue'
 
 /** Rendez-vous des lieux partenaires mis en avant en tête de l'agenda. */
 const PARTNER_HIGHLIGHTS = 3
@@ -346,17 +346,59 @@ function dayGroups(entries: AgendaEntry[], days: string[]) {
 export function agendaRowProps(e: AgendaEntry, wide: boolean, withDay = false) {
   const games = e.games.length ? e.games.map(gameLabel).join(', ') : 'Tous jeux'
   const distance = formatDistance(e.venue.distanceMeters)
-  const day = withDay && localDay(e.startsAt) !== localDay(new Date()) ? shortDay(e.startsAt) : null
+  const day = withDay && localDay(e.startsAt) !== localDay(new Date()) ? rowDay(e.startsAt) : null
   return {
     ...KIND_COLORS[e.kind],
+    day,
     time: formatTime(e.startsAt),
     type: KIND_LABELS[e.kind],
     title: e.title,
-    meta: [day, e.venue.name, distance, wide ? games : e.price].filter(Boolean).join(' · '),
+    meta: [e.venue.name, distance, wide ? games : e.price].filter(Boolean).join(' · '),
     adult: e.adult,
     partner: e.venue.isPartner,
     places: e.places ? (wide ? e.places.text : e.places.short) : null,
     placesTone: e.places?.tone,
     price: e.price,
+  }
+}
+
+/** Carte événement de l'accueil (soirées de ce soir) : même composant que l'agenda (LKO-196). */
+export function eventRowProps(event: EventListItem) {
+  const games = event.games.length ? event.games.map(gameLabel).join(', ') : 'Tous jeux'
+  return {
+    ...KIND_COLORS[event.type],
+    time: formatTime(event.startsAt),
+    type: KIND_LABELS[event.type],
+    title: event.title,
+    meta: [event.venue.name, formatDistance(event.venue.distanceMeters), games].join(' · '),
+    partner: event.venue.isPartner,
+    places: eventPlaces(event),
+  }
+}
+
+/** « Ce soir », sinon « Sam. 10 » : le mois est déjà dans l'en-tête du calendrier. */
+function rowDay(date: string) {
+  if (localDay(date) === localDay(new Date())) return 'Ce soir'
+  const day = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: VENUE_TIME_ZONE,
+    weekday: 'short',
+    day: 'numeric',
+  }).format(new Date(date))
+  return day.charAt(0).toUpperCase() + day.slice(1)
+}
+
+/** Carte événement de la fiche lieu : jour au-dessus de l'heure, jeux, prix et récurrence. */
+export function venueEventRowProps(...args: Parameters<typeof agendaItem>) {
+  const [event] = args
+  const item = agendaItem(...args)
+  return {
+    ...KIND_COLORS[event.type],
+    day: rowDay(event.startsAt),
+    time: item.hour,
+    type: KIND_LABELS[event.type],
+    title: item.title,
+    meta: [item.games, item.price, event.recurrenceLabel].filter(Boolean).join(' · '),
+    places: item.places,
+    placesTone: item.placesAlert ? ('alert' as const) : undefined,
   }
 }

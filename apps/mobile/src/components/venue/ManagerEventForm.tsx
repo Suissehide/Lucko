@@ -1,4 +1,4 @@
-import { AgendaEventCard, Button, Note, Typography } from '@lucko/design-system'
+import { AgendaRow, Button, Note, Typography } from '@lucko/design-system'
 import {
   EVENT_MIN_AGE_FLOOR,
   EVENT_TYPE_LABELS,
@@ -11,7 +11,7 @@ import {
 import { useStore } from '@tanstack/react-form'
 import { View } from 'react-native'
 import { useAppForm } from '@/hooks/formConfig'
-import { agendaItem } from '@/lib/venue'
+import { venueEventRowProps } from '@/lib/cityAgenda'
 import {
   createBody,
   type EditMode,
@@ -76,7 +76,7 @@ export function ManagerEventForm({
   })
   const values = useStore(form.store, (s) => s.values)
   const preview = previewEvent(values, games)
-  const item = preview && agendaItem(preview, null)
+  const item = preview && venueEventRowProps(preview, null)
   const row = { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } as const
   const cell = { flexGrow: 1, flexBasis: 140 }
 
@@ -209,7 +209,7 @@ export function ManagerEventForm({
       {item ? (
         <View style={{ gap: 8 }}>
           <Typography variant="label">Aperçu dans l’agenda du lieu</Typography>
-          <AgendaEventCard {...item} action={undefined} />
+          <AgendaRow {...item} action={undefined} />
         </View>
       ) : null}
 

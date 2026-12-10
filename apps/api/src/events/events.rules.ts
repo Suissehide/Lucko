@@ -2,7 +2,7 @@ import {
   ageOn,
   describeRecurrence,
   type EventStatus,
-  formatDayMonth,
+  formatLongDay,
   formatTime,
   fromLocalDateTime,
   parseRrule,
@@ -109,7 +109,7 @@ export function eventChangeMessages(
   change: EventChange,
   event: { id: string; title: string; startsAt: Date; venueName: string },
 ) {
-  const when = `${formatDayMonth(event.startsAt)} à ${formatTime(event.startsAt)}`
+  const when = `${formatLongDay(event.startsAt)} à ${formatTime(event.startsAt)}`
   const cancelled = change === 'cancelled'
   return {
     push: {

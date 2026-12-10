@@ -21,8 +21,8 @@ import {
   type FillTonightCampaign,
   type FillTonightInput,
   type FillTonightView,
-  formatHour,
   formatMinuteOfDay,
+  formatTime,
   localDateTime,
 } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
@@ -101,7 +101,7 @@ function FillTonight({ venueId, view }: { venueId: string; view: FillTonightView
               <ListRow
                 key={c.id}
                 inset={16}
-                title={`${shortDay(`${c.date}T12:00:00Z`)} · ${formatHour(c.startsAt)}`}
+                title={`${shortDay(`${c.date}T12:00:00Z`)} · ${formatTime(c.startsAt)}`}
                 subtitle={`${plural(c.recipients, 'prévenu')} · ${plural(c.registered, 'inscrit')} · ${plural(c.checkedIn, 'venu')} · ${c.message}`}
                 onPress={() => openEvent(c.eventId)}
                 last={i === view.history.length - 1}
@@ -129,7 +129,7 @@ function CampaignPanel({ title, campaign }: { title: string; campaign: FillTonig
     >
       <View style={{ gap: 12 }}>
         <Typography variant="body">
-          {`${formatHour(campaign.startsAt)}${campaign.endsAt ? ` – ${formatHour(campaign.endsAt)}` : ''} · ${campaign.places} places${campaign.games.length ? ` · ${campaign.games.map((g) => g.name).join(', ')}` : ''}`}
+          {`${formatTime(campaign.startsAt)}${campaign.endsAt ? ` – ${formatTime(campaign.endsAt)}` : ''} · ${campaign.places} places${campaign.games.length ? ` · ${campaign.games.map((g) => g.name).join(', ')}` : ''}`}
         </Typography>
         <Typography variant="small">{`« ${campaign.message} »${campaign.perk ? ` · Avantage : ${campaign.perk}` : ''}`}</Typography>
         <StatStrip

@@ -5,7 +5,9 @@ import { useHover } from '../atoms/useHover'
 import { border, colors, font, radius, transition } from '../tokens'
 
 export type AgendaRowProps = {
-  /** « 19:30 ». */
+  /** « Sam. 10 », au-dessus de l'heure quand la liste mélange plusieurs jours. */
+  day?: string | null
+  /** « 19 h 30 ». */
   time: string
   /** Couleur du type (liseré) et fond clair de son étiquette. */
   color: string
@@ -31,8 +33,9 @@ export type AgendaRowProps = {
   onPress?: () => void
 }
 
-/** Rendez-vous de l'agenda de la ville (room ou événement d'un lieu), au liseré de la couleur de son type. */
+/** Carte événement unique (accueil, agenda, fiche lieu) : room ou événement d'un lieu, au liseré de la couleur de son type. */
 export function AgendaRow({
+  day,
   time,
   color,
   tint,
@@ -104,6 +107,11 @@ export function AgendaRow({
             style={{ flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 12, gap: 4 }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {day ? (
+                <Text style={{ ...font('mono', 700), fontSize: 12, color: colors.muted }}>
+                  {day}
+                </Text>
+              ) : null}
               <Text style={{ ...font('mono', 700), fontSize: 14, color: colors.ink }}>{time}</Text>
               {typeTag}
               <View style={{ flex: 1 }} />
@@ -149,9 +157,14 @@ export function AgendaRow({
         ...transition(['background-color']),
       }}
     >
-      <Text style={{ width: 72, ...font('mono', 700), fontSize: 18, color: colors.ink }}>
-        {time}
-      </Text>
+      <View style={{ width: 72, gap: 1 }}>
+        {day ? (
+          <Text style={{ ...font('mono', 700), fontSize: 11, color: colors.muted }}>{day}</Text>
+        ) : null}
+        <Text style={{ ...font('mono', 700), fontSize: day ? 15 : 18, color: colors.ink }}>
+          {time}
+        </Text>
+      </View>
       <View
         style={{
           width: 8,

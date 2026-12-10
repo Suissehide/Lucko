@@ -10,9 +10,9 @@ import {
   type EventType,
   formatDateRange,
   formatDayMonth,
-  formatHour,
   formatMinuteOfDay,
   formatPrice,
+  formatTime,
   localDateTime,
   monthGrid,
   rangesOn,
@@ -230,7 +230,7 @@ export function agendaItem(event: VenueEvent, playFeeCents: number | null) {
     weekday: 'long',
   }).format(new Date(event.startsAt))
   const price = formatPrice(event.priceCents) ?? (playFeeCents ? 'Droit de jeu' : '')
-  const hour = formatHour(event.startsAt)
+  const hour = formatTime(event.startsAt)
   const { day, month } = formatDayMonth(event.startsAt)
   const spots = places(event)
   return {

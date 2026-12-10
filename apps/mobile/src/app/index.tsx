@@ -1,4 +1,5 @@
 import {
+  AgendaRow,
   Banner,
   BrandHeader,
   Button,
@@ -6,7 +7,6 @@ import {
   ChipGroup,
   colors,
   EmptyState,
-  EventCard,
   ListCard,
   MobileScreen,
   PageTitle,
@@ -31,15 +31,8 @@ import { MapFrame } from '@/components/explore/MapFrame'
 import { PlayerNav } from '@/components/PlayerNav'
 import { useScrollToRow } from '@/hooks/useScrollToRow'
 import { track } from '@/lib/analytics'
-import { KIND_COLORS } from '@/lib/cityAgenda'
-import {
-  eventCardProps,
-  GAMES,
-  matchesGame,
-  roomCardProps,
-  todayLine,
-  venueRowProps,
-} from '@/lib/explore'
+import { eventRowProps } from '@/lib/cityAgenda'
+import { GAMES, matchesGame, roomCardProps, todayLine, venueRowProps } from '@/lib/explore'
 import {
   openAgenda,
   openAgendaRooms,
@@ -120,20 +113,25 @@ export default function HomeScreen() {
           : 'Aucune soirée près de toi ce soir. Les rooms et les lieux ouverts sont juste en dessous.'
       }
     />
-  ) : (
-    events.map((e, i) => {
-      return (
-        <EventCard
+  ) : wide ? (
+    <ListCard>
+      {events.map((e, i) => (
+        <AgendaRow
           key={e.id}
-          {...eventCardProps(e)}
-          color={KIND_COLORS[e.type].color}
-          wide={wide}
-          raised={i === 0}
+          {...eventRowProps(e)}
+          wide
+          first={i === 0}
           onPress={() => openEvent(e.id)}
           action={<EventAction event={e} />}
         />
-      )
-    })
+      ))}
+    </ListCard>
+  ) : (
+    <View style={{ gap: 8 }}>
+      {events.map((e) => (
+        <AgendaRow key={e.id} {...eventRowProps(e)} onPress={() => openEvent(e.id)} />
+      ))}
+    </View>
   )
 
   const roomCards = rooms.map((r) => (

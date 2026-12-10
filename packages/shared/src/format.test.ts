@@ -6,8 +6,6 @@ import {
   formatDayMonth,
   formatDistance,
   formatDuration,
-  formatHour,
-  formatHourBand,
   formatMinuteOfDay,
   formatPrice,
   formatRating,
@@ -37,8 +35,8 @@ describe('formats d’affichage', () => {
   })
 
   it('heure et date à l’heure de Paris, changement d’heure compris', () => {
-    expect(formatTime('2026-10-06T17:30:00Z')).toBe('19:30') // heure d'été (UTC+2)
-    expect(formatTime('2026-10-27T18:30:00Z')).toBe('19:30') // heure d'hiver (UTC+1)
+    expect(formatTime('2026-10-06T17:30:00Z')).toBe('19 h 30') // heure d'été (UTC+2)
+    expect(formatTime('2026-10-27T18:30:00Z')).toBe('19 h 30') // heure d'hiver (UTC+1)
     expect(formatDayMonth('2026-10-06T17:30:00Z')).toEqual({ day: '06', month: 'OCT' })
     expect(formatDayMonth('2026-12-31T23:30:00Z')).toEqual({ day: '01', month: 'JAN' })
   })
@@ -51,10 +49,8 @@ describe('formats d’affichage', () => {
 
   it('heure', () => {
     // 19:30 UTC = 21:30 à Paris en octobre (heure d'été)
-    expect(formatHour('2026-10-03T19:30:00Z')).toBe('21 h 30')
-    expect(formatHour('2026-10-03T19:00:00Z')).toBe('21 h')
-    expect(formatHourBand('2026-10-03T19:00:00Z')).toBe('21H')
-    expect(formatHourBand('2026-10-03T17:30:00Z')).toBe('19H30')
+    expect(formatTime('2026-10-03T19:30:00Z')).toBe('21 h 30')
+    expect(formatTime('2026-10-03T19:00:00Z')).toBe('21 h')
   })
 
   it('rating', () => {
