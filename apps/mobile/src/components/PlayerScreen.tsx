@@ -13,6 +13,7 @@ export function PlayerScreen({
   pushed,
   scroll,
   footer,
+  fullBleed,
   children,
 }: {
   /** `agenda` n'est un onglet que sur desktop ; sur téléphone, c'est Explorer. */
@@ -26,6 +27,8 @@ export function PlayerScreen({
   scroll?: boolean
   /** Actions : pied fixe sur téléphone, à la suite du contenu sur desktop. */
   footer?: ReactNode
+  /** Desktop : contenu bord à bord sur toute la hauteur (carte plein écran). */
+  fullBleed?: boolean
   children: ReactNode
 }) {
   const insets = useSafeAreaInsets()
@@ -54,7 +57,7 @@ export function PlayerScreen({
     )
   }
   return (
-    <WebScreen nav={<PlayerNav active={tab} />} contentStyle={{ gap: 40 }}>
+    <WebScreen nav={<PlayerNav active={tab} />} fullBleed={fullBleed} contentStyle={{ gap: 40 }}>
       {children}
       {footer}
     </WebScreen>

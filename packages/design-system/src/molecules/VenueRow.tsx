@@ -2,6 +2,7 @@ import { Text, View } from 'react-native'
 import { Tag } from '../atoms/Tag'
 import { VenuePin } from '../atoms/VenuePin'
 import { colors, font } from '../tokens'
+import type { VenuePinType } from '../tokens/mapStyle'
 import { ListRow } from './ListRow'
 
 export function VenueRow({
@@ -9,7 +10,7 @@ export function VenueRow({
   subtitle,
   distance,
   partner,
-  pinColor = colors.white,
+  pinType = 'CAFE',
   perk,
   inset,
   last,
@@ -20,8 +21,8 @@ export function VenueRow({
   subtitle: string
   distance: string
   partner?: boolean
-  /** Couleur du type de lieu, la même que l'épingle de la carte (`venuePin.type`). */
-  pinColor?: string
+  /** Type de lieu : le même repère que l'épingle de la carte. */
+  pinType?: VenuePinType
   perk?: string | null
   inset?: number
   last?: boolean
@@ -35,7 +36,7 @@ export function VenueRow({
       last={last}
       selected={selected}
       onPress={onPress}
-      left={<VenuePin color={pinColor} partner={partner} />}
+      left={<VenuePin type={pinType} partner={partner} />}
       title={name}
       subtitle={subtitle}
       note={perk ?? undefined}

@@ -1,4 +1,5 @@
-import type { AddLayerObject, GeoJSONSource } from 'maplibre-gl'
+import { type VenuePinType, venuePin, venuePinSvg } from '@lucko/design-system'
+import type { AddLayerObject, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import type { Place } from '@/lib/useLocation'
 import {
@@ -9,10 +10,11 @@ import {
   type LngLat,
   meHaloLayer,
   meLayer,
+  PIN_SIZE,
   point,
+  venueIconLayer,
   venueLabelLayer,
-  venueLayer,
-  venueSelectedLayer,
+  venueSelectedLabelLayer,
   venuesGeoJSON,
 } from './mapLayers'
 import { useMapLibre } from './maplibre.web'
@@ -30,6 +32,7 @@ export function ExploreMap({
   onSelect,
   onBoundsChange,
   frame,
+  recenter = 0,
 }: {
   center: Place
   venues: MapPin[]
@@ -38,15 +41,29 @@ export function ExploreMap({
   onBoundsChange?: (bounds: MapBounds) => void
   /** Cadre d'ouverture (joueur et lieux les plus proches), appliqué une fois. */
   frame?: MapBounds | null
+  /** Incrémenté par le bouton ◎ : la carte revient sur le joueur. */
+  recenter?: number
 }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useMapLibre(container, center, 14)
   // Les gestionnaires posés une fois lisent toujours les derniers rappels
   const handlers = useRef({ onSelect, onBoundsChange })
   handlers.current = { onSelect, onBoundsChange }
+  // Les images des épingles se chargent avant les couches : leur pose reprend les dernières données
+  const latest = useRef({ venues, selectedId, center })
+  latest.current = { venues, selectedId, center }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: les couches sont posées une fois par carte, `setup` lit `latest`
   useEffect(() => {
     if (!map) return
+    let live = true
+    void addPinImages(map).then(() => live && setup(map))
+    return () => {
+      live = false
+    }
+  }, [map])
+
+  function setup(map: MapLibreMap) {
     map.addSource('me', { type: 'geojson', data: EMPTY })
     map.addSource('venues', { type: 'geojson', data: EMPTY, ...CLUSTER })
     map.addLayer({ ...meHaloLayer, source: 'me' } as AddLayerObject)
@@ -54,9 +71,14 @@ export function ExploreMap({
     for (const layer of [
       clusterLayer,
       clusterCountLayer,
-      venueSelectedLayer,
-      venueLayer,
-      venueLabelLayer,
+      venueIconLayer,
+      // Le nom du lieu choisi passe dans la couche blanc sur noir
+      {
+        ...venueLabelLayer,
+        filter: ['all', ['!', ['has', 'point_count']], ['!', ['get', 'selected']]],
+        layout: { ...venueLabelLayer.layout, 'text-offset': [0, 1.4] },
+      },
+      venueSelectedLabelLayer,
     ])
       map.addLayer({ ...layer, source: 'venues' } as AddLayerObject)
 
@@ -95,7 +117,11 @@ export function ExploreMap({
     }
     map.on('moveend', bounds)
     bounds()
-  }, [map])
+    map
+      .getSource<GeoJSONSource>('venues')
+      ?.setData(venuesGeoJSON(latest.current.venues, latest.current.selectedId))
+    map.getSource<GeoJSONSource>('me')?.setData(point(latest.current.center))
+  }
 
   const { lat: meLat, lng: meLng } = center
   useEffect(() => {
@@ -132,5 +158,30 @@ export function ExploreMap({
     map.easeTo({ center: [lng, lat], duration: 400 })
   }, [map, lat, lng])
 
+  useEffect(() => {
+    if (!map || !recenter) return
+    map.easeTo({ center: [meLng, meLat], zoom: 14, duration: 400 })
+  }, [map, recenter, meLat, meLng])
+
   return <div ref={container} style={{ width: '100%', height: '100%' }} />
+}
+
+/** Une image par type, partenaire ou non, choisi ou non : `<type>[-p][-s]` (voir `venueIconLayer`). */
+function addPinImages(map: MapLibreMap) {
+  const types = Object.keys(venuePin.type) as VenuePinType[]
+  return Promise.all(
+    types.flatMap((type) =>
+      [false, true].flatMap((partner) =>
+        [false, true].map(async (selected) => {
+          const img = new Image()
+          // Dessinée au double pour rester nette sur écran haute densité
+          const size = 2 * (selected ? PIN_SIZE.selected : PIN_SIZE.base)
+          img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(venuePinSvg({ type, partner, selected, size }))}`
+          await img.decode()
+          const id = `${type}${partner ? '-p' : ''}${selected ? '-s' : ''}`
+          if (!map.hasImage(id)) map.addImage(id, img, { pixelRatio: 2 })
+        }),
+      ),
+    ),
+  )
 }

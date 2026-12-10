@@ -1,4 +1,3 @@
-import { venuePin } from '@lucko/design-system'
 import {
   type EventListItem,
   formatDistance,
@@ -128,7 +127,7 @@ export function venueRowProps(venue: VenueListItem) {
     subtitle: `${VENUE_TYPE_LABELS[venue.type]}${closes}`,
     distance: formatDistance(venue.distanceMeters),
     partner: venue.isPartner,
-    pinColor: venuePin.type[venue.type],
+    pinType: venue.type,
     perk: venue.isPartner ? venue.luckoPerk : null,
   }
 }
@@ -156,7 +155,7 @@ export function venuePreviewProps(
       item?.distanceMeters ?? metersBetween({ latitude: me.lat, longitude: me.lng }, pin),
     ),
     partner: pin.isPartner,
-    pinColor: venuePin.type[pin.type],
+    pinType: pin.type,
     note: events ? `${events} événement${events > 1 ? 's' : ''} à venir` : null,
   }
 }

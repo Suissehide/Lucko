@@ -7,14 +7,24 @@ export function WebScreen({
   nav,
   children,
   siteFooter = true,
+  fullBleed,
   contentStyle,
 }: {
   nav: ReactNode
   children: ReactNode
   /** Pied de page du site, pleine largeur après le contenu ; `false` sur les parcours (auth…). */
   siteFooter?: boolean
+  /** Contenu bord à bord sur toute la hauteur, sans défilement ni pied de page (carte plein écran). */
+  fullBleed?: boolean
   contentStyle?: StyleProp<ViewStyle>
 }) {
+  if (fullBleed)
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.cream }}>
+        {nav}
+        <View style={{ flex: 1 }}>{children}</View>
+      </View>
+    )
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       {nav}

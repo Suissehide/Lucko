@@ -7,6 +7,7 @@ import { Tag } from '../atoms/Tag'
 import { Typography } from '../atoms/Typography'
 import { VenuePin } from '../atoms/VenuePin'
 import { border, colors, font, radius, sizes } from '../tokens'
+import type { VenuePinType } from '../tokens/mapStyle'
 
 /**
  * Aperçu d'un lieu au tap sur son épingle (LKO-186), posé en bas de la carte comme Google Maps :
@@ -17,7 +18,7 @@ export function VenuePreviewCard({
   subtitle,
   distance,
   partner,
-  pinColor,
+  pinType,
   note,
   actions,
   onClose,
@@ -27,7 +28,7 @@ export function VenuePreviewCard({
   subtitle: string
   distance?: string | null
   partner?: boolean
-  pinColor: string
+  pinType: VenuePinType
   note?: string | null
   /** Boutons (Voir le lieu, Itinéraire). */
   actions: ReactNode
@@ -46,8 +47,8 @@ export function VenuePreviewCard({
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-          <View style={{ paddingTop: 5 }}>
-            <VenuePin color={pinColor} partner={partner} size={14} />
+          <View style={{ paddingTop: 2 }}>
+            <VenuePin type={pinType} partner={partner} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Typography variant="title" numberOfLines={2}>
