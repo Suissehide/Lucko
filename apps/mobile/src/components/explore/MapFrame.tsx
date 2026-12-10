@@ -117,22 +117,24 @@ export function MapFrame({
                 onPress={() => setRecenter(recenter + 1)}
               />
             </View>
-            <View
-              style={{
-                position: 'absolute',
-                left: 16,
-                bottom: 28,
-                maxWidth: 560,
-                backgroundColor: colors.white,
-                borderWidth: border.base,
-                borderColor: colors.ink,
-                borderRadius: radius.card,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-              }}
-            >
-              <MapLegend items={MAP_LEGEND} collapsible />
-            </View>
+            {pins.length ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  left: 16,
+                  bottom: 28,
+                  maxWidth: 560,
+                  backgroundColor: colors.white,
+                  borderWidth: border.base,
+                  borderColor: colors.ink,
+                  borderRadius: radius.card,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                }}
+              >
+                <MapLegend items={MAP_LEGEND} collapsible />
+              </View>
+            ) : null}
           </>
         ) : null}
         {selected ? (
@@ -175,7 +177,7 @@ export function MapFrame({
           </View>
         ) : null}
       </View>
-      {fill ? null : <MapLegend items={MAP_LEGEND} collapsible />}
+      {fill || !pins.length ? null : <MapLegend items={MAP_LEGEND} collapsible />}
     </View>
   )
 }
