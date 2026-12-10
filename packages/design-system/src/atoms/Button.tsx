@@ -45,6 +45,7 @@ export function Button({
   disabled,
   icon: Icon,
   onPress,
+  testID,
 }: {
   label: string
   kind?: ButtonKind
@@ -53,6 +54,8 @@ export function Button({
   small?: boolean
   disabled?: boolean
   onPress?: () => void
+  /** Cible des tests E2E (Maestro). */
+  testID?: string
 }) {
   const off = small ? shadow.sm : shadow.md
   const r = small ? 9 : radius.button
@@ -62,6 +65,7 @@ export function Button({
   return (
     <Pressable
       role="button"
+      testID={testID}
       aria-label={label}
       aria-disabled={disabled}
       onPress={onPress}

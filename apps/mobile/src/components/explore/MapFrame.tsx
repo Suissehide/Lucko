@@ -53,6 +53,7 @@ export function MapFrame({
   return (
     <View style={fill ? { flex: 1 } : { gap: 8 }}>
       <View
+        testID="explore-map"
         style={{
           ...(fill ? { flex: 1 } : { height }),
           borderWidth: fill ? 0 : border.base,

@@ -481,10 +481,12 @@ function SubmitButton({
   label,
   kind,
   small,
+  testID,
 }: {
   label: string
   kind?: ButtonKind
   small?: boolean
+  testID?: string
 }) {
   const form = useFormContext()
   return (
@@ -494,6 +496,7 @@ function SubmitButton({
           label={label}
           kind={kind}
           small={small}
+          testID={testID}
           disabled={isSubmitting}
           onPress={() => void form.handleSubmit().then(showFirstError)}
         />

@@ -13,6 +13,7 @@ import {
 } from '@lucko/design-system'
 import { PARTNER_TIE_METERS, RADIUS_KM } from '@lucko/shared'
 import { useQuery } from '@tanstack/react-query'
+import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { MapFrame } from '@/components/explore/MapFrame'
@@ -38,7 +39,11 @@ export default function VenuesScreen() {
   const radiusKm = me?.searchRadiusKm ?? RADIUS_KM.default
   const venues = useQuery({ ...venuesQueryOptions(place.lat, place.lng, radiusKm), enabled: ready })
   const [openOnly, setOpenOnly] = useState(false)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // `?venue=<slug>` (lien partagé, tests E2E) : le lieu est sélectionné dès le chargement
+  const { venue: focus } = useLocalSearchParams<{ venue?: string }>()
+  const [picked, setSelectedId] = useState<string | null | undefined>(undefined)
+  const selectedId =
+    picked === undefined ? (venues.data?.find((v) => v.slug === focus)?.id ?? null) : picked
   const [listView, setListView] = useState(false)
   const shown = (venues.data ?? []).filter((v) => !openOnly || v.openNow)
   const { scrollRef, rowProps } = useScrollToRow(selectedId)

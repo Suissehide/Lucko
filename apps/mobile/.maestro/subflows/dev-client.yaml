@@ -1,0 +1,17 @@
+# Lanceur d'expo-dev-client : connexion à Metro (DEV_SERVER)
+appId: fr.lucko.app
+---
+- extendedWaitUntil:
+    visible: Connect
+    timeout: 30000
+- tapOn: http://
+- inputText: ${DEV_SERVER}
+- hideKeyboard
+- tapOn: Connect
+- extendedWaitUntil:
+    visible: Continue
+    timeout: 90000
+- tapOn: Continue
+# Le menu développeur reste ouvert : un tap au-dessus le ferme
+- tapOn:
+    point: 50%,10%

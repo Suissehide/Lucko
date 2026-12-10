@@ -52,6 +52,17 @@ Tous les formulaires utilisent **TanStack Form**, sur le modèle de MediSync : p
 - **Formulaire partagé entre écrans** : options et valeurs par défaut dans `src/forms/<nom>.form.ts` (`formOptions`), morceaux réutilisables en `withForm` (ex. `profile.form.ts`, `IdentityFields`, `WhereFields`, utilisés par Modifier le profil et l'onboarding).
 - **Modifications non enregistrées** : `useStore(form.store, (s) => !s.isDefaultValue)` (revient à faux si on annule ses changements, contrairement à `isDirty`) ; après l'enregistrement, `formApi.reset(valeurs enregistrées)` en fait la nouvelle référence.
 
+## App : tests E2E (Maestro)
+
+Les parcours de `apps/mobile/.maestro/` tournent sur l'app native : connexion et retour, carte des lieux, espace lieu. Les sous-parcours sont dans `subflows/`.
+
+1. Installer [Maestro](https://docs.maestro.dev/getting-started/installing-maestro) (`curl -fsSL "https://get.maestro.mobile.dev" | bash`), Java 17.
+2. Base de dev seedée (`pnpm db:seed`) et API lancée : `pnpm dev` à la racine.
+3. Simulateur iOS (Xcode) ou émulateur Android démarré, puis le build de dev : `npx expo run:ios` ou `npx expo run:android` dans `apps/mobile`. Metro se lance avec `EXPO_PUBLIC_E2E=1` (masque les avertissements de dev qui recouvrent les onglets). Sur Android, l'émulateur joint l'API et Metro par `adb reverse tcp:3000 tcp:3000` et `adb reverse tcp:8081 tcp:8081`, avec `EXPO_PUBLIC_API_URL=http://localhost:3000`.
+4. Avec Metro lancé : `pnpm --filter @lucko/mobile e2e -e DEV_SERVER=http://localhost:8081`. `DEV_SERVER` fait passer le lanceur d'expo-dev-client ; sans lui (build sans lanceur), les parcours partent directement de l'accueil.
+
+Comptes du seed : `player@lucko.dev` (joueur), `staff@lucko.dev` (gérant du Dé Fêlé). Un parcours qui échoue laisse ses captures dans `~/.maestro/tests/`.
+
 ## Base de données
 
 - Ne jamais modifier une migration déjà fusionnée : en créer une nouvelle.

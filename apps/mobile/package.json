@@ -6,10 +6,11 @@
   "main": "expo-router/entry",
   "scripts": {
     "dev": "expo start",
-    "ios": "expo start --ios",
-    "android": "expo start --android",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "e2e": "maestro test .maestro",
     "eas-build-post-install": "cd ../.. && pnpm turbo run build --filter=@lucko/mobile^...",
     "postinstall": "pnpm maplibre-worker",
     "maplibre-worker": "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});fs.copyFileSync(require.resolve('maplibre-gl/dist/maplibre-gl-csp-worker.js'),'public/maplibre-gl-csp-worker.js')\""

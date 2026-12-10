@@ -1,0 +1,27 @@
+# LKO-186 / LKO-188 : un tap sur un lieu de la carte ouvre l'aperçu, la croix le ferme, « Voir le lieu » ouvre la fiche
+appId: fr.lucko.app
+name: Carte des lieux
+env:
+  VENUE_SLUG: lieu-de-demo-bordeaux
+  VENUE_NAME: Le Dé Fêlé
+---
+- runFlow: subflows/launch.yaml
+# Lieu présélectionné : la carte se centre dessus, son épingle est au milieu
+- openLink: lucko://venues?venue=${VENUE_SLUG}
+- extendedWaitUntil:
+    visible: Voir le lieu
+    timeout: 30000
+- assertVisible: ${VENUE_NAME}
+- tapOn: Fermer l'aperçu
+- assertNotVisible: Voir le lieu
+- tapOn:
+    id: explore-map
+- extendedWaitUntil:
+    visible: Voir le lieu
+    timeout: 10000
+- assertVisible: ${VENUE_NAME}
+- tapOn: Voir le lieu
+- extendedWaitUntil:
+    visible: Itinéraire
+    timeout: 15000
+- assertVisible: ${VENUE_NAME}

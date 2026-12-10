@@ -1,0 +1,35 @@
+# LKO-194 : un gérant ouvre son espace lieu depuis le profil, puis Remplir ce soir (sans rien envoyer)
+appId: fr.lucko.app
+name: Espace lieu
+env:
+  EMAIL: staff@lucko.dev
+  PASSWORD: Staff123!
+  VENUE_NAME: Le Dé Fêlé
+---
+- runFlow: subflows/launch.yaml
+- tapOn: Profil
+- runFlow: subflows/login.yaml
+# Le build de dev Android recharge parfois le JS pendant la connexion : on la refait une fois
+- extendedWaitUntil:
+    visible: ${VENUE_NAME}
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      visible: Continuer avec un e-mail
+    file: subflows/login.yaml
+- extendedWaitUntil:
+    visible: ${VENUE_NAME}
+    timeout: 60000
+- scrollUntilVisible:
+    element: .*Ouvrir l’espace lieu.*
+- tapOn: .*Ouvrir l’espace lieu.*
+- extendedWaitUntil:
+    visible: Pointer les présents
+    timeout: 15000
+- assertVisible: Ce soir
+- tapOn: Remplir ce soir
+- extendedWaitUntil:
+    visible: Remplir ce soir
+    timeout: 10000
+- assertNotVisible: Pointer les présents
