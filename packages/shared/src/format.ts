@@ -120,3 +120,19 @@ export function formatAgo(
   if (localDay(at, timeZone) === localDay(new Date(now.getTime() - DAY_MS), timeZone)) return 'hier'
   return `il y a ${Math.max(2, Math.round(minutes / 1440))} j`
 }
+
+/** Période en dates locales : « 1er nov. », « 23 – 27 déc. », « 26 déc. – 23 janv. » (mois des deux côtés s'ils diffèrent). */
+export function formatDateRange(startsOn: string, endsOn: string): string {
+  const day = (date: string) => {
+    const n = Number(date.slice(8, 10))
+    return n === 1 ? '1er' : String(n)
+  }
+  const month = (date: string) =>
+    new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'short' }).format(
+      new Date(`${date}T00:00:00Z`),
+    )
+  if (startsOn === endsOn) return `${day(startsOn)} ${month(startsOn)}`
+  if (startsOn.slice(0, 7) === endsOn.slice(0, 7))
+    return `${day(startsOn)} – ${day(endsOn)} ${month(endsOn)}`
+  return `${day(startsOn)} ${month(startsOn)} – ${day(endsOn)} ${month(endsOn)}`
+}
