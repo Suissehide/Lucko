@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { Platform, Share } from 'react-native'
 
 /**
- * « Partager » (LKO-98) : le lien court du site, qui ouvre l'écran dans l'app si elle est installée,
- * sinon la page publique. Sur un navigateur sans partage natif, le lien est copié.
+ * Partage du lien court du site (LKO-98), qui ouvre l'écran dans l'app si elle est installée,
+ * sinon la page publique. Sur un navigateur sans partage natif, le lien est copié (`copied`).
  */
-export function ShareButton({ path, title }: { path: string; title: string }) {
+export function useShare(path: string, title: string) {
   const [copied, setCopied] = useState(false)
   const url = SITE_URL + path
   const share = async () => {
@@ -24,13 +24,19 @@ export function ShareButton({ path, title }: { path: string; title: string }) {
       url,
     }).catch(() => undefined)
   }
+  return { share: () => void share(), copied }
+}
+
+/** « Partager » (LKO-98). */
+export function ShareButton({ path, title }: { path: string; title: string }) {
+  const { share, copied } = useShare(path, title)
   return (
     <Button
       small
       kind="ghost"
       icon={Share2}
       label={copied ? 'Lien copié' : 'Partager'}
-      onPress={() => void share()}
+      onPress={share}
     />
   )
 }

@@ -2,7 +2,6 @@ import {
   AgendaRow,
   Button,
   ChipGroup,
-  colors,
   contentColor,
   DayEventRow,
   MonthCalendar,
@@ -28,7 +27,7 @@ import {
   monthTitle,
 } from '@/lib/venue'
 
-const LIST_SIZE = 6
+const LIST_SIZE = 3
 const FILTERS = EVENT_FILTERS.map((f, i) => ({ key: i, label: f.label }))
 
 /** Agenda d'un lieu : filtre par type, vue liste (prochaines dates) ou calendrier du mois. */
@@ -39,6 +38,7 @@ export function VenueAgenda({ venue, wide }: { venue: VenueDetail; wide: boolean
   const [view, setView] = useState(0)
   const [month, setMonth] = useState(firstMonth)
   const [selected, setSelected] = useState(today)
+  const [all, setAll] = useState(false)
 
   const events = venue.events.filter((e) => matchesFilter(e, filter))
   const upcoming = events.filter((e) => localDay(e.startsAt) >= today)
@@ -65,22 +65,22 @@ export function VenueAgenda({ venue, wide }: { venue: VenueDetail; wide: boolean
   const chips = <ChipGroup items={FILTERS} value={filter} onChange={setFilter} scroll={!wide} />
 
   // Planche 22e : cartes compactes même sur le web, la colonne de la fiche est étroite
-  const rows = upcoming
-    .slice(0, LIST_SIZE)
-    .map((event) => (
-      <AgendaRow
-        key={event.id}
-        {...venueEventRowProps(event, venue.playFeeCents)}
-        onPress={() => openEvent(event.id)}
-      />
-    ))
+  const rows = (all ? upcoming : upcoming.slice(0, LIST_SIZE)).map((event) => (
+    <AgendaRow
+      key={event.id}
+      {...venueEventRowProps(event, venue.playFeeCents)}
+      onPress={() => openEvent(event.id)}
+    />
+  ))
   const list = upcoming.length ? (
     <View style={{ gap: 8 }}>
       {rows}
       {upcoming.length > LIST_SIZE ? (
-        <Typography variant="number" color={colors.muted} style={{ fontSize: 12 }}>
-          + {upcoming.length - LIST_SIZE} autres dates
-        </Typography>
+        <Button
+          kind="ghost"
+          label={all ? 'Voir moins' : `Voir les ${upcoming.length} événements`}
+          onPress={() => setAll(!all)}
+        />
       ) : null}
     </View>
   ) : (

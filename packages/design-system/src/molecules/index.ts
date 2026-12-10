@@ -1,6 +1,7 @@
 // Molécules : petits groupes d'atomes qui forment une unité fonctionnelle.
 
 export * from './AccessibilityList'
+export * from './ActionTile'
 export * from './AgendaCard'
 export * from './AgendaRow'
 export * from './AvailabilityGrid'

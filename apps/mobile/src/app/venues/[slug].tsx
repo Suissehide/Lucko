@@ -29,7 +29,7 @@ import {
   Typography,
   WebScreen,
 } from '@lucko/design-system'
-import { formatDistance, metersBetween, shareLink, VENUE_TYPE_LABELS } from '@lucko/shared'
+import { formatDistance, metersBetween, VENUE_TYPE_LABELS } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { ArrowLeft, Plus } from 'lucide-react-native'
 import { type ReactNode, useState } from 'react'
@@ -37,8 +37,7 @@ import { Text, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ExploreMap } from '@/components/explore/ExploreMap'
 import { PlayerNav } from '@/components/PlayerNav'
-import { ShareButton } from '@/components/ShareButton'
-import { FollowButton } from '@/components/venue/FollowButton'
+import { VenueActions } from '@/components/venue/VenueActions'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
 import { VenueLeagues } from '@/components/venue/VenueLeagues'
 import { roomCardProps } from '@/lib/explore'
@@ -97,7 +96,6 @@ export default function VenueScreen() {
     )
   }
 
-  const itinerary = () => openDirections(venue)
   const pill = openingPill(venue)
   const distance = located
     ? formatDistance(metersBetween({ latitude: place.lat, longitude: place.lng }, venue))
@@ -127,8 +125,6 @@ export default function VenueScreen() {
       onPress={() => openCreateRoom(venue.slug)}
     />
   )
-  const itineraryButton = <Button kind="ghost" label="Itinéraire" onPress={itinerary} />
-  const share = <ShareButton path={shareLink.venue(venue.slug)} title={venue.name} />
 
   const hours = venue.openingHours.length ? (
     <HoursCard
@@ -189,31 +185,28 @@ export default function VenueScreen() {
             </View>
           ) : undefined
         }
-        footer={
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {itineraryButton}
-            <View style={{ flex: 1 }}>{createRoom}</View>
-          </View>
-        }
+        footer={createRoom}
       >
         <View style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-            <Typography variant="label">{[type, distance].filter(Boolean).join(' · ')}</Typography>
+            <Typography variant="label">{type}</Typography>
             {partner}
           </View>
           <Typography variant="h1" style={{ fontSize: 32, lineHeight: 32 }}>
             {venue.name}
           </Typography>
+          {address ? (
+            <Text style={{ ...font('body', 500), fontSize: 15, lineHeight: 21, color: colors.ink }}>
+              {[address, distance].filter(Boolean).join(' · ')}
+            </Text>
+          ) : null}
           {pill ? (
             <View style={{ flexDirection: 'row' }}>
               <StatusPill tone={pill.tone} label={pill.label} />
             </View>
           ) : null}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-            <FollowButton venue={venue} small />
-            {share}
-          </View>
         </View>
+        <VenueActions venue={venue} />
         {venue.description ? (
           <Text style={{ ...font('body', 500), fontSize: 15, lineHeight: 22, color: colors.ink }}>
             {venue.description}
@@ -302,14 +295,12 @@ export default function VenueScreen() {
             {pill ? <StatusPill tone={pill.tone} label={pill.label} /> : null}
             <Text style={{ ...font('body', 500), fontSize: 15, color: colors.ink }}>{address}</Text>
             {distance ? <Mono>{distance}</Mono> : null}
-            {share}
+          </View>
+          <View style={{ width: 480, maxWidth: '100%' }}>
+            <VenueActions venue={venue} />
           </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <FollowButton venue={venue} />
-          {itineraryButton}
-          {createRoom}
-        </View>
+        {createRoom}
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 40 }}>
@@ -381,7 +372,7 @@ export default function VenueScreen() {
                 center={{ lat: venue.latitude, lng: venue.longitude, label: venue.name }}
                 venues={[venue]}
                 selectedId={venue.id}
-                onSelect={(id) => id && itinerary()}
+                onSelect={(id) => id && openDirections(venue)}
               />
             </View>
             <View style={{ paddingVertical: 14, paddingHorizontal: 18 }}>
