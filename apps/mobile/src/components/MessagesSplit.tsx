@@ -18,7 +18,7 @@ export function MessagesSplit({ selected }: { selected: ChatRef | null }) {
   const me = useMeQuery({ required: true })
   const { data, isError, refetch } = useChatsQuery(!!me)
   const [filter, setFilter] = useState(0)
-  const latest = data?.chats[0]
+  const latest = data?.chats.find((chat) => chat.last) ?? data?.chats[0]
   const current = selected ?? (latest ? { type: latest.type, id: latest.id } : null)
 
   return (

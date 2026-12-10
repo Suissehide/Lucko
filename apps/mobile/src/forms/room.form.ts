@@ -4,10 +4,14 @@ import {
   type BoardGameCategory,
   type CreateRoomInput,
   formatMinuteOfDay,
+  formatRating,
   fromLocalDateTime,
   type Game,
+  type GameDemand,
+  type Ranking,
   type RoomVibe,
 } from '@lucko/shared'
+import { gameLabel } from '@/lib/explore'
 import type { AddressSuggestion } from '@/lib/geocode'
 
 /** Brouillon de « Créer une room » (19a / 19b), gardé tant que la popup est ouverte. */
@@ -182,3 +186,51 @@ export const roomBody = (d: RoomDraft): CreateRoomInput => ({
   description: d.description.trim() || undefined,
   minorsAllowed: d.atHome ? false : d.minorsAllowed,
 })
+
+const byName = (a: Game, b: Game) => gameLabel(a).localeCompare(gameLabel(b), 'fr')
+
+/**
+ * Choix du jeu (planche 22i) : tes jeux, puis les plus demandés près de toi, puis le reste par ordre alphabétique.
+ * Une recherche remplace les groupes par « Résultats ». `info` : ta cote LK, sinon les joueurs en attente, sinon le type.
+ */
+export function gameGroups(
+  games: Game[],
+  {
+    mine,
+    rankings,
+    demand,
+    query,
+  }: { mine: string[]; rankings: Ranking[]; demand: GameDemand[]; query: string },
+) {
+  const waiting = new Map(demand.map((d) => [d.game.id, d.waitingCount ?? 0]))
+  const info = (game: Game) => {
+    const rated = rankings.find((r) => r.game.slug === game.slug && r.rating !== null)
+    if (rated?.rating != null) return `LK ${formatRating(rated.rating)}`
+    const n = waiting.get(game.id)
+    if (n) return `${n} joueur${n > 1 ? 's' : ''} en attente`
+    return game.kind === 'TCG' ? 'TCG' : 'Jeu de société'
+  }
+  const item = (game: Game) => ({ game, info: info(game) })
+  const q = query.trim().toLocaleLowerCase('fr')
+  if (q)
+    return [
+      {
+        title: 'Résultats',
+        items: games
+          .filter((g) => g.name.toLocaleLowerCase('fr').includes(q))
+          .sort(byName)
+          .map(item),
+      },
+    ].filter((group) => group.items.length)
+  const isMine = (g: Game) => mine.includes(g.id) || rankings.some((r) => r.game.slug === g.slug)
+  const own = games.filter(isMine).sort(byName)
+  const popular = games
+    .filter((g) => !isMine(g) && (waiting.get(g.id) ?? 0) > 0)
+    .sort((a, b) => (waiting.get(b.id) ?? 0) - (waiting.get(a.id) ?? 0))
+  const rest = games.filter((g) => !own.includes(g) && !popular.includes(g)).sort(byName)
+  return [
+    { title: 'Tes jeux', items: own.map(item) },
+    { title: 'Populaires près de toi', items: popular.map(item) },
+    { title: own.length || popular.length ? 'Tous les jeux' : 'Jeux', items: rest.map(item) },
+  ].filter((group) => group.items.length)
+}

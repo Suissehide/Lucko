@@ -1,6 +1,15 @@
-import { Button, ListCard, ListRow, Section, Toggle, Typography } from '@lucko/design-system'
+import {
+  Button,
+  colors,
+  EmptyState,
+  ListCard,
+  ListRow,
+  Section,
+  Toggle,
+} from '@lucko/design-system'
+import { MapPin } from 'lucide-react-native'
 import { View } from 'react-native'
-import { openVenue } from '@/lib/navigation'
+import { openVenue, openVenues } from '@/lib/navigation'
 import { useFollowedVenuesQuery, useFollowNotify } from '@/queries/useVenueFollow'
 
 /**
@@ -41,10 +50,13 @@ export function FollowedVenues() {
           ))}
         </ListCard>
       ) : (
-        <Typography variant="small">
-          Suis un lieu depuis sa fiche : tu sauras dès qu’il publie une soirée ou qu’il cherche des
-          joueurs pour ce soir.
-        </Typography>
+        <EmptyState
+          dashed
+          icon={<MapPin size={28} color={colors.ink} strokeWidth={2.5} />}
+          title="Tu ne suis aucun lieu"
+          text="Suis un lieu pour être prévenu de ses soirées et de ses tables à compléter."
+          action={<Button kind="ghost" label="Explorer les lieux" onPress={openVenues} />}
+        />
       )}
     </Section>
   )

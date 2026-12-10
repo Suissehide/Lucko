@@ -15,7 +15,7 @@ src/
 │                Toggle, Checkbox, Radio, ProgressSteps, Note, Skeleton, Spinner, Raised
 ├── molecules/   ScreenHeader, Segmented, TextField, Stepper, RatingBadge, XpBar, ContentCard, ListRow,
 │                RoomStatusTimeline, StatCard, ShareBar, Toast, Banner, ChatBubble, Pagination,
-│                EmptyState, SkeletonCard
+│                EmptyState, SkeletonCard, DisclosureCard
 ├── organisms/   DataTable, Accordion, BarChart, ConfirmDialog, BottomSheet,
 │                PlayerTabBar / VenueTabBar, Sidebar
 ├── templates/   MobileScreen, WebSidebarLayout

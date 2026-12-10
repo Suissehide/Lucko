@@ -8,6 +8,7 @@ import { contentColor } from '@lucko/design-system'
 import {
   EVENT_TYPE_LABELS,
   type EventType,
+  formatDateRange,
   formatDayMonth,
   formatMinuteOfDay,
   formatPrice,
@@ -109,19 +110,8 @@ export function hoursRows(hours: VenueDetail['openingHours']) {
   })
 }
 
-/** « 1er nov. », « 23 – 27 déc. », « 30 déc. – 2 janv. ». */
-export function closureDate({ startsOn, endsOn }: Pick<Closure, 'startsOn' | 'endsOn'>) {
-  const day = (date: string) => {
-    const n = Number(date.slice(8, 10))
-    return n === 1 ? '1er' : String(n)
-  }
-  const month = (date: string) => formatDate(date, { month: 'short' })
-  if (startsOn === endsOn) return `${day(startsOn)} ${month(startsOn)}`
-  if (startsOn.slice(0, 7) === endsOn.slice(0, 7)) {
-    return `${day(startsOn)} – ${day(endsOn)} ${month(endsOn)}`
-  }
-  return `${day(startsOn)} ${month(startsOn)} – ${day(endsOn)} ${month(endsOn)}`
-}
+export const closureDate = ({ startsOn, endsOn }: Pick<Closure, 'startsOn' | 'endsOn'>) =>
+  formatDateRange(startsOn, endsOn)
 
 /** Fermetures à venir (celles déjà passées restent dans le calendrier). */
 export function upcomingClosures(closures: Closure[]) {
