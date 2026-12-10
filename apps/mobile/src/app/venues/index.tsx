@@ -2,6 +2,7 @@ import {
   Banner,
   Button,
   border,
+  Carousel,
   Chip,
   colors,
   EmptyState,
@@ -14,7 +15,7 @@ import {
   Typography,
   VenueRow,
 } from '@lucko/design-system'
-import { PARTNER_TIE_METERS, RADIUS_KM } from '@lucko/shared'
+import { PARTNER_TIE_METERS, RADIUS_KM, VENUE_TYPE_LABELS } from '@lucko/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams } from 'expo-router'
 import { MapPinOff } from 'lucide-react-native'
@@ -32,6 +33,14 @@ import { useMeQuery } from '@/queries/useMe'
 
 const WIDE = 900
 
+/** Filtres par type de lieu, les deux types de ludothèque ensemble comme dans la légende. */
+const TYPE_FILTERS = [
+  { label: VENUE_TYPE_LABELS.GAME_BAR, types: ['GAME_BAR'] },
+  { label: VENUE_TYPE_LABELS.TCG_SHOP, types: ['TCG_SHOP'] },
+  { label: VENUE_TYPE_LABELS.CAFE, types: ['CAFE'] },
+  { label: 'Ludothèque · association', types: ['LUDOTHEQUE', 'ASSOCIATION'] },
+] as const
+
 /**
  * Tous les lieux autour du joueur (B2, KWT-75) : carte et liste dans l'ordre de l'API (tri honnête :
  * la distance d'abord, les partenaires devant seulement à distance égale), badge partenaire.
@@ -47,6 +56,12 @@ export default function VenuesScreen() {
   const [mode, setMode] = useState<'all' | 'open' | 'partners'>('all')
   const openOnly = mode === 'open'
   const [search, setSearch] = useState('')
+  // Aucun type coché : tous les types
+  const [types, setTypes] = useState<string[]>([])
+  const toggleType = (group: readonly [string, ...string[]]) =>
+    setTypes(
+      types.includes(group[0]) ? types.filter((t) => !group.includes(t)) : [...types, ...group],
+    )
   const [bounds, setBounds] = useState<MapBounds | null>(null)
   // `?venue=<slug>` (lien partagé, tests E2E) : le lieu est sélectionné dès le chargement
   const { venue: focus } = useLocalSearchParams<{ venue?: string }>()
@@ -57,6 +72,7 @@ export default function VenuesScreen() {
   const needle = search.trim().toLocaleLowerCase('fr')
   const keep = (p: MapPin) =>
     (mode !== 'partners' || p.isPartner) &&
+    (!types.length || types.includes(p.type)) &&
     (!needle || p.name.toLocaleLowerCase('fr').includes(needle))
   const shown = (venues.data ?? []).filter((v) => (!openOnly || v.openNow) && keep(v))
   // Desktop : la liste suit la carte
@@ -72,8 +88,16 @@ export default function VenuesScreen() {
       : shown
   const { scrollRef, rowProps } = useScrollToRow(selectedId)
 
-  const filters = (
-    <View style={{ flexDirection: 'row', gap: 8 }}>
+  const typeChips = TYPE_FILTERS.map((f) => (
+    <Chip
+      key={f.label}
+      label={f.label}
+      active={types.includes(f.types[0])}
+      onPress={() => toggleType(f.types)}
+    />
+  ))
+  const modeChips = (
+    <>
       <Chip tall label="Tous" active={mode === 'all'} onPress={() => setMode('all')} />
       <Chip tall label="Ouverts maintenant" active={openOnly} onPress={() => setMode('open')} />
       {wide ? (
@@ -84,7 +108,18 @@ export default function VenuesScreen() {
           onPress={() => setMode('partners')}
         />
       ) : null}
+    </>
+  )
+  const filters = wide ? (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>{modeChips}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{typeChips}</View>
     </View>
+  ) : (
+    <Carousel gap={8}>
+      {modeChips}
+      {typeChips}
+    </Carousel>
   )
   const map = (
     <MapFrame
@@ -93,7 +128,7 @@ export default function VenuesScreen() {
       center={place}
       venues={shown}
       openNow={openOnly}
-      filter={wide ? keep : undefined}
+      filter={keep}
       onBoundsChange={setBounds}
       selectedId={selectedId}
       onSelect={setSelectedId}
