@@ -13,7 +13,7 @@ const LOCAL_S3 = {
   S3_BUCKET: 'lucko',
   S3_ACCESS_KEY_ID: 'lucko',
   S3_SECRET_ACCESS_KEY: 'lucko-s3-local',
-  S3_PUBLIC_URL: 'http://localhost:9000/lucko',
+  S3_PUBLIC_URL: 'http://lucko.localhost:9000/lucko',
 }
 
 /**
