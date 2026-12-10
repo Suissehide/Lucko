@@ -1,11 +1,13 @@
 import {
   Banner,
+  Button,
   Chip,
   EmptyState,
   ListCard,
   PageTitle,
   ScreenHeader,
   SkeletonCard,
+  space,
   Typography,
   VenueRow,
 } from '@lucko/design-system'
@@ -27,6 +29,7 @@ const WIDE = 900
 /**
  * Tous les lieux autour du joueur (B2, KWT-75) : carte et liste dans l'ordre de l'API (tri honnête :
  * la distance d'abord, les partenaires devant seulement à distance égale), badge partenaire.
+ * Téléphone : carte plein écran, filtres par-dessus, bascule Carte / Liste dans l'en-tête (LKO-189).
  */
 export default function VenuesScreen() {
   const wide = useWindowDimensions().width >= WIDE
@@ -36,6 +39,7 @@ export default function VenuesScreen() {
   const venues = useQuery({ ...venuesQueryOptions(place.lat, place.lng, radiusKm), enabled: ready })
   const [openOnly, setOpenOnly] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [listView, setListView] = useState(false)
   const shown = (venues.data ?? []).filter((v) => !openOnly || v.openNow)
   const { scrollRef, rowProps } = useScrollToRow(selectedId)
 
@@ -47,12 +51,13 @@ export default function VenuesScreen() {
   )
   const map = (
     <MapFrame
-      height={wide ? 520 : 240}
+      height={wide ? 520 : 'fill'}
       center={place}
       venues={shown}
       openNow={openOnly}
       selectedId={selectedId}
       onSelect={setSelectedId}
+      overlay={wide ? undefined : filters}
     />
   )
   const list = !venues.data ? (
@@ -79,7 +84,7 @@ export default function VenuesScreen() {
     />
   ) : (
     // Jusqu'à 300 lieux : la liste défile dans son cadre, à hauteur de la carte sur grand écran
-    <ListCard maxHeight={wide ? 430 : 400} scrollRef={scrollRef}>
+    <ListCard maxHeight={wide ? 430 : undefined} scrollRef={scrollRef}>
       {shown.map((v, i) => {
         const props = venueRowProps(v)
         return (
@@ -104,33 +109,62 @@ export default function VenuesScreen() {
     </Typography>
   )
 
+  if (!wide) {
+    return (
+      <PlayerScreen
+        tab="explorer"
+        wide={false}
+        pushed
+        scroll={listView}
+        header={
+          <ScreenHeader
+            title="Lieux"
+            onBack={goBack}
+            right={
+              <Button
+                small
+                kind="ghost"
+                label={listView ? 'Carte' : 'Liste'}
+                onPress={() => setListView(!listView)}
+              />
+            }
+          />
+        }
+      >
+        {listView ? (
+          <>
+            {filters}
+            {note}
+            {list}
+          </>
+        ) : (
+          // Bord à bord : la carte annule les marges du contenu de l'écran
+          <View
+            style={{ flex: 1, marginHorizontal: -space.screen, marginTop: -4, marginBottom: -16 }}
+          >
+            {map}
+          </View>
+        )}
+      </PlayerScreen>
+    )
+  }
+
   return (
     <PlayerScreen
       tab="explorer"
-      wide={wide}
+      wide
       pushed
       header={<ScreenHeader title="Lieux" onBack={goBack} />}
     >
-      {wide ? (
-        <>
-          <PageTitle title="Où jouer" />
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 32 }}>
-            <View style={{ flex: 6, minWidth: 0 }}>{map}</View>
-            <View style={{ flex: 5, minWidth: 0, gap: 14 }}>
-              {filters}
-              {note}
-              {list}
-            </View>
-          </View>
-        </>
-      ) : (
-        <>
-          {map}
+      <PageTitle title="Où jouer" />
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 32 }}>
+        <View style={{ flex: 6, minWidth: 0 }}>{map}</View>
+        <View style={{ flex: 5, minWidth: 0, gap: 14 }}>
           {filters}
           {note}
           {list}
-        </>
-      )}
+        </View>
+      </View>
     </PlayerScreen>
   )
 }

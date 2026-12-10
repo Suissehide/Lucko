@@ -30,6 +30,10 @@ export const openAgendaRooms = () => router.push({ pathname: '/agenda', params: 
 /** « Je veux jouer à… » : jeux attendus, prévenu à l'ouverture d'une room (LKO-17). */
 export const openPlayIntents = () => router.push('/agenda/play-intents')
 
+/** Itinéraire vers un lieu dans l'appli de cartes (Google Maps, ou le navigateur). */
+export const openDirections = ({ latitude, longitude }: { latitude: number; longitude: number }) =>
+  Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`)
+
 export const openVenue = (slug: string) =>
   router.push({ pathname: '/venues/[slug]', params: { slug } })
 
@@ -95,12 +99,6 @@ export const openCreateRoom = (venueSlug?: string) =>
   router.push({ pathname: '/rooms/new', params: venueSlug ? { venue: venueSlug } : {} })
 
 /** Page du site public : aide, pages légales. */
-/** Itinéraire Google Maps jusqu'au lieu. */
-export const openItinerary = (venue: { latitude: number; longitude: number }) =>
-  void Linking.openURL(
-    `https://www.google.com/maps/dir/?api=1&destination=${venue.latitude},${venue.longitude}`,
-  )
-
 export const openSite = (path: string) => void Linking.openURL(SITE_URL + path)
 
 export function openTab(tab: string) {

@@ -19,8 +19,10 @@ export function ClosureRow({
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: compact ? 10 : 12 }}>
       <Text
+        numberOfLines={1}
         style={{
           ...font('mono', 700),
+          flexShrink: 0,
           minWidth: compact ? 78 : 84,
           fontSize: compact ? 10 : 11,
           textAlign: 'center',

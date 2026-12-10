@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { Typography } from '../atoms/Typography'
 import { useHover } from '../atoms/useHover'
 import { border, colors, font, sizes, transition } from '../tokens'
 
 export function ListRow({
   left,
+  eyebrow,
   title,
   subtitle,
   note,
@@ -15,6 +17,8 @@ export function ListRow({
   onPress,
 }: {
   left?: ReactNode
+  /** Petit libellé au-dessus du titre (« Quand », « Prix »…). */
+  eyebrow?: string
   title: string
   subtitle?: string
   note?: string
@@ -45,6 +49,7 @@ export function ListRow({
     <>
       {left}
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        {eyebrow ? <Typography variant="label">{eyebrow}</Typography> : null}
         <Text numberOfLines={1} style={{ ...font('body', 800), fontSize: 15, color: colors.ink }}>
           {title}
         </Text>

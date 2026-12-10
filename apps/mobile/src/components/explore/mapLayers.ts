@@ -94,22 +94,50 @@ export const clusterCountLayer = {
   paint: { 'text-color': colors.white },
 }
 
-/** Lieu seul : couleur de son type, anneau vert épais si partenaire, rouge s'il est choisi. */
+/**
+ * Lieu seul : couleur de son type, anneau vert épais si partenaire (même repère que VenuePin dans la liste).
+ * Lieu choisi : même couleur, plus gros, avec un halo sombre (`venueSelectedLayer`) ; jamais une autre couleur.
+ */
 export const venueLayer = {
   id: 'venue',
   type: 'circle' as const,
   filter: ['!', IS_CLUSTER],
   paint: {
     'circle-color': [
-      'case',
-      ['get', 'selected'],
-      venuePin.selected,
-      ['match', ['get', 'type'], ...Object.entries(venuePin.type).flat(), colors.white],
+      'match',
+      ['get', 'type'],
+      ...Object.entries(venuePin.type).flat(),
+      colors.white,
     ],
     'circle-radius': ['case', ['get', 'selected'], 12, 9],
     'circle-stroke-color': ['case', ['get', 'isPartner'], venuePin.partnerRing, colors.ink],
     'circle-stroke-width': ['case', ['get', 'isPartner'], 4, border.base],
   },
+}
+
+export const venueSelectedLayer = {
+  id: 'venue-selected',
+  type: 'circle' as const,
+  filter: ['all', ['!', IS_CLUSTER], ['get', 'selected']],
+  paint: { 'circle-color': colors.ink, 'circle-opacity': 0.2, 'circle-radius': 22 },
+}
+
+/** Nom sous chaque épingle dès le zoom d'un quartier ; masqué s'il en chevauche un autre (LKO-186). */
+export const venueLabelLayer = {
+  id: 'venue-label',
+  type: 'symbol' as const,
+  filter: ['!', IS_CLUSTER],
+  minzoom: 13,
+  layout: {
+    'text-field': ['get', 'name'],
+    'text-font': ['Noto Sans Bold'],
+    'text-size': 12,
+    'text-max-width': 9,
+    'text-anchor': 'top',
+    'text-offset': [0, 1.1],
+    'text-optional': true,
+  },
+  paint: { 'text-color': colors.ink, 'text-halo-color': colors.white, 'text-halo-width': 1.5 },
 }
 
 /** Légende des épingles (MapLegend), sous les cartes d'exploration. */

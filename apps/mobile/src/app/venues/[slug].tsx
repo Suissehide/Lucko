@@ -41,7 +41,7 @@ import { VenueActions } from '@/components/venue/VenueActions'
 import { VenueAgenda } from '@/components/venue/VenueAgenda'
 import { VenueLeagues } from '@/components/venue/VenueLeagues'
 import { roomCardProps } from '@/lib/explore'
-import { goBack, openClaimVenue, openCreateRoom, openItinerary, openRoom } from '@/lib/navigation'
+import { goBack, openClaimVenue, openCreateRoom, openDirections, openRoom } from '@/lib/navigation'
 import { useLocation } from '@/lib/useLocation'
 import {
   accessibilityItems,
@@ -170,7 +170,11 @@ export default function VenueScreen() {
       <MobileScreen
         insets={insets}
         header={
-          venue.photos.length ? undefined : <ScreenHeader title={venue.name} onBack={goBack} />
+          venue.photos.length
+            ? undefined
+            : (scrolled: boolean) => (
+                <ScreenHeader title={venue.name} titleHidden={!scrolled} onBack={goBack} />
+              )
         }
         hero={
           venue.photos.length ? (
@@ -368,7 +372,7 @@ export default function VenueScreen() {
                 center={{ lat: venue.latitude, lng: venue.longitude, label: venue.name }}
                 venues={[venue]}
                 selectedId={venue.id}
-                onSelect={() => openItinerary(venue)}
+                onSelect={(id) => id && openDirections(venue)}
               />
             </View>
             <View style={{ paddingVertical: 14, paddingHorizontal: 18 }}>

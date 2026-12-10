@@ -12,7 +12,15 @@ import {
 } from '@maplibre/maplibre-react-native'
 import { useEffect, useRef } from 'react'
 import type { Place } from '@/lib/useLocation'
-import { CLUSTER, clusterCountLayer, clusterLayer, venueLayer, venuesGeoJSON } from './mapLayers'
+import {
+  CLUSTER,
+  clusterCountLayer,
+  clusterLayer,
+  venueLabelLayer,
+  venueLayer,
+  venueSelectedLayer,
+  venuesGeoJSON,
+} from './mapLayers'
 import type { MapBounds, MapPin } from './mapPins'
 
 /**
@@ -31,7 +39,7 @@ export function ExploreMap({
   center: Place
   venues: MapPin[]
   selectedId: string | null
-  onSelect: (id: string) => void
+  onSelect: (id: string | null) => void
   onBoundsChange?: (bounds: MapBounds) => void
   /** Cadre d'ouverture (joueur et lieux les plus proches), appliqué une fois. */
   frame?: MapBounds | null
@@ -50,13 +58,13 @@ export function ExploreMap({
     })
   }, [frame])
 
-  // Lieu choisi (épingle ou liste) : la carte s'y déplace, assez près pour défaire les regroupements
+  // Lieu touché : recentré sans changer le zoom (l'épingle était déjà visible)
   const selected = venues.find((v) => v.id === selectedId)
   const lat = selected?.latitude
   const lng = selected?.longitude
   useEffect(() => {
     if (lat === undefined || lng === undefined) return
-    camera.current?.flyTo({ center: [lng, lat], zoom: 15, duration: 600 })
+    camera.current?.easeTo({ center: [lng, lat], duration: 400 })
   }, [lat, lng])
 
   return (
@@ -64,6 +72,8 @@ export function ExploreMap({
       style={{ flex: 1 }}
       mapStyle={mapStyle as MapProps['mapStyle']}
       logo={false}
+      // Tap à côté d'une épingle (celles-ci arrêtent l'événement) : l'aperçu se ferme
+      onPress={() => onSelect(null)}
       onRegionDidChange={(e) => {
         const [west, south, east, north] = e.nativeEvent.bounds
         onBoundsChange?.({ west, south, east, north })
@@ -78,6 +88,7 @@ export function ExploreMap({
         data={venuesGeoJSON(venues, selectedId)}
         {...CLUSTER}
         onPress={async (e) => {
+          e.stopPropagation()
           const feature = e.nativeEvent.features[0]
           if (feature?.geometry.type !== 'Point') return
           const [fLng = 0, fLat = 0] = feature.geometry.coordinates
@@ -91,7 +102,9 @@ export function ExploreMap({
       >
         <Layer {...(clusterLayer as LayerProps)} />
         <Layer {...(clusterCountLayer as LayerProps)} />
+        <Layer {...(venueSelectedLayer as LayerProps)} />
         <Layer {...(venueLayer as LayerProps)} />
+        <Layer {...(venueLabelLayer as LayerProps)} />
       </GeoJSONSource>
     </MapView>
   )

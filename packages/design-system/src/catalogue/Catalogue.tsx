@@ -74,6 +74,7 @@ import {
   DayEventRow,
   DecisionCard,
   DemandCard,
+  DisclosureCard,
   EmptyState,
   FactCard,
   FuzzyZoneLabel,
@@ -375,6 +376,13 @@ export function Catalogue() {
             </View>
           )}
         </Popover>
+        <DisclosureCard
+          title="À venir · 2 fils sans message"
+          subtitle="Tes prochaines soirées et rooms"
+        >
+          <ListRow inset={16} title="Tournoi Standard" subtitle="Sam. 12 déc. · 19 h 30" />
+          <ListRow inset={16} last title="Soirée Commander" subtitle="Mar. 15 déc. · 19 h 30" />
+        </DisclosureCard>
         <View style={{ flexDirection: 'row', gap: 8, maxWidth: 420 }}>
           <ActionTile primary icon={Navigation} label="Itinéraire" onPress={() => {}} />
           <ActionTile icon={Phone} label="Appeler" onPress={() => {}} />

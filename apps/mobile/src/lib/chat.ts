@@ -25,15 +25,26 @@ const KIND_LABELS: Record<Chat['kind'], string> = {
 const when = (date: string) =>
   localDay(date) === localDay(new Date()) ? formatTime(date) : dayLabel(date)
 
-/** Conversations filtrées par type, réparties entre « À venir » et « Terminées » (groupes vides omis). */
+/**
+ * Conversations filtrées par type, réparties entre « À venir » et « Terminées » (groupes vides omis).
+ * Les fils sans message d'une date à venir sortent de la liste (`soon`, planche 22h) ; terminés, ils disparaissent.
+ */
 export function chatGroups(chats: Chat[], filter: number) {
   const type = FILTER_TYPES[filter]
   const shown = chats.filter((chat) => !type || chat.type === type)
-  return [
-    { label: 'À venir', chats: shown.filter((chat) => !chat.past) },
-    { label: 'Terminées', chats: shown.filter((chat) => chat.past) },
-  ].filter((group) => group.chats.length)
+  const written = shown.filter((chat) => chat.last)
+  return {
+    groups: [
+      { label: 'À venir', chats: written.filter((chat) => !chat.past) },
+      { label: 'Terminées', chats: written.filter((chat) => chat.past) },
+    ].filter((group) => group.chats.length),
+    soon: shown.filter((chat) => !chat.last && !chat.past),
+  }
 }
+
+/** Fil sans message : « Sam. 12 déc. · 19 h 30 · Le Dé Fêlé ». */
+export const soonChatWhen = (chat: Chat) =>
+  [dayLabel(chat.startsAt), formatTime(chat.startsAt), chat.venueName].filter(Boolean).join(' · ')
 
 export function chatRowProps(chat: Chat) {
   const time = formatTime(chat.startsAt)

@@ -76,6 +76,19 @@ const LUCKO_LINKS = [
     icon: ExternalLink,
     onPress: () => openSite('/privacy'),
   },
+  // Le pied de page du site n'apparaît pas dans l'app installée (LKO-193)
+  {
+    label: 'Mentions légales',
+    description: 'Éditeur et hébergeur',
+    icon: ExternalLink,
+    onPress: () => openSite('/legal-notice'),
+  },
+  {
+    label: 'À propos de Lucko',
+    description: 'Le projet, l’équipe',
+    icon: ExternalLink,
+    onPress: () => openSite('/about'),
+  },
 ]
 
 const SECTIONS = ['Compte', 'Notifications', 'Lucko', 'Session']

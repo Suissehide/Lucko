@@ -26,7 +26,7 @@ export default function ClaimVenueScreen() {
         <>
           <Banner tone="ok" message="Tu fais partie de l’équipe de ce lieu." />
           {member.role === 'MANAGER' ? (
-            <Button label="Ouvrir l’espace gérant" onPress={() => openManageVenue(venueId)} />
+            <Button label="Ouvrir l’espace lieu" onPress={() => openManageVenue(venueId)} />
           ) : null}
         </>
       ) : mine.isError ? (

@@ -68,12 +68,13 @@ export function VenueScreen({
       <MobileScreen
         insets={insets}
         venueMode={venue?.name}
-        header={
+        header={(scrolled) => (
           <ScreenHeader
             title={title ?? VENUE_SECTIONS[section].label}
+            titleHidden={!scrolled}
             onBack={home ? goBack : () => openVenueSection(venueId, 'tonight')}
           />
-        }
+        )}
         footer={allowed ? footer : null}
       >
         {content}

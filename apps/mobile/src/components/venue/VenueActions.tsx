@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import { BellRing, Globe, Navigation, Phone, Share2 } from 'lucide-react-native'
 import { Linking, View } from 'react-native'
 import { useShare } from '@/components/ShareButton'
-import { openItinerary } from '@/lib/navigation'
+import { openDirections } from '@/lib/navigation'
 import { useMeQuery } from '@/queries/useMe'
 import { useFollowVenue } from '@/queries/useVenueFollow'
 
@@ -33,7 +33,7 @@ export function VenueActions({
         primary
         icon={Navigation}
         label="Itinéraire"
-        onPress={() => openItinerary(venue)}
+        onPress={() => openDirections(venue)}
       />
       {phone ? (
         <ActionTile

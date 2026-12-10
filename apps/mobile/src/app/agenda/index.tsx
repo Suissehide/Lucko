@@ -275,8 +275,16 @@ export default function AgendaScreen() {
             <Typography variant="h1">Agenda</Typography>
             <Typography variant="label">{where}</Typography>
           </View>
-          {ranges}
+          {/* Planche 22j : périodes et « Filtres » sur une seule ligne défilante */}
           <Carousel gap={6}>
+            {AGENDA_RANGES.map((r) => (
+              <Chip
+                key={r}
+                label={r === 'weekend' ? 'Week-end' : RANGE_LABELS[r]}
+                active={filters.range === r}
+                onPress={() => set({ ...filters, range: r })}
+              />
+            ))}
             <FilterButton
               small
               label="Filtres"

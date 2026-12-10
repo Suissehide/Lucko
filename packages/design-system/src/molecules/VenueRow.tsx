@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native'
 import { Tag } from '../atoms/Tag'
-import { border, colors, font } from '../tokens'
+import { VenuePin } from '../atoms/VenuePin'
+import { colors, font } from '../tokens'
 import { ListRow } from './ListRow'
 
 export function VenueRow({
@@ -8,6 +9,7 @@ export function VenueRow({
   subtitle,
   distance,
   partner,
+  pinColor = colors.white,
   perk,
   inset,
   last,
@@ -18,6 +20,8 @@ export function VenueRow({
   subtitle: string
   distance: string
   partner?: boolean
+  /** Couleur du type de lieu, la même que l'épingle de la carte (`venuePin.type`). */
+  pinColor?: string
   perk?: string | null
   inset?: number
   last?: boolean
@@ -31,19 +35,7 @@ export function VenueRow({
       last={last}
       selected={selected}
       onPress={onPress}
-      left={
-        <View
-          aria-label={partner ? 'Lieu partenaire' : undefined}
-          style={{
-            width: 12,
-            height: 12,
-            borderRadius: 6,
-            borderWidth: border.thin,
-            borderColor: colors.ink,
-            backgroundColor: partner ? colors.venue : colors.white,
-          }}
-        />
-      }
+      left={<VenuePin color={pinColor} partner={partner} />}
       title={name}
       subtitle={subtitle}
       note={perk ?? undefined}

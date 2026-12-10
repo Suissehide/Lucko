@@ -157,6 +157,7 @@ export default function HomeScreen() {
       openNow
       selectedId={selectedId}
       onSelect={setSelectedId}
+      onExpand={openVenues}
     />
   )
 
@@ -193,7 +194,11 @@ export default function HomeScreen() {
             onHome={openHome}
             right={
               me?.mainRating ? (
-                <RatingBadge value={formatRating(me.mainRating.rating)} />
+                <RatingBadge
+                  value={formatRating(me.mainRating.rating)}
+                  label={`LK ${me.mainRating.format}`}
+                  onPress={() => openTab('profil')}
+                />
               ) : undefined
             }
           />
@@ -235,6 +240,7 @@ export default function HomeScreen() {
               format={me.mainRating?.format}
               rating={me.mainRating ? formatRating(me.mainRating.rating) : undefined}
               xp={xpLevel(me.xp)}
+              onRating={() => openTab('profil')}
             />
           </View>
         ) : null}
