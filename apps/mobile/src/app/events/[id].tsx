@@ -100,16 +100,10 @@ export default function EventScreen() {
     )
   } else if (event.registrationMode === 'EXTERNAL' && event.externalUrl) {
     const url = event.externalUrl
-    footer = (
-      <Button kind="event" label="S'inscrire sur le site" onPress={() => Linking.openURL(url)} />
-    )
+    footer = <Button label="S'inscrire sur le site" onPress={() => Linking.openURL(url)} />
   } else if (event.registrationMode === 'IN_APP') {
     footer = !me ? (
-      <Button
-        kind="event"
-        label="Se connecter pour s'inscrire"
-        onPress={() => router.push('/auth')}
-      />
+      <Button label="Se connecter pour s'inscrire" onPress={() => router.push('/auth')} />
     ) : event.myRegistration ? (
       <Button
         kind="ghost"
@@ -124,7 +118,6 @@ export default function EventScreen() {
       <Button disabled label={event.ageRefusal} />
     ) : (
       <Button
-        kind="event"
         label={
           isFull(event)
             ? "Rejoindre la liste d'attente"
@@ -226,7 +219,6 @@ export default function EventScreen() {
             <View style={{ alignSelf: 'flex-start' }}>
               <Button
                 small
-                kind="event"
                 label="Piloter le tournoi"
                 onPress={() => openVenueTournament(event.venue.id, id)}
               />

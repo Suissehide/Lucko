@@ -79,12 +79,7 @@ export default function ManageVenueEventsScreen() {
         </Panel>
       ) : (
         <View style={{ alignSelf: 'flex-start' }}>
-          <Button
-            kind="event"
-            icon={Plus}
-            label="Nouvel événement"
-            onPress={() => edit({ kind: 'create' })}
-          />
+          <Button icon={Plus} label="Nouvel événement" onPress={() => edit({ kind: 'create' })} />
         </View>
       )}
 
@@ -155,7 +150,6 @@ export default function ManageVenueEventsScreen() {
                     {event.type === 'TOURNAMENT' && event.status === 'PUBLISHED' ? (
                       <Button
                         small
-                        kind="event"
                         label="Piloter le tournoi"
                         onPress={() => openVenueTournament(venueId, event.id)}
                       />

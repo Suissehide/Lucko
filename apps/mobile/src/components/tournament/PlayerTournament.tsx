@@ -289,13 +289,7 @@ function ScoreReport({
           {`${opponent} déclare ${mine(report) === 'Nul' ? 'un match nul' : `${mine(report)} pour toi`}. C’est bien ça ?`}
         </Typography>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          <Button
-            small
-            kind="venue"
-            label="Confirmer"
-            disabled={busy}
-            onPress={() => onConfirm(true)}
-          />
+          <Button small label="Confirmer" disabled={busy} onPress={() => onConfirm(true)} />
           <Button
             small
             kind="ghost"

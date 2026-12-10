@@ -120,7 +120,7 @@ function WeekForm({ venueId, venue }: { venueId: string; venue: VenueManage }) {
         <form.AppForm>
           <form.FormError />
           <View style={{ alignSelf: 'flex-start' }}>
-            <form.SubmitButton kind="venue" label="Enregistrer la semaine" />
+            <form.SubmitButton label="Enregistrer la semaine" />
           </View>
         </form.AppForm>
       </View>
@@ -274,7 +274,7 @@ function Closures({ venueId, venue }: { venueId: string; venue: VenueManage }) {
         <form.AppForm>
           <form.FormError />
           <View style={{ alignSelf: 'flex-start' }}>
-            <form.SubmitButton kind="venue" label="Ajouter la fermeture" />
+            <form.SubmitButton label="Ajouter la fermeture" />
           </View>
         </form.AppForm>
       </View>

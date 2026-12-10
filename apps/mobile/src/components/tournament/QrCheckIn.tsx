@@ -96,7 +96,6 @@ export function QrCheckIn({
         </View>
         <Button
           label="Pointer"
-          kind="venue"
           disabled={busy || !MANUAL_CODE.test(code.replace(/\s/g, ''))}
           onPress={submit}
         />

@@ -271,7 +271,6 @@ function FillForm({ venueId, view }: { venueId: string; view: FillTonightView })
           }}
         >
           <Button
-            kind="venue"
             icon={Megaphone}
             label={
               reach ? `Prévenir ${reach.total} joueur${reach.total > 1 ? 's' : ''}` : 'Prévenir'
