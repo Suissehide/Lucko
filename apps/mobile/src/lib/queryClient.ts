@@ -54,10 +54,14 @@ export const queryClient = new QueryClient({
 export const persistOptions = {
   persister: createAsyncStoragePersister({ storage: AsyncStorage, key: 'lucko.queries' }),
   maxAge: DAY_MS,
-  // Seul le joueur connecté est gardé entre deux lancements (pas d'avatar « ? » au démarrage)
+  // Seul le joueur connecté est gardé entre deux lancements (pas d'avatar « ? » au démarrage).
+  // Jamais « pas de session » : restauré après une connexion, il renvoyait vers /auth (LKO-187)
   dehydrateOptions: {
-    shouldDehydrateQuery: (query: { queryKey: readonly unknown[]; state: { status: string } }) =>
-      query.queryKey[0] === ME.GET && query.state.status === 'success',
+    shouldDehydrateQuery: (query: {
+      queryKey: readonly unknown[]
+      state: { status: string; data: unknown }
+    }) =>
+      query.queryKey[0] === ME.GET && query.state.status === 'success' && query.state.data !== null,
   },
 }
 
