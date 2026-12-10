@@ -370,7 +370,6 @@ function Setup({
           ) : null}
           <View style={{ alignSelf: 'flex-start' }}>
             <Button
-              kind="venue"
               icon={Play}
               label={`Lancer la ronde 1 · ${checked.length} joueurs`}
               disabled={checked.length < 2 || start.isPending}
@@ -543,7 +542,6 @@ function Running({
             {paused ? (
               <Button
                 small
-                kind="venue"
                 icon={Play}
                 label={seconds === data.roundMinutes * 60 ? 'Lancer le chrono' : 'Reprendre'}
                 onPress={() => timer.mutate({ action: 'resume' })}
@@ -672,7 +670,6 @@ function Running({
         {last ? (
           manager ? (
             <Button
-              kind="venue"
               icon={Trophy}
               label="Clôturer le tournoi"
               disabled={pending > 0}
@@ -681,7 +678,6 @@ function Running({
           ) : null
         ) : (
           <Button
-            kind="venue"
             label={next}
             disabled={pending > 0 || nextRound.isPending}
             onPress={() => nextRound.mutate()}
@@ -880,7 +876,6 @@ function PodEditor({
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Button
           small
-          kind="venue"
           label="Valider les places"
           disabled={busy || !ready}
           onPress={() => onSave({ draw: false, places: places as number[] })}

@@ -124,7 +124,6 @@ export default function VenueTonightScreen() {
 
           <View style={{ gap: 10, maxWidth: wide ? 520 : undefined }}>
             <Button
-              kind="venue"
               icon={UserCheck}
               label="Pointer les présents"
               onPress={() => openVenueSection(venueId, 'presence')}
@@ -187,7 +186,6 @@ export default function VenueTonightScreen() {
                   manager ? (
                     <Button
                       small
-                      kind="event"
                       label="Publier un événement"
                       onPress={() => openVenueSection(venueId, 'events')}
                     />

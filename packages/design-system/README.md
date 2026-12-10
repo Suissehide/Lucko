@@ -51,6 +51,17 @@ import { Button, ContentCard, Typography, colors } from '@lucko/design-system'
 - **Accessibilité** : `IconButton`, `Toggle`, `Checkbox` exigent un `label` (lu par les lecteurs
   d'écran) ; `Checkbox hideLabel` pour une case seule.
 
+## Un rôle par couleur (LKO-204)
+
+| Couleur | Rôle | `Button` |
+| --- | --- | --- |
+| Rouge (`room`) | L'action principale de l'écran, une seule par écran : S'inscrire, Rejoindre, Se connecter, Publier, Pointer, Enregistrer. | `kind="room"` (défaut) |
+| Jaune (`rating`) | Créer (« + Créer une room », bouton +) et l'élément sélectionné (puces, onglets). | `kind="rating"` |
+| Bleu (`event`) | Repère des événements et liens. Jamais un bouton principal. | — |
+| Vert (`venue`) | État réussi, « ouvert », partenaire, « Suivi ». Jamais une action. | — |
+| Blanc, contour noir | Actions secondaires. | `kind="ghost"` |
+| Blanc, contour rouge | Actions destructives (Annuler, Signaler), toujours avec confirmation. | `kind="danger"` |
+
 ## Web (Next.js)
 
 `apps/web/next.config.ts` alias `react-native` → `react-native-web` et transpile ce paquet ;

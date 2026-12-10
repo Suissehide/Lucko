@@ -251,7 +251,7 @@ function InfoForm({ venueId, venue }: { venueId: string; venue: VenueManage }) {
         <form.AppForm>
           <form.FormError />
           <View style={{ alignSelf: 'flex-start' }}>
-            <form.SubmitButton kind="venue" label="Enregistrer" />
+            <form.SubmitButton label="Enregistrer" />
           </View>
         </form.AppForm>
       </View>
@@ -383,7 +383,6 @@ function Games({ venueId, venue }: { venueId: string; venue: VenueManage }) {
         ) : null}
         <View style={{ alignSelf: 'flex-start' }}>
           <Button
-            kind="venue"
             label={`Enregistrer · ${picked.length} jeu${picked.length > 1 ? 'x' : ''}`}
             disabled={!dirty || setGames.isPending}
             onPress={() => setGames.mutate(picked)}

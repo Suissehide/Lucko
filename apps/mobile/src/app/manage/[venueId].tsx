@@ -121,12 +121,7 @@ export default function ManageVenueEventsScreen() {
         </Panel>
       ) : (
         <View style={{ alignSelf: 'flex-start' }}>
-          <Button
-            kind="event"
-            icon={Plus}
-            label="Nouvel événement"
-            onPress={() => edit({ kind: 'create' })}
-          />
+          <Button icon={Plus} label="Nouvel événement" onPress={() => edit({ kind: 'create' })} />
         </View>
       )}
 

@@ -219,7 +219,6 @@ export function ManagerEventForm({
           <Button small kind="ghost" label="Annuler" onPress={onDone} />
           <form.SubmitButton
             small
-            kind="event"
             label={
               mode.kind === 'edit'
                 ? 'Enregistrer'

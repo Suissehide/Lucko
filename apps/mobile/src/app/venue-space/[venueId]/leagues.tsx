@@ -65,12 +65,7 @@ export default function VenueLeaguesScreen() {
         />
       ) : (
         <View style={{ alignSelf: 'flex-start' }}>
-          <Button
-            kind="venue"
-            icon={Plus}
-            label="Nouvelle ligue"
-            onPress={() => setCreating(true)}
-          />
+          <Button icon={Plus} label="Nouvelle ligue" onPress={() => setCreating(true)} />
         </View>
       )}
 
@@ -231,7 +226,6 @@ function LeagueForm({
         />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button
-            kind="venue"
             label="Créer la ligue"
             disabled={busy || name.trim().length < 3}
             onPress={() =>
