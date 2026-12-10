@@ -43,6 +43,8 @@ export function ExploreMap({
   onBoundsChange?: (bounds: MapBounds) => void
   /** Cadre d'ouverture (joueur et lieux les plus proches), appliqué une fois. */
   frame?: MapBounds | null
+  /** Web seulement (bouton ◎ de la carte plein écran). */
+  recenter?: number
 }) {
   const camera = useRef<CameraRef>(null)
   const source = useRef<GeoJSONSourceRef>(null)

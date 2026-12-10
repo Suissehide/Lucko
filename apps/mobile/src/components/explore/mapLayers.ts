@@ -1,4 +1,4 @@
-import { border, colors, fuzzyZone, venuePin } from '@lucko/design-system'
+import { border, colors, fuzzyZone, type VenuePinType, venuePin } from '@lucko/design-system'
 import { VENUE_TYPE_LABELS } from '@lucko/shared'
 import type { MapPin } from './mapPins'
 
@@ -140,13 +140,49 @@ export const venueLabelLayer = {
   paint: { 'text-color': colors.ink, 'text-halo-color': colors.white, 'text-halo-width': 1.5 },
 }
 
-/** Légende des épingles (MapLegend), sous les cartes d'exploration. */
-export const MAP_LEGEND = [
-  { label: VENUE_TYPE_LABELS.GAME_BAR, color: venuePin.type.GAME_BAR },
-  { label: VENUE_TYPE_LABELS.TCG_SHOP, color: venuePin.type.TCG_SHOP },
-  { label: VENUE_TYPE_LABELS.CAFE, color: venuePin.type.CAFE },
-  { label: 'Ludothèque · association', color: venuePin.type.LUDOTHEQUE },
-  { label: 'Partenaire', color: venuePin.partnerRing, ring: true },
+/** Diamètre des épingles de la carte web, lieu choisi agrandi. */
+export const PIN_SIZE = { base: 26, selected: 34 }
+
+/** Carte web : l'épingle dessinée (`venuePinSvg`), image `<type>[-p][-s]` posée par la carte. */
+export const venueIconLayer = {
+  id: 'venue',
+  type: 'symbol' as const,
+  filter: ['!', IS_CLUSTER],
+  layout: {
+    'icon-image': [
+      'concat',
+      ['get', 'type'],
+      ['case', ['get', 'isPartner'], '-p', ''],
+      ['case', ['get', 'selected'], '-s', ''],
+    ],
+    'icon-allow-overlap': true,
+    'icon-ignore-placement': true,
+    'symbol-sort-key': ['case', ['get', 'selected'], 1, 0],
+  },
+}
+
+/** Carte web : nom du lieu choisi en blanc sur noir, toujours affiché. */
+export const venueSelectedLabelLayer = {
+  ...venueLabelLayer,
+  id: 'venue-selected-label',
+  filter: ['all', ['!', IS_CLUSTER], ['get', 'selected']],
+  minzoom: 0,
+  layout: {
+    ...venueLabelLayer.layout,
+    'text-offset': [0, 1.6],
+    'text-allow-overlap': true,
+    'text-optional': false,
+  },
+  paint: { 'text-color': colors.white, 'text-halo-color': colors.ink, 'text-halo-width': 3 },
+}
+
+/** Légende des épingles (MapLegend), sur les cartes d'exploration. */
+export const MAP_LEGEND: { label: string; type: VenuePinType; partner?: boolean }[] = [
+  { label: VENUE_TYPE_LABELS.GAME_BAR, type: 'GAME_BAR' },
+  { label: VENUE_TYPE_LABELS.TCG_SHOP, type: 'TCG_SHOP' },
+  { label: VENUE_TYPE_LABELS.CAFE, type: 'CAFE' },
+  { label: 'Ludothèque · association', type: 'LUDOTHEQUE' },
+  { label: 'Partenaire', type: 'CAFE', partner: true },
 ]
 
 export const zoneFillLayer = {

@@ -1,30 +1,28 @@
-import { View } from 'react-native'
-import { border, colors } from '../tokens'
+import { SvgXml } from 'react-native-svg'
+import { type VenuePinType, venuePinBox, venuePinSvg } from '../tokens/mapStyle'
 
 /**
- * Repère d'un lieu, identique sur la carte, dans la liste et la légende (LKO-188) :
- * couleur du type de lieu, anneau vert épais si partenaire.
+ * Repère d'un lieu, identique sur la carte, dans la liste et la légende (LKO-188) : couleur et icône
+ * du type de lieu, badge vert ★ si partenaire.
  */
 export function VenuePin({
-  color,
+  type,
   partner,
-  size = 12,
+  size = 22,
 }: {
-  color: string
+  type: VenuePinType
   partner?: boolean
   size?: number
 }) {
+  const box = venuePinBox(size)
   return (
-    <View
+    <SvgXml
+      xml={venuePinSvg({ type, partner, size })}
+      width={box}
+      height={box}
       aria-label={partner ? 'Lieu partenaire' : undefined}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        borderWidth: partner ? 3 : border.thin,
-        borderColor: partner ? colors.venue : colors.ink,
-        backgroundColor: color,
-      }}
+      // Le cadre déborde du disque (badge) : le repère garde la place de son disque dans la ligne
+      style={{ margin: (size - box) / 2 }}
     />
   )
 }

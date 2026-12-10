@@ -5,16 +5,17 @@ import { Typography } from '../atoms/Typography'
 import { useHover } from '../atoms/useHover'
 import { VenuePin } from '../atoms/VenuePin'
 import { colors } from '../tokens'
+import type { VenuePinType } from '../tokens/mapStyle'
 
 /**
- * Légende sous une carte : le repère de chaque type d'épingle ; `ring` = anneau (lieu partenaire).
+ * Légende d'une carte : le repère de chaque type d'épingle ; `partner` = badge partenaire.
  * `collapsible` : repliée derrière un bouton « Légende » (LKO-188).
  */
 export function MapLegend({
   items,
   collapsible,
 }: {
-  items: { label: string; color: string; ring?: boolean }[]
+  items: { label: string; type: VenuePinType; partner?: boolean }[]
   collapsible?: boolean
 }) {
   const [open, setOpen] = useState(!collapsible)
@@ -35,7 +36,7 @@ export function MapLegend({
             weight={700}
             style={hovered ? { textDecorationLine: 'underline' } : null}
           >
-            Légende
+            {open ? 'Masquer la légende' : 'Légende'}
           </Typography>
           <Chevron size={14} color={colors.ink} />
         </Pressable>
@@ -44,7 +45,7 @@ export function MapLegend({
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 6 }}>
           {items.map((item) => (
             <View key={item.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <VenuePin color={item.ring ? colors.white : item.color} partner={item.ring} />
+              <VenuePin type={item.type} partner={item.partner} size={18} />
               <Typography variant="small">{item.label}</Typography>
             </View>
           ))}

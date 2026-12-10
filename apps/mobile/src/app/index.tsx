@@ -154,7 +154,8 @@ export default function HomeScreen() {
       height={height}
       center={place}
       venues={data?.venues ?? []}
-      openNow
+      // Rien d'ouvert : la carte montre tous les lieux plutôt que de paraître vide
+      openNow={!data || data.venues.length > 0}
       selectedId={selectedId}
       onSelect={setSelectedId}
       onExpand={openVenues}
@@ -164,7 +165,13 @@ export default function HomeScreen() {
   const venueList = !data ? (
     <SkeletonCard />
   ) : data.venues.length === 0 ? (
-    <Typography variant="small">Aucun lieu ouvert en ce moment autour de toi.</Typography>
+    <View style={{ gap: 8, alignItems: 'flex-start' }}>
+      <Typography variant="small">
+        Aucun lieu ouvert en ce moment autour de toi : la carte montre tous les lieux, avec leurs
+        horaires sur leur fiche.
+      </Typography>
+      <Button small kind="ghost" label="Voir tous les lieux" onPress={openVenues} />
+    </View>
   ) : (
     <ListCard maxHeight={400} scrollRef={scrollRef}>
       {data.venues.map((v, i) => {

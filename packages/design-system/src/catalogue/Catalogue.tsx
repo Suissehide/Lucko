@@ -160,7 +160,6 @@ import {
   VenueTabBar,
 } from '../organisms'
 import { colors, dark, space } from '../tokens'
-import { venuePin } from '../tokens/mapStyle'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -684,6 +683,7 @@ export function Catalogue() {
             inset={16}
             name="Le Dé Fêlé"
             subtitle="Bar à jeux · jusqu'à 1 h"
+            pinType="GAME_BAR"
             distance="1,2 km"
             partner
             perk="Droit de jeu offert avec Lucko"
@@ -694,6 +694,7 @@ export function Catalogue() {
             last
             name="Carte Blanche"
             subtitle="Boutique TCG · jusqu'à 22 h"
+            pinType="TCG_SHOP"
             distance="800 m"
             onPress={() => {}}
           />
@@ -1071,10 +1072,10 @@ export function Catalogue() {
         </Row>
         <MapLegend
           items={[
-            { label: 'Bar à jeux', color: venuePin.type.GAME_BAR },
-            { label: 'Boutique TCG', color: venuePin.type.TCG_SHOP },
-            { label: 'Café', color: venuePin.type.CAFE },
-            { label: 'Partenaire', color: venuePin.partnerRing, ring: true },
+            { label: 'Bar à jeux', type: 'GAME_BAR' },
+            { label: 'Boutique TCG', type: 'TCG_SHOP' },
+            { label: 'Café', type: 'CAFE' },
+            { label: 'Partenaire', type: 'CAFE', partner: true },
           ]}
         />
         <CodeInput value={code} onChange={setCode} />
