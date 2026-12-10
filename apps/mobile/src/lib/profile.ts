@@ -5,8 +5,8 @@ import {
   type AvatarStatus,
   EVENT_TYPE_LABELS,
   formatDayMonth,
-  formatHour,
   formatRating,
+  formatTime,
   type Me,
   PLAY_VIBE_LABELS,
   RATING_PROVISIONAL_GAMES,
@@ -105,7 +105,7 @@ export function agendaCardProps(item: AgendaItem) {
     : item.roomMode === 'RANKED'
       ? 'Room classée'
       : 'Room libre'
-  const time = formatHour(item.startsAt)
+  const time = formatTime(item.startsAt)
   return {
     color: past ? colors.muted : item.kind === 'EVENT' ? colors.event : colors.room,
     day,

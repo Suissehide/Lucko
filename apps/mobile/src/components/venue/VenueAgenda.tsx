@@ -1,5 +1,5 @@
 import {
-  AgendaEventCard,
+  AgendaRow,
   Button,
   ChipGroup,
   colors,
@@ -14,6 +14,7 @@ import { addMonths, localDateTime, VENUE_AGENDA_MONTHS, type VenueDetail } from 
 import { ExternalLink } from 'lucide-react-native'
 import { useState } from 'react'
 import { Linking, View } from 'react-native'
+import { venueEventRowProps } from '@/lib/cityAgenda'
 import { localDay } from '@/lib/explore'
 import { openEvent } from '@/lib/navigation'
 import {
@@ -63,20 +64,19 @@ export function VenueAgenda({ venue, wide }: { venue: VenueDetail; wide: boolean
   const toggle = <ToggleGroup items={['Liste', 'Calendrier']} value={view} onChange={setView} />
   const chips = <ChipGroup items={FILTERS} value={filter} onChange={setFilter} scroll={!wide} />
 
+  // Planche 22e : cartes compactes même sur le web, la colonne de la fiche est étroite
+  const rows = upcoming
+    .slice(0, LIST_SIZE)
+    .map((event) => (
+      <AgendaRow
+        key={event.id}
+        {...venueEventRowProps(event, venue.playFeeCents)}
+        onPress={() => openEvent(event.id)}
+      />
+    ))
   const list = upcoming.length ? (
-    <View style={{ gap: wide ? 14 : 16 }}>
-      {upcoming.slice(0, LIST_SIZE).map((event) => {
-        const item = agendaItem(event, venue.playFeeCents)
-        return (
-          <AgendaEventCard
-            key={event.id}
-            {...item}
-            wide={wide}
-            action={button(event.id, item.action)}
-            onPress={() => openEvent(event.id)}
-          />
-        )
-      })}
+    <View style={{ gap: 8 }}>
+      {rows}
       {upcoming.length > LIST_SIZE ? (
         <Typography variant="number" color={colors.muted} style={{ fontSize: 12 }}>
           + {upcoming.length - LIST_SIZE} autres dates

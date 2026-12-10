@@ -1,12 +1,9 @@
 import {
-  EVENT_TYPE_LABELS,
   type EventListItem,
-  formatDayMonth,
   formatDistance,
-  formatHour,
-  formatHourBand,
   formatMinuteOfDay,
   formatRating,
+  formatTime,
   type RoomListItem,
   VENUE_TIME_ZONE,
   VENUE_TYPE_LABELS,
@@ -79,26 +76,8 @@ export function eventWhen(startsAt: string, endsAt: string | null) {
     day: 'numeric',
     month: 'long',
   }).format(new Date(startsAt))
-  const hours = endsAt ? `${formatHour(startsAt)} – ${formatHour(endsAt)}` : formatHour(startsAt)
+  const hours = endsAt ? `${formatTime(startsAt)} – ${formatTime(endsAt)}` : formatTime(startsAt)
   return `${capitalize(day)} · ${hours}`
-}
-
-/** Carte événement ; sans `venue` (fiche lieu), la date complète remplace le lieu. */
-export function eventCardProps(
-  event: Omit<EventListItem, 'venue'> & { venue?: EventListItem['venue'] },
-) {
-  const games = event.games.length ? event.games.map(gameLabel).join(', ') : 'Tous jeux'
-  return {
-    day: formatDayMonth(event.startsAt).day,
-    time: formatHourBand(event.startsAt),
-    label: `${EVENT_TYPE_LABELS[event.type]} · ${games}`,
-    title: event.title,
-    meta: event.venue
-      ? `${event.venue.name} · ${formatDistance(event.venue.distanceMeters)}`
-      : shortDay(event.startsAt),
-    places: eventPlaces(event),
-    partner: event.venue?.isPartner,
-  }
 }
 
 /** « Aujourd'hui », « Demain », sinon « Sam. 10 oct. ». */
@@ -129,7 +108,7 @@ export function roomCardProps(
       : missing
         ? `Il manque ${missing} joueur${missing > 1 ? 's' : ''}`
         : 'Room complète',
-    meta: `${room.venue?.name ?? room.home?.areaLabel ?? dayLabel(room.startsAt)} · ${formatHour(room.startsAt)}`,
+    meta: `${room.venue?.name ?? room.home?.areaLabel ?? dayLabel(room.startsAt)} · ${formatTime(room.startsAt)}`,
     players: room.players.map((p) => p.initial),
     capacity: room.capacity,
     rating: room.ratingRange

@@ -11,7 +11,7 @@ import {
   StatCard,
   StatusPill,
 } from '@lucko/design-system'
-import { EVENT_TYPE_LABELS, formatHour, type VenueTonight } from '@lucko/shared'
+import { EVENT_TYPE_LABELS, formatTime, type VenueTonight } from '@lucko/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { CalendarPlus, Dices, Megaphone, QrCode, UserCheck } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
@@ -146,7 +146,7 @@ export default function VenueTonightScreen() {
                   <ListRow
                     key={event.id}
                     inset={16}
-                    title={`${formatHour(event.startsAt)} · ${event.title}`}
+                    title={`${formatTime(event.startsAt)} · ${event.title}`}
                     subtitle={`${EVENT_TYPE_LABELS[event.type]} · ${eventLine(event)}`}
                     onPress={() =>
                       event.type === 'TOURNAMENT'
@@ -188,7 +188,7 @@ export default function VenueTonightScreen() {
                   <ListRow
                     key={room.id}
                     inset={16}
-                    title={`${formatHour(room.startsAt)} · ${room.game}`}
+                    title={`${formatTime(room.startsAt)} · ${room.game}`}
                     subtitle={`${room.mode === 'RANKED' ? 'Classée' : 'Normale'} · ${room.players} / ${room.capacity} joueurs`}
                     onPress={() => openRoom(room.id)}
                     last={i === data.rooms.length - 1}

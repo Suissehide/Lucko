@@ -153,6 +153,6 @@ describe('eventChangeMessages', () => {
 
   it('nouvel horaire : la nouvelle date à l’heure de Paris', () => {
     const { push } = eventChangeMessages('moved', info)
-    expect(push.body).toContain('19:00')
+    expect(push.body).toContain('19 h')
   })
 })

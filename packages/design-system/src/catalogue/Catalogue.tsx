@@ -39,7 +39,6 @@ import {
 import {
   AccessibilityList,
   AgendaCard,
-  AgendaEventCard,
   AgendaRow,
   AvailabilityGrid,
   AvatarStack,
@@ -66,7 +65,6 @@ import {
   DecisionCard,
   DemandCard,
   EmptyState,
-  EventCard,
   FactCard,
   FuzzyZoneLabel,
   GameTile,
@@ -607,25 +605,31 @@ export function Catalogue() {
           onChange={setGame}
         />
         <TitledSection title="Soirées ce soir" link="Tout le programme" onLink={() => {}}>
-          <EventCard
-            wide
-            raised
-            day="03"
-            time="19H30"
-            label="Soirée jeux · Magic"
-            title="Soirée Commander"
-            meta="Le Dé Fêlé · 1,2 km"
-            places="4 places sur 12"
-            partner
-            action={<Button small label="S'inscrire" />}
-          />
-          <EventCard
-            day="03"
-            time="20H"
-            label="Tournoi · Pokémon"
+          <ListCard>
+            <AgendaRow
+              wide
+              first
+              time="19 h 30"
+              color={colors.event}
+              tint={colors.eventSoft}
+              type="Soirée jeux"
+              title="Soirée Commander"
+              meta="Le Dé Fêlé · 1,2 km · Magic"
+              places="4 places libres sur 12"
+              partner
+              action={<Button small label="S'inscrire" />}
+            />
+          </ListCard>
+          <AgendaRow
+            day="Sam. 10"
+            time="20 h"
+            color={colors.room}
+            tint={colors.roomSoft}
+            type="Tournoi"
             title="Tournoi Standard"
-            meta="Carte Blanche · 800 m"
-            places="2 places sur 16"
+            meta="Carte Blanche · 800 m · Pokémon"
+            places="2 libres"
+            placesTone="alert"
             onPress={() => {}}
           />
         </TitledSection>
@@ -677,20 +681,6 @@ export function Catalogue() {
         </Row>
         <PerkBanner text="Droit de jeu offert sur présentation de l'app" />
         <ToggleGroup items={['Liste', 'Calendrier']} value={0} onChange={() => {}} />
-        <AgendaEventCard
-          wide
-          kind="room"
-          weekday="SAM"
-          day="07"
-          month="OCT"
-          label="Tournoi · Pokémon"
-          title="Tournoi Standard"
-          meta="19 h 30 · 8 €"
-          places="2 places sur 16"
-          placesAlert
-          action={<Button small label="S'inscrire" />}
-          onPress={() => {}}
-        />
         <HoursCard
           title="Horaires"
           status="Ouvert"
@@ -1142,17 +1132,6 @@ export function Catalogue() {
           />
           <StatCard label="Litiges" value="0" bg={colors.white} layout="label-first" empty />
         </Row>
-        <AgendaEventCard
-          kind="room"
-          time="19:30"
-          title="Tournoi Standard"
-          meta="Carte Blanche · 1,2 km · Magic"
-          tags={<Tag label="18+" />}
-          places="9/16"
-          price="8 €"
-          wide
-          onPress={() => {}}
-        />
         <WantToPlayRow
           game="Magic : Commander"
           demandCount={23}
