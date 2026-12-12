@@ -381,7 +381,7 @@ function Setup({
       <ConfirmDialog
         visible={starting}
         title="Lancer le tournoi ?"
-        message={`${checked.length} joueurs pointés, ${data.structure === 'ELIMINATION' ? `${data.roundsTotal} tours d’élimination` : `${data.roundsTotal} rondes`} de ${data.roundMinutes} min. Les inscrits non pointés ne seront pas appariés, et les réglages seront figés.`}
+        message={`${checked.length} joueurs pointés, ${data.structure === 'ELIMINATION' ? `${data.roundsTotal} tours d’élimination` : `${data.roundsTotal} ronde${data.roundsTotal > 1 ? 's' : ''}`} de ${data.roundMinutes} min. Les inscrits non pointés ne seront pas appariés, et les réglages seront figés.`}
         confirmLabel="Lancer"
         cancelLabel="Pas encore"
         destructive={false}
