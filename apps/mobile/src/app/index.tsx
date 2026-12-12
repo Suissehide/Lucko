@@ -53,6 +53,7 @@ import { useMeQuery } from '@/queries/useMe'
 import { gameDemandQueryOptions } from '@/queries/usePlayIntents'
 
 const WIDE = 900
+const PHONE_VENUES = 6
 
 export default function HomeScreen() {
   const wide = useWindowDimensions().width >= WIDE
@@ -62,7 +63,8 @@ export default function HomeScreen() {
   const { place, data, failed, retry } = useTonightQuery(me?.searchRadiusKm)
   const [game, setGame] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const { scrollRef, rowProps } = useScrollToRow(selectedId)
+  // Téléphone : la liste suit la page, l'épingle choisie s'affiche sur la carte
+  const { scrollRef, rowProps } = useScrollToRow(wide ? selectedId : null)
   // Jeu le plus attendu près de toi (LKO-17) : raccourci pour ouvrir une room
   const demand = useQuery(gameDemandQueryOptions(place, me?.searchRadiusKm ?? 10))
   const wanted = demand.data?.[0]?.waitingCount ? demand.data[0] : null
@@ -162,6 +164,8 @@ export default function HomeScreen() {
     />
   )
 
+  // Téléphone : pas de liste qui défile dans la page, les premiers lieux puis la page Où jouer
+  const shownVenues = wide ? (data?.venues ?? []) : (data?.venues ?? []).slice(0, PHONE_VENUES)
   const venueList = !data ? (
     <SkeletonCard />
   ) : data.venues.length === 0 ? (
@@ -173,23 +177,33 @@ export default function HomeScreen() {
       <Button small kind="ghost" label="Voir tous les lieux" onPress={openVenues} />
     </View>
   ) : (
-    <ListCard maxHeight={400} scrollRef={scrollRef}>
-      {data.venues.map((v, i) => {
-        const props = venueRowProps(v)
-        return (
-          <View key={v.id} {...rowProps(v.id)}>
-            <VenueRow
-              {...props}
-              perk={wide ? props.perk : null}
-              inset={wide ? 16 : 14}
-              last={i === data.venues.length - 1}
-              selected={v.id === selectedId}
-              onPress={() => openVenue(v.slug)}
-            />
-          </View>
-        )
-      })}
-    </ListCard>
+    <View style={{ gap: 12, alignItems: 'stretch' }}>
+      <ListCard maxHeight={wide ? 400 : undefined} scrollRef={scrollRef}>
+        {shownVenues.map((v, i) => {
+          const props = venueRowProps(v)
+          return (
+            <View key={v.id} {...rowProps(v.id)}>
+              <VenueRow
+                {...props}
+                perk={wide ? props.perk : null}
+                inset={wide ? 16 : 14}
+                last={i === shownVenues.length - 1}
+                selected={v.id === selectedId}
+                onPress={() => openVenue(v.slug)}
+              />
+            </View>
+          )
+        })}
+      </ListCard>
+      {shownVenues.length < data.venues.length ? (
+        <Button
+          small
+          kind="ghost"
+          label={`Voir les ${data.venues.length} lieux`}
+          onPress={openVenues}
+        />
+      ) : null}
+    </View>
   )
 
   if (!wide) {

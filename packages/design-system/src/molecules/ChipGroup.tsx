@@ -20,6 +20,8 @@ export function ChipGroup<K>({
       key={item.label}
       label={item.label}
       active={item.key === value}
+      // Rangée défilante = téléphone : cible tactile de 44 px
+      tall={scroll}
       onPress={() => onChange(item.key)}
     />
   ))
