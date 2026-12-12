@@ -34,3 +34,13 @@ minimumReleaseAgeExclude:
   - '@sentry/replay-canvas@11.8.0'
   - '@sentry/replay@11.8.0'
   - '@sentry/vercel-edge@11.8.0'
+
+# Failles de déni de service dans des dépendances indirectes de l'API et de l'app (pnpm audit, déc. 2026)
+overrides:
+  body-parser@>=2 <2.4.0: ^2.4.0
+  multer@>=2 <2.5.0: ^2.5.0
+  engine.io@<6.6.13: ^6.6.13
+  ws@>=8 <8.23.0: ^8.23.0
+  ws@>=7 <7.5.14: ^7.5.14
+  next@>=16 <16.4.1: ^16.4.1
+  zod@>=4 <4.6.6: ^4.6.6

@@ -8,6 +8,24 @@ try {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  // Mêmes en-têtes que l'app web (deploy/app/security-headers.conf)
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+          },
+        ],
+      },
+    ]
+  },
   // Dev sur http://lucko.localhost:3010 : sans ça Next bloque le HMR (origine autre que localhost)
   allowedDevOrigins: ['lucko.localhost'],
   // Image Docker légère : serveur Node autonome (voir deploy/web/Dockerfile)
