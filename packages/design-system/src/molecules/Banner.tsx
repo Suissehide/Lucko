@@ -36,7 +36,13 @@ export function Banner({
         {message}
       </Text>
       {action ? (
-        <Pressable role="button" aria-label={action} onPress={onAction}>
+        <Pressable
+          role="button"
+          aria-label={action}
+          onPress={onAction}
+          // Cible tactile de 44 px sans agrandir le bandeau
+          style={{ paddingVertical: 15, marginVertical: -15 }}
+        >
           <Text style={{ ...font('body', 800), fontSize: 13, color: colors.event }}>{action}</Text>
         </Pressable>
       ) : null}
