@@ -66,7 +66,7 @@ export function SiteFooter({
   const year = new Date().getFullYear()
 
   const column = (title: string, links: FooterLink[]) => (
-    <View style={{ flex: 1, minWidth: 0, gap: small ? 10 : 12 }}>
+    <View style={{ flex: 1, minWidth: 0, gap: small ? 0 : 12 }}>
       <Text style={{ ...type.label, color: colors.rating }}>{title}</Text>
       {links.map((l) => (
         <FooterTextLink
@@ -74,6 +74,7 @@ export function SiteFooter({
           label={(small && l.short) || l.label}
           href={url(l.href)}
           fontSize={small ? 14 : 15}
+          tall={small}
         />
       ))}
     </View>
@@ -201,10 +202,13 @@ function FooterTextLink({
   label,
   href,
   fontSize,
+  tall,
 }: {
   label: string
   href: string
   fontSize: number
+  /** Téléphone : cible tactile de 44 px, les liens s'empilent sans écart. */
+  tall?: boolean
 }) {
   const { hovered, hoverProps } = useHover()
   return (
@@ -212,8 +216,7 @@ function FooterTextLink({
       role="link"
       {...linkProps(href)}
       {...hoverProps}
-      hitSlop={{ top: 13, bottom: 13 }}
-      style={{ alignSelf: 'flex-start' }}
+      style={{ alignSelf: 'flex-start', paddingVertical: tall ? 14 : 0 }}
     >
       <Text
         style={{
