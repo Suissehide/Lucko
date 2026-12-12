@@ -118,7 +118,7 @@ export default function HomeScreen() {
       {events.map((e, i) => (
         <AgendaRow
           key={e.id}
-          {...eventRowProps(e)}
+          {...eventRowProps(e, true)}
           wide
           first={i === 0}
           onPress={() => openEvent(e.id)}
@@ -129,7 +129,7 @@ export default function HomeScreen() {
   ) : (
     <View style={{ gap: 8 }}>
       {events.map((e) => (
-        <AgendaRow key={e.id} {...eventRowProps(e)} onPress={() => openEvent(e.id)} />
+        <AgendaRow key={e.id} {...eventRowProps(e, false)} onPress={() => openEvent(e.id)} />
       ))}
     </View>
   )

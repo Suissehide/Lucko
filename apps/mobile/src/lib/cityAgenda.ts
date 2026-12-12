@@ -362,8 +362,12 @@ export function agendaRowProps(e: AgendaEntry, wide: boolean, withDay = false) {
   }
 }
 
-/** Carte événement de l'accueil (soirées de ce soir) : même composant que l'agenda (LKO-196). */
-export function eventRowProps(event: EventListItem) {
+/**
+ * Carte événement de l'accueil (soirées de ce soir) : même composant que l'agenda (LKO-196),
+ * places abrégées sur téléphone sinon l'heure passe sur deux lignes.
+ */
+export function eventRowProps(event: EventListItem, wide: boolean) {
+  const { places } = eventEntry(event)
   const games = event.games.length ? event.games.map(gameLabel).join(', ') : 'Tous jeux'
   return {
     ...KIND_COLORS[event.type],
@@ -372,7 +376,8 @@ export function eventRowProps(event: EventListItem) {
     title: event.title,
     meta: [event.venue.name, formatDistance(event.venue.distanceMeters), games].join(' · '),
     partner: event.venue.isPartner,
-    places: eventPlaces(event),
+    places: places ? (wide ? places.text : places.short) : null,
+    placesTone: places?.tone,
   }
 }
 

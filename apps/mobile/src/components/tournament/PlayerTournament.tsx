@@ -62,7 +62,7 @@ export function PlayerTournament({ eventId, meId }: { eventId: string; meId?: st
         <Typography variant="small">
           {[
             `${TOURNAMENT_STRUCTURE_LABELS[data.structure]}${data.topCut ? ` + top ${data.topCut}` : ''}`,
-            `${data.roundsTotal} rondes de ${data.roundMinutes} min`,
+            `${data.roundsTotal} ronde${data.roundsTotal > 1 ? 's' : ''} de ${data.roundMinutes} min`,
             data.format,
             data.ranked ? 'compte pour les LK (×1,5)' : 'non classé',
           ]
