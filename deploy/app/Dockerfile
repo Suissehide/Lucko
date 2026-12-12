@@ -27,6 +27,8 @@ COPY --from=pruner /app/out/full/ .
 COPY tsconfig.base.json ./
 RUN pnpm turbo run build --filter=@lucko/mobile^...
 # Worker de MapLibre (build CSP) servi depuis public/, copié depuis node_modules (LKO-122)
+# Tree shaking de Metro : sans lui, les ~1 600 icônes Lucide finissent dans le bundle (9 Mo au lieu de 5)
+ENV EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1 EXPO_UNSTABLE_TREE_SHAKING=1
 RUN cd apps/mobile && pnpm maplibre-worker && pnpm exec expo export --platform web --output-dir dist
 
 FROM nginx:1.29-alpine AS runner
