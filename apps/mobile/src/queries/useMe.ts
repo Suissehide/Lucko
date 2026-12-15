@@ -37,8 +37,21 @@ export function useMeQuery({ required = false } = {}) {
   return data ?? null
 }
 
-/** Oublie le joueur connecté (déconnexion, changement de compte). */
-export const forgetMe = () => queryClient.removeQueries({ queryKey: [ME.GET] })
+/**
+ * Oublie le joueur connecté (changement de compte). `reset` et pas `remove` : une requête retirée du cache
+ * n'est plus suivie par les écrans restés ouverts derrière /auth, qui gardaient l'état visiteur (LKO-207).
+ */
+export const forgetMe = () => void queryClient.resetQueries({ queryKey: [ME.GET] })
+
+/**
+ * Session ouverte : relit le joueur, et ce qui a été chargé en visiteur (inscriptions, lieux suivis…).
+ * null si l'API ne répond pas : l'écran suivant réessaie.
+ */
+export async function loadSignedInMe() {
+  void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== ME.GET })
+  // Sans staleTime, le « pas de session » lu il y a moins de 30 s serait servi tel quel
+  return queryClient.fetchQuery({ ...meQueryOptions, staleTime: 0 }).catch(() => null)
+}
 
 /** Déconnexion : téléphone oublié pour les push, session Better Auth fermée, cache vidé, retour à la connexion. */
 export async function signOut() {

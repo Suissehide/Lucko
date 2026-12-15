@@ -32,8 +32,8 @@ import { TableScene } from '@/components/TableScene'
 import { useAppForm } from '@/hooks/formConfig'
 import { authClient } from '@/lib/auth'
 import { goBack } from '@/lib/navigation'
-import { ApiError, queryClient } from '@/lib/queryClient'
-import { forgetMe, meQueryOptions, useMeMutations } from '@/queries/useMe'
+import { ApiError } from '@/lib/queryClient'
+import { forgetMe, loadSignedInMe, useMeMutations } from '@/queries/useMe'
 
 type Step = 'welcome' | 'email' | 'forgot' | 'birth' | AgeRegime
 
@@ -98,7 +98,7 @@ export default function AuthScreen() {
   const resume = useCallback(async () => {
     const { data: session } = await authClient.getSession()
     if (!session) return
-    const me = await queryClient.fetchQuery(meQueryOptions).catch(() => null)
+    const me = await loadSignedInMe()
     if (!me) return
     if (me.hasBirthDate) return goNext()
     setSocial(true)
@@ -162,6 +162,7 @@ export default function AuthScreen() {
     if (error?.code?.startsWith('USER_ALREADY_EXISTS'))
       return 'Un compte existe déjà avec cet e-mail : utilise « Se connecter ».'
     if (error) return 'Impossible de créer ton compte pour l’instant. Réessaie.'
+    await loadSignedInMe()
     setStep(birth.regime)
   }
 
@@ -326,6 +327,7 @@ function AccountStep({
         return formApi.setErrorMap({
           onSubmit: { fields: { password: 'E-mail ou mot de passe incorrect.' } },
         })
+      await loadSignedInMe()
       goNext()
     },
   })
