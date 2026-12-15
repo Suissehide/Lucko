@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from '@lucko/design-system'
+import { CONTACT_EMAIL } from '@lucko/design-system/contact'
 import type { Metadata } from 'next'
 import { TextPage } from '../text-page'
 

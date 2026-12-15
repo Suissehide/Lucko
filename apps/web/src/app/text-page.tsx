@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from '@lucko/design-system'
+import { CONTACT_EMAIL } from '@lucko/design-system/contact'
 import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Footer } from './site-footer'

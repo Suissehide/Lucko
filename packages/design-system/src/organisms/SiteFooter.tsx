@@ -1,14 +1,12 @@
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { linkProps } from '../atoms/InlineLink'
 import { useHover } from '../atoms/useHover'
+import { CONTACT_EMAIL } from '../contact'
 import { Brand } from '../molecules/Brand'
 import { border, colors, font, radius, sizes, space, transition, type } from '../tokens'
 import { DiscordGlyph, InstagramGlyph } from './BrandGlyphs'
 
 export type FooterLink = { label: string; href: string; short?: string }
-
-// ponytail: adresse, comptes Instagram et Discord à confirmer avant la mise en ligne
-export const CONTACT_EMAIL = 'contact@lucko.fr'
 
 // Variable inlinée par Expo au bundle de l'app ; le design system n'a pas les types Node
 declare const process: { env: { EXPO_PUBLIC_SITE_URL?: string } }
@@ -37,6 +35,7 @@ export const FOOTER_LINKS = {
   ],
 } satisfies Record<string, FooterLink[]>
 
+// ponytail: comptes à confirmer avant la mise en ligne
 export const SOCIAL_LINKS = [
   { label: 'Instagram', href: 'https://www.instagram.com/lucko.app' },
   { label: 'Discord', href: 'https://discord.gg/lucko' },
