@@ -37,6 +37,12 @@ export function useMeQuery({ required = false } = {}) {
   return data ?? null
 }
 
+/** Vrai quand l'API a répondu « pas de session » ; faux pendant le chargement (`useMeQuery` renvoie null dans les deux cas). */
+export function useSignedOut() {
+  const { data, isSuccess } = useQuery(meQueryOptions)
+  return isSuccess && data === null
+}
+
 /**
  * Oublie le joueur connecté (changement de compte). `reset` et pas `remove` : une requête retirée du cache
  * n'est plus suivie par les écrans restés ouverts derrière /auth, qui gardaient l'état visiteur (LKO-207).

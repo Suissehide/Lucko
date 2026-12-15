@@ -1,15 +1,21 @@
 import { Button, playerNavItems, TopNav } from '@lucko/design-system'
 import { router } from 'expo-router'
 import { Plus } from 'lucide-react-native'
+import { useWindowDimensions } from 'react-native'
 import { openCreateRoom, openHome, openSettings, openSite, openTab } from '@/lib/navigation'
 import { visibleAvatar } from '@/lib/profile'
 import { openVenueSpace } from '@/lib/venueSpace'
 import { useTabBadges } from '@/queries/useChat'
-import { signOut, useMeQuery } from '@/queries/useMe'
+import { signOut, useMeQuery, useSignedOut } from '@/queries/useMe'
 
-/** Barre du site des écrans joueur (desktop) : onglets, création de room et menu du compte. */
+/** En dessous, « Créer une room » et « Se connecter » ne tiennent pas ensemble dans la barre. */
+const ROOMY = 1000
+
+/** Barre du site des écrans joueur (desktop) : onglets, création de room, puis menu du compte ou « Se connecter ». */
 export function PlayerNav({ active, create = true }: { active: string; create?: boolean }) {
   const me = useMeQuery()
+  const signedOut = useSignedOut()
+  const roomy = useWindowDimensions().width >= ROOMY
   const badges = useTabBadges()
   return (
     <TopNav
@@ -18,15 +24,21 @@ export function PlayerNav({ active, create = true }: { active: string; create?: 
       onSelect={openTab}
       onHome={openHome}
       right={
-        create ? (
-          <Button
-            small
-            kind="rating"
-            icon={Plus}
-            label="Créer une room"
-            onPress={() => openCreateRoom()}
-          />
-        ) : null
+        <>
+          {create && (roomy || !signedOut) ? (
+            <Button
+              small
+              kind="rating"
+              icon={Plus}
+              label="Créer une room"
+              onPress={() => openCreateRoom()}
+            />
+          ) : null}
+          {signedOut ? (
+            // `push` : la connexion ramène sur cette page (LKO-209)
+            <Button small kind="ghost" label="Se connecter" onPress={() => router.push('/auth')} />
+          ) : null}
+        </>
       }
       account={
         me
