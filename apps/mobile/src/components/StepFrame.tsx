@@ -56,7 +56,7 @@ export function Frame({
   /** Téléphone, étape sans retour : affiche le titre en tête du contenu (l'accueil a son propre bloc). */
   phoneTitle?: boolean
   onBack?: () => void
-  /** Téléphone, étape sans retour : croix et « Plus tard » pour quitter le parcours (le desktop a sa barre du site). */
+  /** Étape sans retour : croix pour quitter le parcours, avec « Plus tard » sur téléphone. */
   onClose?: () => void
   /** Étape courante sur `total`. */
   progress?: number
@@ -67,6 +67,13 @@ export function Frame({
   const wide = useContext(Wide)
   const insets = useSafeAreaInsets()
   const bar = progress ? <ProgressSteps current={progress} total={total} /> : null
+  const close = onClose ? (
+    <IconButton
+      icon={<X size={20} color={colors.ink} />}
+      label="Fermer et revenir à la page précédente"
+      onPress={onClose}
+    />
+  ) : null
 
   if (!wide) {
     return (
@@ -87,11 +94,7 @@ export function Frame({
                 paddingTop: 8,
               }}
             >
-              <IconButton
-                icon={<X size={20} color={colors.ink} />}
-                label="Fermer et revenir à la page précédente"
-                onPress={onClose}
-              />
+              {close}
               <TextLink label="Plus tard" onPress={onClose} />
             </View>
           ) : undefined
@@ -127,7 +130,12 @@ export function Frame({
             <ScreenHeader title={title} onBack={onBack} />
           </View>
         ) : (
-          <Typography variant="h1">{title}</Typography>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Typography variant="h1" style={{ flex: 1 }}>
+              {title}
+            </Typography>
+            {close}
+          </View>
         )}
         {bar}
         {children}
