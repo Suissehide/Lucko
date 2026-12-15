@@ -116,7 +116,23 @@ Une ligne par souci trouvé. Une passe sans souci s'écrit aussi (« RAS ») : c
 
 | Date | Plateforme | Version | ID | Souci | Ticket |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-15 | Web desktop | `64fcedc` | V-01 | Pas de bouton « Se connecter » dans la barre du haut | LKO-209 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-01 | « 18 h 30 » sur deux lignes ; onglets impossibles à ouvrir dans un nouvel onglet | LKO-213 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-02 | Aperçu, croix et « Voir le lieu » : RAS. Boutons de la carte en anglais pour les lecteurs d'écran | LKO-213 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-03 | Congés affichés « 2 févr. – 30 janv. » (données du seed) | LKO-213 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-04 | « Tous » ne décoche pas les types de lieu choisis | LKO-213 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-05 | « Gratuit » masque les soirées en « Accès libre » | LKO-213 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-06 | Après connexion, la fiche affiche encore « Se connecter pour s'inscrire ». Ajout au calendrier pas testé | LKO-207 (corrigé, #166) |
+| 2026-12-15 | Web desktop | `64fcedc` | V-07 | Pas de croix sur l'écran de connexion | LKO-210 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-08 | RAS avec un compte existant. Nouveau compte : la page demandée est perdue après l'onboarding (vu dans le code) | LKO-212 |
+| 2026-12-15 | Web desktop | `64fcedc` | V-09 | Lien contact@lucko.fr cassé sur 6 pages, aussi en production | LKO-208 (corrigé, #167) |
+| 2026-12-15 | Web desktop | `64fcedc` | V-10 | RAS dans le navigateur. Ouverture dans l'app installée pas vérifiée | — |
+| 2026-12-15 | Web desktop | `64fcedc` | N-01 | RAS | — |
+| 2026-12-15 | Web desktop | `64fcedc` | N-02 | Pas vérifié : Apple, Google et Discord ne sont pas configurés en local | — |
+| 2026-12-15 | Web desktop | `64fcedc` | N-03 | E-mail et lien : RAS. Pas de bouton pour afficher le nouveau mot de passe | LKO-213 |
+| 2026-12-15 | Web desktop | `64fcedc` | N-04 | RAS | — |
+| 2026-12-15 | Web desktop | `64fcedc` | N-05 | Onboarding sauté après la connexion tant que la page n'est pas rechargée | LKO-207 (corrigé, #166) |
+| 2026-12-15 | Web desktop | `64fcedc` | N-05 | Les jeux choisis ne passent pas en premier sur l'accueil | LKO-211 |
 
 ## Étape 2 : passer en tests automatiques
 
