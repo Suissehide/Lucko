@@ -7,6 +7,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./contact": "./src/contact.ts",
     "./catalogue": "./src/catalogue/Catalogue.tsx",
     "./scene": "./src/scene/HeroScene.tsx",
     "./lucko.css": "./css/lucko.css"

@@ -1,5 +1,6 @@
 'use client'
-import { CONTACT_EMAIL, NotFound, TopNav } from '@lucko/design-system'
+import { NotFound, TopNav } from '@lucko/design-system'
+import { CONTACT_EMAIL } from '@lucko/design-system/contact'
 import { usePathname, useRouter } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import { View } from 'react-native'
