@@ -44,10 +44,11 @@ export function SettingsRow({
 }: SettingsRowData) {
   const { hovered, hoverProps } = useHover()
   const press = toggle ? () => toggle.onChange(!toggle.value) : onPress
+  // Ligne sans action : une View, car un Pressable désactivé marque aussi son `aside` aria-disabled sur le web
+  const Row = press ? Pressable : View
   return (
-    <Pressable
+    <Row
       onPress={press}
-      disabled={!press}
       role={toggle ? 'switch' : onPress ? 'link' : undefined}
       aria-checked={toggle?.value}
       aria-label={toggle ? label : undefined}
@@ -109,7 +110,7 @@ export function SettingsRow({
       ) : onPress && !aside ? (
         <ChevronRight size={18} color={wide ? colors.ink : colors.muted} strokeWidth={2.5} />
       ) : null}
-    </Pressable>
+    </Row>
   )
 }
 
