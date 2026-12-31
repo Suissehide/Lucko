@@ -1,4 +1,9 @@
-import type { VenueClaimCreateInput, VenueStaffAddInput, VenueStaffRole } from '@lucko/shared'
+import type {
+  MyVenueClaim,
+  VenueClaimCreateInput,
+  VenueStaffAddInput,
+  VenueStaffRole,
+} from '@lucko/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ME, VENUE_STAFF } from '@/constants/queryKeys'
 import { api } from '@/lib/api'
@@ -14,13 +19,18 @@ export const useVenueStaffQuery = (venueId: string) =>
     queryFn: () => unwrap(api.GET('/venues/{venueId}/staff', { params: { path: { venueId } } })),
   })
 
-/** Ma dernière demande pour ce lieu (`claim` null si aucune). */
+/**
+ * Le lieu et ma dernière demande pour ce lieu (`claim` null si aucune). Relue à chaque ouverture, et
+ * toutes les 20 s tant qu'elle attend : l'écran suit la décision de l'équipe sans rechargement.
+ */
 export const useMyVenueClaimQuery = (venueId: string | undefined, enabled = true) =>
   useQuery({
     queryKey: [VENUE_STAFF.MY_CLAIM, venueId],
     queryFn: () =>
       unwrap(api.GET('/venues/{venueId}/claim', { params: { path: { venueId: venueId ?? '' } } })),
     enabled: !!venueId && enabled,
+    staleTime: 0,
+    refetchInterval: ({ state }) => (state.data?.claim?.status === 'PENDING' ? 20_000 : false),
   })
 
 // * MUTATIONS
@@ -76,6 +86,9 @@ export function useClaimVenueMutation(venueId: string) {
     mutationKey: [VENUE_STAFF.CLAIM, venueId],
     mutationFn: (body: VenueClaimCreateInput) =>
       unwrap(api.POST('/venues/{venueId}/claim', { params: { path: { venueId } }, body })),
-    onSuccess: (claim) => client.setQueryData([VENUE_STAFF.MY_CLAIM, venueId], { claim }),
+    onSuccess: (claim) =>
+      client.setQueryData<MyVenueClaim>([VENUE_STAFF.MY_CLAIM, venueId], (mine) =>
+        mine ? { ...mine, claim } : mine,
+      ),
   })
 }

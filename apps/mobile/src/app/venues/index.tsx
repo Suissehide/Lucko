@@ -208,6 +208,12 @@ export default function VenuesScreen() {
       >
         {listView ? (
           <>
+            <TextField
+              label="Rechercher un lieu"
+              placeholder="Nom du lieu"
+              value={search}
+              onChangeText={setSearch}
+            />
             {filters}
             {note}
             {list}

@@ -257,7 +257,6 @@ export default function VenueScreen() {
             contact={contact}
             fromOsm={!!venue.osmId}
             venueId={venue.id}
-            venueName={venue.name}
           />
         </Section>
       </MobileScreen>
@@ -382,7 +381,6 @@ export default function VenueScreen() {
                 contact={contact}
                 fromOsm={!!venue.osmId}
                 venueId={venue.id}
-                venueName={venue.name}
               />
             </View>
           </ListCard>
@@ -402,14 +400,12 @@ function AddressBlock({
   contact,
   fromOsm,
   venueId,
-  venueName,
 }: {
   address: string
   transit: string | null
   contact: string
   fromOsm: boolean
   venueId: string
-  venueName: string
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -422,22 +418,39 @@ function AddressBlock({
           href="https://www.openstreetmap.org/copyright"
         />
       ) : null}
-      <ClaimLink venueId={venueId} venueName={venueName} />
+      <ClaimCard venueId={venueId} />
     </View>
   )
 }
 
 /** « C'est mon lieu » (LKO-172) : le gérant demande à gérer la fiche ; rien s'il en fait déjà partie. */
-function ClaimLink({ venueId, venueName }: { venueId: string; venueName: string }) {
+function ClaimCard({ venueId }: { venueId: string }) {
   const me = useMeQuery()
   if (me?.venues.some((v) => v.id === venueId)) return null
   return (
-    <View style={{ alignSelf: 'flex-start', marginTop: 6 }}>
-      <TextLink
-        muted
-        label="Tu gères ce lieu ? Revendique la fiche"
-        onPress={() => openClaimVenue(venueId, venueName)}
-      />
+    <View
+      style={{
+        marginTop: 12,
+        padding: 14,
+        gap: 8,
+        borderWidth: border.base,
+        borderColor: colors.ink,
+        borderRadius: 12,
+        backgroundColor: colors.ratingSoft,
+      }}
+    >
+      <Typography weight={700}>Tu gères ce lieu ?</Typography>
+      <Typography variant="small">
+        Revendique la fiche pour corriger les horaires, publier tes soirées et inviter ton équipe.
+      </Typography>
+      <View style={{ alignSelf: 'flex-start' }}>
+        <Button
+          small
+          kind="ghost"
+          label="Revendiquer la fiche"
+          onPress={() => openClaimVenue(venueId)}
+        />
+      </View>
     </View>
   )
 }

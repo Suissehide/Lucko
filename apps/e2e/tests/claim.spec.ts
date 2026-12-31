@@ -25,7 +25,7 @@ test('G-13, A-02 : un visiteur revendique un lieu, l’admin accepte, il en devi
   })
 
   await page.goto(`/venues/${venue.slug}`)
-  await page.getByText('Tu gères ce lieu ? Revendique la fiche').click()
+  await page.getByRole('button', { name: 'Revendiquer la fiche' }).click()
   await expect(page).toHaveURL(/\/auth\?next=/)
   const email = newEmail()
   await page.getByRole('button', { name: 'Continuer avec un e-mail' }).click()
@@ -40,6 +40,8 @@ test('G-13, A-02 : un visiteur revendique un lieu, l’admin accepte, il en devi
   await page.getByRole('button', { name: 'Continuer' }).click()
 
   await expect(page).toHaveURL(new RegExp(`/claim/${venue.id}`))
+  // Le nom du lieu ne passe pas par l'URL de connexion : le formulaire le relit
+  await expect(page.getByText(name)).toBeVisible()
   await page.getByLabel('Qui es-tu dans ce lieu ?').fill('Gérant depuis 2021')
   await page.getByRole('button', { name: 'Envoyer la demande' }).click()
   await expect(page.getByText(/^Demande envoyée le/)).toBeVisible()
