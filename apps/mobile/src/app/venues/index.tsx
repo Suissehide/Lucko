@@ -99,7 +99,15 @@ export default function VenuesScreen() {
   ))
   const modeChips = (
     <>
-      <Chip tall label="Tous" active={mode === 'all'} onPress={() => setMode('all')} />
+      <Chip
+        tall
+        label="Tous"
+        active={mode === 'all' && !types.length}
+        onPress={() => {
+          setMode('all')
+          setTypes([])
+        }}
+      />
       <Chip tall label="Ouverts maintenant" active={openOnly} onPress={() => setMode('open')} />
       {wide ? (
         <Chip

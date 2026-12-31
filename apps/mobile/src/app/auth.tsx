@@ -1,7 +1,6 @@
 import {
   Banner,
   Button,
-  colors,
   font,
   InlineLink,
   Logo,
@@ -24,9 +23,9 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Linking from 'expo-linking'
 import { router, useLocalSearchParams } from 'expo-router'
-import { Eye, EyeOff } from 'lucide-react-native'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { Pressable, type TextInput, useWindowDimensions, View } from 'react-native'
+import { type TextInput, useWindowDimensions, View } from 'react-native'
+import { PasswordToggle } from '@/components/PasswordToggle'
 import { Frame, StepAction, StepButton, StepLayout, WIDE, Wide } from '@/components/StepFrame'
 import { TableScene } from '@/components/TableScene'
 import { useAppForm } from '@/hooks/formConfig'
@@ -400,18 +399,10 @@ function AccountStep({
             help={create ? `${PASSWORD_MIN} caractères minimum` : undefined}
             secureTextEntry={!showPassword}
             right={
-              <Pressable
-                role="button"
-                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                hitSlop={12}
-                onPress={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? (
-                  <EyeOff size={22} color={colors.ink} />
-                ) : (
-                  <Eye size={22} color={colors.ink} />
-                )}
-              </Pressable>
+              <PasswordToggle
+                shown={showPassword}
+                onToggle={() => setShowPassword(!showPassword)}
+              />
             }
             autoCapitalize="none"
             autoComplete={create ? 'new-password' : 'current-password'}
