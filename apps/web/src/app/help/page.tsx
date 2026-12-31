@@ -119,8 +119,8 @@ const FAQ: { id: string; title: string; items: { q: string; a: string }[] }[] = 
         a: 'Montre ton QR Lucko au comptoir (depuis ton profil) : le lieu le scanne, ta présence est validée et l’avantage s’applique.',
       },
       {
-        q: 'Je gère un lieu, comment le rejoindre ?',
-        a: 'Publier tes soirées sur Lucko est gratuit. Pour devenir partenaire, écris-nous : on te rappelle pour en parler.',
+        q: 'Je gère un lieu, comment accéder à sa fiche ?',
+        a: 'Ouvre la fiche de ton lieu dans Lucko et touche « Revendiquer la fiche », sous l’adresse. On vérifie ta demande et on te répond par e-mail ; tu peux ensuite corriger les horaires et publier tes soirées, gratuitement. Ton lieu n’est pas encore sur Lucko, ou tu veux devenir partenaire ? Écris-nous à contact@lucko.fr.',
       },
     ],
   },
