@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { VENUE_ROLES } from '../auth/auth.decorators'
-import { claimError, claimReceivedMail, staffCandidateError, staffChangeError } from './staff.rules'
+import {
+  claimError,
+  claimReceivedMail,
+  staffCandidateError,
+  staffChangeError,
+  venueProposedMail,
+} from './staff.rules'
 import { VenueStaffController } from './venue-staff.controller'
 
 const now = new Date('2026-12-07T12:00:00Z')
@@ -101,6 +107,36 @@ describe('claimReceivedMail', () => {
     const { html } = claimReceivedMail(claim, 1, 'https://app.lucko.fr')
     expect(html).toContain('Gérante depuis 2021 &lt;b&gt;')
     expect(html).not.toContain('2021 <b>')
+  })
+})
+
+describe('venueProposedMail', () => {
+  const proposal = {
+    venueName: 'La Taverne des Dés',
+    address: '21 cours de la Somme',
+    city: 'Bordeaux',
+    pseudo: null,
+    email: 'maya@exemple.fr',
+    manages: false,
+    message: '',
+    phone: '',
+  }
+
+  it('mène aux lieux à valider, sans encadré pour un simple signalement', () => {
+    const mail = venueProposedMail(proposal, 'https://app.lucko.fr')
+    expect(mail.subject).toBe('Nouveau lieu proposé : La Taverne des Dés (Bordeaux)')
+    expect(mail.html).toContain('https://app.lucko.fr/admin/venues')
+    expect(mail.html).toContain('Il ne demande pas à gérer ce lieu.')
+    expect(mail.html).not.toContain('Son message')
+  })
+
+  it('cite le message et le téléphone du joueur qui dit gérer le lieu', () => {
+    const { html } = venueProposedMail(
+      { ...proposal, manages: true, message: 'Gérante depuis 2021', phone: '05 56 00 00 00' },
+      'https://app.lucko.fr',
+    )
+    expect(html).toContain('Gérante depuis 2021')
+    expect(html).toContain('Téléphone indiqué : 05 56 00 00 00.')
   })
 })
 

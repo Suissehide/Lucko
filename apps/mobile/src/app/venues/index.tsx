@@ -12,6 +12,7 @@ import {
   SkeletonCard,
   space,
   TextField,
+  TextLink,
   Typography,
   VenueRow,
 } from '@lucko/design-system'
@@ -26,7 +27,7 @@ import type { MapBounds, MapPin } from '@/components/explore/mapPins'
 import { PlayerScreen } from '@/components/PlayerScreen'
 import { useScrollToRow } from '@/hooks/useScrollToRow'
 import { venueRowProps } from '@/lib/explore'
-import { goBack, openVenue } from '@/lib/navigation'
+import { goBack, openProposeVenue, openVenue } from '@/lib/navigation'
 import { useLocation } from '@/lib/useLocation'
 import { venuesQueryOptions } from '@/queries/useExplore'
 import { useMeQuery } from '@/queries/useMe'
@@ -135,6 +136,18 @@ export default function VenuesScreen() {
       overlay={wide ? undefined : filters}
     />
   )
+  // Recherche par nom sans résultat : le lieu manque peut-être sur Lucko, le joueur peut le proposer
+  const absent = (
+    <EmptyState
+      dashed
+      icon={<MapPinOff size={28} color={colors.ink} />}
+      title="Aucun lieu à ce nom ici"
+      text={`« ${search.trim()} » n’est pas encore sur Lucko dans cette zone.`}
+      action={
+        <Button small label="Proposer ce lieu" onPress={() => openProposeVenue(search.trim())} />
+      }
+    />
+  )
   const list = !venues.data ? (
     venues.isError ? (
       <Banner
@@ -146,6 +159,8 @@ export default function VenuesScreen() {
     ) : (
       <SkeletonCard />
     )
+  ) : shown.length === 0 && needle ? (
+    absent
   ) : shown.length === 0 ? (
     <EmptyState
       dashed
@@ -272,12 +287,23 @@ export default function VenuesScreen() {
               <View style={{ padding: 16 }}>{list}</View>
             ) : inZone.length === 0 ? (
               <View style={{ padding: 16 }}>
-                <EmptyState
-                  dashed
-                  icon={<MapPinOff size={28} color={colors.ink} />}
-                  title="Aucun lieu dans cette zone"
-                  text="Déplace la carte ou change de filtre."
-                />
+                {needle ? (
+                  absent
+                ) : (
+                  <EmptyState
+                    dashed
+                    icon={<MapPinOff size={28} color={colors.ink} />}
+                    title="Aucun lieu dans cette zone"
+                    text="Déplace la carte ou change de filtre."
+                    action={
+                      <TextLink
+                        muted
+                        label="Un lieu manque ? Propose-le"
+                        onPress={() => openProposeVenue()}
+                      />
+                    }
+                  />
+                )}
               </View>
             ) : (
               inZone.map((v, i) => (
