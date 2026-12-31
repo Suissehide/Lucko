@@ -632,7 +632,12 @@ function Outcome({ regime, onRestart }: { regime: AgeRegime; onRestart: () => vo
           <StepButton
             label="Continuer"
             onPress={() =>
-              regime === 'parental-consent' ? router.replace('/parental-consent') : goNext()
+              regime === 'parental-consent'
+                ? router.replace({
+                    pathname: '/parental-consent',
+                    params: { next: afterAuth.next },
+                  })
+                : goNext()
             }
           />
         )

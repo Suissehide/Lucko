@@ -1,6 +1,6 @@
 import { Banner, Button, Note, Typography } from '@lucko/design-system'
 import { emailSchema, formatLongDay } from '@lucko/shared'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { Frame, StepAction, StepLayout, WIDE, Wide } from '@/components/StepFrame'
@@ -20,14 +20,16 @@ export default function ParentalConsentScreen() {
   const { width } = useWindowDimensions()
   const wide = width >= WIDE
   useMeQuery({ required: true })
+  const { next } = useLocalSearchParams<{ next?: string }>()
   const { data: consent } = useMyParentalConsentQuery()
   const [editing, setEditing] = useState(false)
 
   useEffect(() => {
     if (!consent?.granted) return
     void queryClient.invalidateQueries({ queryKey: meQueryOptions.queryKey })
-    router.replace('/')
-  }, [consent?.granted])
+    // Page demandée avant la création du compte (LKO-212), seulement un chemin de l'app
+    router.replace((next?.startsWith('/') && !next.startsWith('//') ? next : '/') as '/')
+  }, [consent?.granted, next])
 
   let content: ReactNode = null
   if (consent?.parentEmail && !editing)
