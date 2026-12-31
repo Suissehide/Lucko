@@ -1,18 +1,30 @@
-import type { VenueStaffRole } from '@lucko/shared'
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
+import type { VenueProposalInput, VenueStaffRole } from '@lucko/shared'
+import {
+  ConflictException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common'
 import { loadEnv } from '../config/env'
 import { Prisma, type User } from '../generated/prisma/client'
 import { MailService } from '../mail/mail.service'
 import { PrismaService } from '../prisma/prisma.service'
+import { isSamePlace, slugify } from './osm.rules'
 import {
   claimDecisionMail,
   claimError,
   claimReceivedMail,
+  PROPOSALS_PER_DAY,
   staffCandidateError,
   staffChangeError,
+  venueProposedMail,
 } from './staff.rules'
 
 type Tx = Prisma.TransactionClient
+
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const memberSelect = {
   role: true,
@@ -148,7 +160,20 @@ export class VenueStaffService {
         data: { venueId, userId: user.id, message: body.message, phone: body.phone },
         select: claimSelect,
       })
-      await this.notifyAdmins(venue, user, body)
+      const pending = await this.prisma.venueClaim.count({ where: { status: 'PENDING' } })
+      await this.mailAdmins(
+        claimReceivedMail(
+          {
+            venueName: venue.name,
+            city: venue.city,
+            pseudo: user.pseudo,
+            email: user.email,
+            ...body,
+          },
+          pending,
+          this.env.APP_URL,
+        ),
+      )
       return created
     } catch (e) {
       // Double envoi : l'index partiel garde une seule demande en attente
@@ -222,34 +247,86 @@ export class VenueStaffService {
     }, SERIALIZABLE)
   }
 
-  /** Prévient chaque admin d'une nouvelle demande. Un envoi raté ne fait pas échouer la demande. */
-  private async notifyAdmins(
-    venue: { name: string; city: string },
-    user: User,
-    body: { message: string; phone: string },
-  ) {
-    try {
-      const [admins, pending] = await Promise.all([
-        this.prisma.user.findMany({
-          where: { role: 'ADMIN', deletedAt: null },
-          select: { email: true },
-        }),
-        this.prisma.venueClaim.count({ where: { status: 'PENDING' } }),
-      ])
-      const mail = claimReceivedMail(
+  /**
+   * Un joueur propose un lieu absent de Lucko : fiche créée « à valider », invisible des joueurs jusqu'à
+   * sa publication par un admin. Avec `manages`, sa demande de gestion est créée avec la fiche.
+   * 409 : le lieu existe déjà (même nom à moins de 100 m) ; 429 : trop de propositions sur 24 h.
+   */
+  async propose(user: User, body: Required<VenueProposalInput>) {
+    const { manages, message, phone, ...place } = body
+    if (manages) {
+      const refused = staffCandidateError(user)
+      if (refused) throw new ConflictException(refused)
+    }
+    const [near, today] = await Promise.all([
+      this.prisma.venue.findMany({
+        where: {
+          latitude: { gte: place.latitude - 0.002, lte: place.latitude + 0.002 },
+          longitude: { gte: place.longitude - 0.003, lte: place.longitude + 0.003 },
+        },
+        select: { name: true, latitude: true, longitude: true, status: true },
+      }),
+      this.prisma.venue.count({
+        where: {
+          status: 'PENDING',
+          osmId: null,
+          createdAt: { gte: new Date(Date.now() - DAY_MS) },
+        },
+      }),
+    ])
+    const same = near.find((venue) => isSamePlace(venue, place))
+    if (same)
+      throw new ConflictException(
+        same.status === 'PUBLISHED'
+          ? 'Ce lieu est déjà sur Lucko : cherche-le par son nom'
+          : 'Ce lieu a déjà été proposé, l’équipe Lucko le vérifie',
+      )
+    if (today >= PROPOSALS_PER_DAY)
+      throw new HttpException(
+        'Trop de lieux proposés aujourd’hui, réessaie demain',
+        HttpStatus.TOO_MANY_REQUESTS,
+      )
+
+    let slug = slugify(place.name) || 'lieu'
+    if (await this.prisma.venue.findUnique({ where: { slug }, select: { id: true } }))
+      slug = `${slug}-${Date.now().toString(36)}`
+    const venue = await this.prisma.venue.create({
+      data: {
+        ...place,
+        slug,
+        status: 'PENDING',
+        claims: manages ? { create: { userId: user.id, message, phone } } : undefined,
+      },
+      select: { id: true, name: true },
+    })
+    await this.mailAdmins(
+      venueProposedMail(
         {
-          venueName: venue.name,
-          city: venue.city,
+          venueName: place.name,
+          address: place.address,
+          city: place.city,
           pseudo: user.pseudo,
           email: user.email,
-          ...body,
+          manages,
+          message,
+          phone,
         },
-        pending,
         this.env.APP_URL,
-      )
+      ),
+    )
+    return { ...venue, claimed: manages }
+  }
+
+  /** Prévient chaque admin. Un envoi raté ne fait échouer ni la demande ni la proposition. */
+  private async mailAdmins(mail: { subject: string; html: string }) {
+    try {
+      const admins = await this.prisma.user.findMany({
+        where: { role: 'ADMIN', deletedAt: null },
+        select: { email: true },
+      })
       await Promise.all(admins.map(({ email }) => this.mail.send({ to: email, ...mail })))
     } catch (e) {
-      this.logger.error(`Alerte admin non envoyée pour la revendication de ${venue.name}`, e)
+      this.logger.error(`Alerte admin non envoyée : ${mail.subject}`, e)
     }
   }
 

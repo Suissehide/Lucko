@@ -57,6 +57,10 @@ export const openManageVenue = (venueId: string) =>
 export const openVenueStaff = (venueId: string) =>
   router.push({ pathname: '/staff/[venueId]', params: { venueId } })
 
+/** Lieu absent de Lucko : `name`, ce que le joueur cherchait, pré-remplit le formulaire. */
+export const openProposeVenue = (name = '') =>
+  router.push({ pathname: '/venues/propose', params: name ? { name } : {} })
+
 /** « C'est mon lieu » : demander à gérer la fiche d'un lieu (LKO-172). */
 export const openClaimVenue = (venueId: string) =>
   router.push({ pathname: '/claim/[venueId]', params: { venueId } })

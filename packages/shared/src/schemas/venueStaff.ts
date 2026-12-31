@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { VENUE_CLAIM_STATUSES, VENUE_STAFF_ROLES } from '../constants'
+import { VENUE_CLAIM_STATUSES, VENUE_STAFF_ROLES, VENUE_TYPES } from '../constants'
 import { isoDateTime } from './common'
 import { pseudoSchema } from './user'
 
@@ -103,3 +103,38 @@ export const venueClaimDecisionSchema = z
     path: ['reason'],
   })
 export type VenueClaimDecisionInput = z.input<typeof venueClaimDecisionSchema>
+
+/**
+ * POST /venue-proposals : un joueur signale un lieu absent de Lucko. La fiche est créée « à valider »
+ * (back-office › Lieux) ; avec `manages`, la proposition vaut aussi demande de gestion du lieu.
+ */
+export const venueProposalSchema = z
+  .object({
+    name: z.string().trim().min(2, { message: 'Indique le nom du lieu' }).max(120),
+    type: z.enum(VENUE_TYPES),
+    address: z.string().trim().min(5, { message: 'Choisis l’adresse dans la liste' }).max(200),
+    city: z.string().trim().min(2, { message: 'Choisis l’adresse dans la liste' }).max(80),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    manages: z.boolean().default(false),
+    /** Avec `manages` : qui est le joueur dans ce lieu, comme pour une revendication. */
+    message: z
+      .string()
+      .trim()
+      .max(VENUE_CLAIM_MESSAGE_MAX, { message: `${VENUE_CLAIM_MESSAGE_MAX} caractères maximum` })
+      .default(''),
+    phone: z.string().trim().max(30, { message: '30 caractères maximum' }).default(''),
+  })
+  .refine((p) => !p.manages || p.message.length >= 10, {
+    message: 'Dis-nous qui tu es dans ce lieu (10 caractères au moins)',
+    path: ['message'],
+  })
+export type VenueProposalInput = z.input<typeof venueProposalSchema>
+
+/** Fiche créée, en attente de validation ; `claimed` : une demande de gestion l'accompagne. */
+export const venueProposalResultSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  claimed: z.boolean(),
+})
+export type VenueProposalResult = z.input<typeof venueProposalResultSchema>

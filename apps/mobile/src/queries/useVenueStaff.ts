@@ -1,6 +1,7 @@
 import type {
   MyVenueClaim,
   VenueClaimCreateInput,
+  VenueProposalInput,
   VenueStaffAddInput,
   VenueStaffRole,
 } from '@lucko/shared'
@@ -92,3 +93,10 @@ export function useClaimVenueMutation(venueId: string) {
       ),
   })
 }
+
+/** Proposer un lieu absent de Lucko ; ApiError 409 s'il a déjà sa fiche ou a déjà été proposé. */
+export const useProposeVenueMutation = () =>
+  useMutation({
+    mutationKey: [VENUE_STAFF.PROPOSE],
+    mutationFn: (body: VenueProposalInput) => unwrap(api.POST('/venue-proposals', { body })),
+  })

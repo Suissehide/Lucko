@@ -90,6 +90,48 @@ export function claimReceivedMail(
   }
 }
 
+/** Lieux proposés par des joueurs sur 24 h, tous joueurs confondus : au-delà, c'est un abus ou un robot. */
+export const PROPOSALS_PER_DAY = 50
+
+/** E-mail aux admins quand un joueur propose un lieu absent de Lucko : la fiche attend dans « À valider ». */
+export function venueProposedMail(
+  proposal: {
+    venueName: string
+    address: string
+    city: string
+    pseudo: string | null
+    email: string
+    manages: boolean
+    message: string
+    phone: string
+  },
+  appUrl: string,
+) {
+  const who = proposal.pseudo ? `${proposal.pseudo} (${proposal.email})` : proposal.email
+  return {
+    subject: `Nouveau lieu proposé : ${proposal.venueName} (${proposal.city})`,
+    html: mailHtml({
+      preheader: `${who} propose d’ajouter ${proposal.venueName}.`,
+      tone: 'warning',
+      verdict: 'Lieu à valider',
+      headline: proposal.venueName,
+      greeting: 'Bonjour,',
+      paragraphs: [
+        `${who} propose d’ajouter ${proposal.venueName}, ${proposal.address}, ${proposal.city}.`,
+        proposal.manages
+          ? `Il dit gérer ce lieu : sa demande attend dans Revendications. ${
+              proposal.phone ? `Téléphone indiqué : ${proposal.phone}.` : 'Aucun téléphone indiqué.'
+            }`
+          : 'Il ne demande pas à gérer ce lieu.',
+        'La fiche n’est pas visible des joueurs tant que tu ne l’as pas publiée.',
+      ],
+      quote: proposal.manages ? { label: 'Son message', text: proposal.message } : undefined,
+      action: { label: 'Ouvrir les lieux à valider', href: `${appUrl}/admin/venues` },
+      footer: 'Tu reçois cet e-mail parce que tu es admin de Lucko.',
+    }),
+  }
+}
+
 /** E-mail au joueur dont la revendication est tranchée (LKO-173). */
 export function claimDecisionMail(
   pseudo: string | null,
