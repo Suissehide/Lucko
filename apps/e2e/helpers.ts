@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
-import { type BrowserContext, test as base, type Page } from '@playwright/test'
-import { API_URL, APP_URL } from './urls'
+import { type BrowserContext, test as base, expect, type Page } from '@playwright/test'
+import { API_URL, APP_URL, MAILPIT_URL } from './urls'
 
 export { expect } from '@playwright/test'
 
@@ -54,8 +54,34 @@ export async function api<T>(
 export const signIn = (page: Page, account: { email: string; password: string }) =>
   api(page, 'POST', '/api/auth/sign-in/email', account)
 
+/** Lien d'un e-mail reçu par Mailpit, reconnu à une partie de son adresse. */
+export async function mailLink(page: Page, email: string, part: string) {
+  let link = ''
+  await expect
+    .poll(
+      async () => {
+        const search = `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`
+        const { messages } = await (await page.request.get(search)).json()
+        for (const { ID } of messages) {
+          const { HTML } = await (
+            await page.request.get(`${MAILPIT_URL}/api/v1/message/${ID}`)
+          ).json()
+          link ||=
+            HTML.match(new RegExp(`href="([^"]*${part}[^"]*)"`))?.[1].replaceAll('&amp;', '&') ?? ''
+        }
+        return link
+      },
+      { timeout: 20_000 },
+    )
+    .not.toBe('')
+  return link
+}
+
 /** Compte neuf, connecté dans la page. Un par test : aucun ne dépend de ce qu'un autre a laissé. */
-export async function newPlayer(page: Page, { birthDate = '1995-06-15', onboarded = true } = {}) {
+export async function newPlayer(
+  page: Page,
+  { birthDate = '1995-06-15', onboarded = true, verified = true } = {},
+) {
   const account = { email: newEmail(), password: PASSWORD, pseudo: `e2e_${unique()}` }
   await api(page, 'POST', '/api/auth/sign-up/email', {
     email: account.email,
@@ -63,6 +89,9 @@ export async function newPlayer(page: Page, { birthDate = '1995-06-15', onboarde
     name: '',
     birthDate,
   })
+  // Créer une room et écrire demandent une adresse confirmée (LKO-22)
+  if (verified)
+    await page.request.get(await mailLink(page, account.email, 'verify-email'), { maxRedirects: 0 })
   if (onboarded)
     await api(page, 'PATCH', '/me', {
       pseudo: account.pseudo,
