@@ -2,7 +2,7 @@ import { type ExecutionContext, ForbiddenException, UnauthorizedException } from
 import { Reflector } from '@nestjs/core'
 import { describe, expect, it } from 'vitest'
 import type { User } from '../generated/prisma/client'
-import { AllowPendingConsent, Public, Roles, VenueRoles } from './auth.decorators'
+import { AllowPendingConsent, Public, Roles, VenueRoles, VerifiedEmail } from './auth.decorators'
 import { AuthGuard } from './auth.guard'
 import type { AuthRequest, AuthService } from './auth.service'
 
@@ -33,6 +33,8 @@ class Routes {
   scan() {}
   @AllowPendingConsent()
   askParent() {}
+  @VerifiedEmail()
+  createRoom() {}
 }
 
 function setup(user: User | null, handler: keyof Routes, venueId = 'v1', method = 'POST') {
@@ -90,6 +92,15 @@ describe('AuthGuard', () => {
     await expect(ask.guard.canActivate(ask.context)).resolves.toBe(true)
     const granted = setup({ ...pendingChild, parentalConsentAt: new Date() }, 'any')
     await expect(granted.guard.canActivate(granted.context)).resolves.toBe(true)
+  })
+
+  it('refuse une route @VerifiedEmail tant que l’adresse n’est pas confirmée (LKO-22)', async () => {
+    const unverified = setup({ ...player, emailVerified: false }, 'createRoom')
+    await expect(unverified.guard.canActivate(unverified.context)).rejects.toMatchObject({
+      response: { code: 'EMAIL_NOT_VERIFIED' },
+    })
+    const verified = setup({ ...player, emailVerified: true }, 'createRoom')
+    await expect(verified.guard.canActivate(verified.context)).resolves.toBe(true)
   })
 
   it('applique @Roles : 403 pour un joueur, accès pour un admin', async () => {

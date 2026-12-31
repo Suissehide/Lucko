@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common'
 import { APP_FILTER } from '@nestjs/core'
-import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup'
+import { SentryModule } from '@sentry/nestjs/setup'
+import { AbuseFilter } from './abuse/abuse.filter'
+import { AbuseModule } from './abuse/abuse.module'
 import { AdminModule } from './admin/admin.module'
 import { AuthModule } from './auth/auth.module'
 import { BillingModule } from './billing/billing.module'
@@ -34,6 +36,7 @@ import { WaitlistModule } from './waitlist/waitlist.module'
     SentryModule.forRoot(),
     PrismaModule,
     JobsModule,
+    AbuseModule,
     MailModule,
     StorageModule,
     PushModule,
@@ -60,7 +63,7 @@ import { WaitlistModule } from './waitlist/waitlist.module'
     CheckinModule,
     BillingModule,
   ],
-  // Erreurs inattendues (pas les HttpException voulues : 400, 404…) envoyées à GlitchTip (LKO-36)
-  providers: [{ provide: APP_FILTER, useClass: SentryGlobalFilter }],
+  // Erreurs inattendues (pas les HttpException voulues : 400, 404…) envoyées à GlitchTip (LKO-36), limites dépassées (429) journalisées
+  providers: [{ provide: APP_FILTER, useClass: AbuseFilter }],
 })
 export class AppModule {}

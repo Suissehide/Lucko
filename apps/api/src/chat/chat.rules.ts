@@ -1,5 +1,20 @@
 /** Anti-flood : au plus 5 messages par joueur en 10 secondes, tous chats confondus. */
 export const FLOOD = { messages: 5, windowMs: 10_000 }
+/** Même texte envoyé plus de 2 fois en une minute. */
+export const REPEAT = { messages: 2, windowMs: 60_000 }
+
+/** Motif de refus d'un message, d'après ceux du joueur pendant la dernière minute (LKO-22). */
+export function floodRefusal(
+  recent: { body: string; createdAt: Date }[],
+  body: string,
+  now: Date,
+): string | null {
+  const burst = recent.filter((m) => m.createdAt.getTime() >= now.getTime() - FLOOD.windowMs)
+  if (burst.length >= FLOOD.messages) return 'Doucement : attends quelques secondes avant d’écrire'
+  const same = recent.filter((m) => m.body.toLowerCase() === body.toLowerCase())
+  if (same.length >= REPEAT.messages) return 'Tu as déjà envoyé ce message plusieurs fois'
+  return null
+}
 
 /** Messages rapprochés : un seul push par salve (le précédent date de moins de 2 minutes). */
 export const PUSH_GROUP_MS = 2 * 60_000

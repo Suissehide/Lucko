@@ -1,12 +1,21 @@
 import { expo } from '@better-auth/expo'
-import { ageRegime, birthDateSchema, MIN_AGE, PASSWORD_MIN } from '@lucko/shared'
+import {
+  ageRegime,
+  birthDateSchema,
+  DISPOSABLE_EMAIL,
+  isDisposableEmail,
+  MIN_AGE,
+  PASSWORD_MIN,
+  VERIFY_EMAIL_EXPIRES_HOURS,
+  VERIFY_EMAIL_RESENDS_PER_HOUR,
+} from '@lucko/shared'
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { APIError } from 'better-auth/api'
 import { isSuspended, suspensionMessage } from '../admin/admin.rules'
 import type { Env } from '../config/env'
 import type { PrismaClient } from '../generated/prisma/client'
-import { RESET_PASSWORD_EXPIRES_SEC, resetPasswordMail } from './auth.mails'
+import { RESET_PASSWORD_EXPIRES_SEC, resetPasswordMail, verifyEmailMail } from './auth.mails'
 
 /** Fournisseur actif seulement si ses deux variables sont renseignées (le dev tourne sans identifiants Apple / Google / Discord). */
 function provider(clientId?: string, clientSecret?: string) {
@@ -27,7 +36,6 @@ export function createAuth(
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
-    // ponytail: pas de vérification d'e-mail (LKO-22)
     emailAndPassword: {
       enabled: true,
       minPasswordLength: PASSWORD_MIN,
@@ -37,6 +45,23 @@ export function createAuth(
       },
       resetPasswordTokenExpiresIn: RESET_PASSWORD_EXPIRES_SEC,
       revokeSessionsOnPasswordReset: true,
+    },
+    // Compte utilisable tout de suite, sauf les routes `@VerifiedEmail()` (créer une room, écrire) (LKO-22)
+    emailVerification: {
+      sendOnSignUp: true,
+      expiresIn: VERIFY_EMAIL_EXPIRES_HOURS * 60 * 60,
+      sendVerificationEmail: async ({ user, url }) => {
+        // Retour sur l'app web, quel que soit l'appareil qui ouvre l'e-mail
+        const link = new URL(url)
+        link.searchParams.set('callbackURL', new URL('/email-verified', env.APP_URL).href)
+        await sendMail({ to: user.email, ...verifyEmailMail(link.href) })
+      },
+    },
+    // Actif en production seulement (défaut de Better Auth), par IP
+    rateLimit: {
+      customRules: {
+        '/send-verification-email': { window: 60 * 60, max: VERIFY_EMAIL_RESENDS_PER_HOUR },
+      },
     },
     socialProviders: {
       google: provider(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
@@ -68,6 +93,15 @@ export function createAuth(
     },
     databaseHooks: {
       user: {
+        create: {
+          before: async (user) => {
+            if (isDisposableEmail(user.email))
+              throw new APIError('BAD_REQUEST', {
+                code: DISPOSABLE_EMAIL,
+                message: 'Les adresses e-mail jetables ne sont pas acceptées',
+              })
+          },
+        },
         // La date de naissance règle les droits du compte : jamais modifiable via /api/auth/update-user
         update: { before: async (data) => ('birthDate' in data ? false : undefined) },
       },
