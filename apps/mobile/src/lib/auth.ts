@@ -6,6 +6,9 @@ import * as SecureStore from 'expo-secure-store'
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://lucko.localhost:3009'
 
+/** Réponse 429 de Better Auth, dont le message est en anglais (LKO-22). */
+export const TOO_MANY_ATTEMPTS = 'Trop d’essais : attends un peu avant de réessayer.'
+
 /**
  * Client Better Auth (LKO-9). Sur téléphone, le cookie de session est gardé dans SecureStore
  * et Apple / Google / Discord s'ouvrent dans le navigateur système ; sur le web, cookie classique du navigateur.

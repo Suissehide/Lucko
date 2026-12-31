@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useWindowDimensions } from 'react-native'
 import { Frame, StepAction, StepButton, StepLayout, WIDE, Wide } from '@/components/StepFrame'
 import { useAppForm } from '@/hooks/formConfig'
-import { authClient } from '@/lib/auth'
+import { authClient, TOO_MANY_ATTEMPTS } from '@/lib/auth'
 
 const toLogin = () => router.replace('/auth')
 
@@ -27,7 +27,10 @@ export default function ResetPasswordScreen() {
       if (failed)
         return formApi.setErrorMap({
           onSubmit: {
-            form: 'Ce lien a expiré ou a déjà servi. Redemande un lien depuis la connexion.',
+            form:
+              failed.status === 429
+                ? TOO_MANY_ATTEMPTS
+                : 'Ce lien a expiré ou a déjà servi. Redemande un lien depuis la connexion.',
             fields: {},
           },
         })

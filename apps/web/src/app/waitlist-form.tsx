@@ -26,13 +26,19 @@ export function WaitlistForm() {
       return
     }
     setSending(true)
-    const { error } = await api
+    const { error, response } = await api
       .POST('/waitlist', { body: parsed.data })
-      .catch(() => ({ error: true }))
+      .catch(() => ({ error: true, response: undefined }))
     setSending(false)
+    const tooMany = response?.status === 429
     setStatus(
       error
-        ? { tone: 'err', message: 'Inscription impossible pour le moment, réessaie plus tard.' }
+        ? {
+            tone: 'err',
+            message: tooMany
+              ? 'Trop d’inscriptions depuis ta connexion : réessaie dans quelques minutes.'
+              : 'Inscription impossible pour le moment, réessaie plus tard.',
+          }
         : {
             tone: 'ok',
             message: 'C’est noté ! On te prévient dès que Lucko arrive près de chez toi.',

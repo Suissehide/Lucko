@@ -15,6 +15,7 @@ import {
 import {
   type AgeRegime,
   ageRegime,
+  DISPOSABLE_EMAIL,
   emailSchema,
   MIN_AGE,
   PASSWORD_MIN,
@@ -30,7 +31,7 @@ import { Pressable, type TextInput, useWindowDimensions, View } from 'react-nati
 import { Frame, StepAction, StepButton, StepLayout, WIDE, Wide } from '@/components/StepFrame'
 import { TableScene } from '@/components/TableScene'
 import { useAppForm } from '@/hooks/formConfig'
-import { authClient } from '@/lib/auth'
+import { authClient, TOO_MANY_ATTEMPTS } from '@/lib/auth'
 import { goBack } from '@/lib/navigation'
 import { ApiError } from '@/lib/queryClient'
 import { forgetMe, loadSignedInMe, useMeMutations } from '@/queries/useMe'
@@ -161,8 +162,12 @@ export default function AuthScreen() {
     })
     if (error?.code?.startsWith('USER_ALREADY_EXISTS'))
       return 'Un compte existe déjà avec cet e-mail : utilise « Se connecter ».'
+    if (error?.code === DISPOSABLE_EMAIL)
+      return 'Les adresses jetables ne sont pas acceptées : utilise ton adresse habituelle.'
+    if (error?.status === 429) return TOO_MANY_ATTEMPTS
     if (error) return 'Impossible de créer ton compte pour l’instant. Réessaie.'
     await loadSignedInMe()
+    setEmail(address)
     setStep(birth.regime)
   }
 
@@ -255,6 +260,7 @@ export default function AuthScreen() {
     content = (
       <Outcome
         regime={step}
+        sentTo={social ? undefined : email}
         onRestart={() => {
           setSocial(false)
           setStep('welcome')
@@ -325,7 +331,12 @@ function AccountStep({
       const { error } = await authClient.signIn.email({ email: address, password: value.password })
       if (error)
         return formApi.setErrorMap({
-          onSubmit: { fields: { password: 'E-mail ou mot de passe incorrect.' } },
+          onSubmit: {
+            fields: {
+              password:
+                error.status === 429 ? TOO_MANY_ATTEMPTS : 'E-mail ou mot de passe incorrect.',
+            },
+          },
         })
       await loadSignedInMe()
       goNext()
@@ -446,7 +457,13 @@ function ForgotStep({ email, onBack }: { email: string; onBack: () => void }) {
       })
       if (error)
         return formApi.setErrorMap({
-          onSubmit: { form: 'Impossible d’envoyer le lien pour l’instant. Réessaie.', fields: {} },
+          onSubmit: {
+            form:
+              error.status === 429
+                ? TOO_MANY_ATTEMPTS
+                : 'Impossible d’envoyer le lien pour l’instant. Réessaie.',
+            fields: {},
+          },
         })
       setSent(true)
     },
@@ -620,7 +637,16 @@ const OUTCOMES: Record<
   },
 }
 
-function Outcome({ regime, onRestart }: { regime: AgeRegime; onRestart: () => void }) {
+function Outcome({
+  regime,
+  sentTo,
+  onRestart,
+}: {
+  regime: AgeRegime
+  /** Adresse à confirmer, pour un compte créé par e-mail (LKO-22). */
+  sentTo?: string
+  onRestart: () => void
+}) {
   const o = OUTCOMES[regime]
   return (
     <Frame
@@ -639,6 +665,12 @@ function Outcome({ regime, onRestart }: { regime: AgeRegime; onRestart: () => vo
       }
     >
       <Note tone={o.tone}>{o.text}</Note>
+      {sentTo && regime !== 'too-young' ? (
+        <Typography>
+          On t’a envoyé un e-mail à {sentTo} : ouvre le lien pour pouvoir créer des rooms et écrire
+          dans les chats.
+        </Typography>
+      ) : null}
     </Frame>
   )
 }
