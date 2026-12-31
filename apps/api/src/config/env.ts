@@ -32,6 +32,8 @@ const envSchema = z
     /** Application du portail développeur Discord (OAuth2), callback <BETTER_AUTH_URL>/api/auth/callback/discord. */
     DISCORD_CLIENT_ID: z.string().optional(),
     DISCORD_CLIENT_SECRET: z.string().optional(),
+    /** Captcha Cloudflare Turnstile (LKO-22) ; sans clé, pas de vérification. */
+    TURNSTILE_SECRET_KEY: z.string().optional(),
     /** Jeton d'accès Expo, seulement si la sécurité des push est activée sur le projet Expo. */
     EXPO_ACCESS_TOKEN: z.string().optional(),
     /** Serveur d'envoi des e-mails (Resend en SMTP en production) ; hors production, Mailpit par défaut. */

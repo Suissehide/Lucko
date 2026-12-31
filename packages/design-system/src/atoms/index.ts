@@ -2,6 +2,8 @@
 export * from './Avatar'
 export * from './Badge'
 export * from './Button'
+export * from './Captcha'
+export type { CaptchaHandle } from './Captcha.types'
 export * from './Checkbox'
 export * from './Chip'
 export * from './CountBadge'

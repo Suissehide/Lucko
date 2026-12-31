@@ -12,6 +12,7 @@ import {
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { APIError } from 'better-auth/api'
+import { captcha } from 'better-auth/plugins'
 import { isSuspended, suspensionMessage } from '../admin/admin.rules'
 import type { Env } from '../config/env'
 import type { PrismaClient } from '../generated/prisma/client'
@@ -119,7 +120,19 @@ export function createAuth(
         },
       },
     },
-    plugins: [expo()],
+    plugins: [
+      expo(),
+      // Pas à la connexion : la limite d'essais par IP suffit
+      ...(env.TURNSTILE_SECRET_KEY
+        ? [
+            captcha({
+              provider: 'cloudflare-turnstile',
+              secretKey: env.TURNSTILE_SECRET_KEY,
+              endpoints: ['/sign-up/email', '/request-password-reset'],
+            }),
+          ]
+        : []),
+    ],
   })
 }
 
