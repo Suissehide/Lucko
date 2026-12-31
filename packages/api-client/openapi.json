@@ -2705,6 +2705,9 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "managed": {
+                      "type": "boolean"
+                    },
                     "osmId": {
                       "nullable": true,
                       "type": "string"
@@ -3149,6 +3152,7 @@
                     "phone",
                     "website",
                     "transitInfo",
+                    "managed",
                     "osmId",
                     "nextOpening",
                     "photos",

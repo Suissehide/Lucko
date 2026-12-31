@@ -277,6 +277,7 @@ export class ExploreService {
           orderBy: { startsAt: 'asc' },
           include: roomInclude,
         },
+        _count: { select: { staff: { where: { role: 'MANAGER' } } } },
       },
     })
     if (!venue) throw new NotFoundException('Lieu introuvable')
@@ -290,6 +291,7 @@ export class ExploreService {
     return {
       ...venue,
       following: follow !== null,
+      managed: venue._count.staff > 0,
       ...openingStatus(venue.openingHours, closures, now),
       closures,
       accessibility: accessibilityItemSchema.array().parse(venue.accessibility),
