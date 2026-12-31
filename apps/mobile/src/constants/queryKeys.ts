@@ -76,6 +76,7 @@ export const VENUE_STAFF = {
   LEAVE: 'leave_venue_staff',
   MY_CLAIM: 'my_venue_claim',
   CLAIM: 'claim_venue',
+  PROPOSE: 'propose_venue',
 } as const
 
 /** Espace lieu : fiche tenue par le gérant (LKO-175 à 178) et accueil « Ce soir » (LKO-180). */

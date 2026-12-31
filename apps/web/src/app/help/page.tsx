@@ -120,7 +120,7 @@ const FAQ: { id: string; title: string; items: { q: string; a: string }[] }[] = 
       },
       {
         q: 'Je gère un lieu, comment accéder à sa fiche ?',
-        a: 'Ouvre la fiche de ton lieu dans Lucko et touche « Revendiquer la fiche », sous l’adresse. On vérifie ta demande et on te répond par e-mail ; tu peux ensuite corriger les horaires et publier tes soirées, gratuitement. Ton lieu n’est pas encore sur Lucko, ou tu veux devenir partenaire ? Écris-nous à contact@lucko.fr.',
+        a: 'Ouvre la fiche de ton lieu dans Lucko et touche « Revendiquer la fiche », sous l’adresse. On vérifie ta demande et on te répond par e-mail ; tu peux ensuite corriger les horaires et publier tes soirées, gratuitement. Ton lieu n’est pas encore sur Lucko ? Cherche-le par son nom dans « Lieux », puis touche « Proposer ce lieu » en indiquant que tu le gères. Pour devenir partenaire, écris-nous à contact@lucko.fr.',
       },
     ],
   },
