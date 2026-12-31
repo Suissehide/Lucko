@@ -7,7 +7,9 @@ test('J-03, J-04 : créer une room et la retrouver dans Mes parties', async ({ p
   await page.getByRole('button', { name: /^Magic/ }).click()
   await page.getByRole('radio', { name: /^Amicale/ }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
-  await page.getByRole('button', { name: new RegExp(` ${openEvening().getUTCDate()}$`) }).click()
+  await page
+    .getByRole('button', { name: new RegExp(`^\\S+ ${openEvening().getUTCDate()}$`) })
+    .click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByRole('button', { name: 'Créer la room' }).click()
   await expect(page.getByText('Room créée')).toBeVisible()
