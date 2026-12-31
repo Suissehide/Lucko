@@ -564,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/venue-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueProposalsController_propose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{id}": {
         parameters: {
             query?: never;
@@ -4268,6 +4284,47 @@ export interface operations {
                         }[];
                         expectedPlayers: number;
                         visits: number | null;
+                    };
+                };
+            };
+        };
+    };
+    VenueProposalsController_propose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    type: "GAME_BAR" | "TCG_SHOP" | "CAFE" | "LUDOTHEQUE" | "ASSOCIATION" | "BAR" | "OTHER";
+                    address: string;
+                    city: string;
+                    latitude: number;
+                    longitude: number;
+                    /** @default false */
+                    manages?: boolean;
+                    /** @default  */
+                    message?: string;
+                    /** @default  */
+                    phone?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        claimed: boolean;
                     };
                 };
             };

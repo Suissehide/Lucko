@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service'
 import { importOsmVenues } from './osm-import'
 import { VenueManageController } from './venue-manage.controller'
 import { VenueManageService } from './venue-manage.service'
+import { VenueProposalsController } from './venue-proposals.controller'
 import { VenueStaffController } from './venue-staff.controller'
 import { VenueStaffService } from './venue-staff.service'
 
@@ -29,7 +30,7 @@ export class OsmImportJob implements OnModuleInit {
 }
 
 @Module({
-  controllers: [VenueStaffController, VenueManageController],
+  controllers: [VenueStaffController, VenueManageController, VenueProposalsController],
   providers: [OsmImportJob, VenueStaffService, VenueManageService],
   exports: [VenueStaffService],
 })
