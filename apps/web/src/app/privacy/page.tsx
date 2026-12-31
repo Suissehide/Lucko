@@ -164,6 +164,10 @@ export default function PrivacyPage() {
           Retours envoyés depuis l’app : conservés pour le suivi des corrections, détachés de ton
           identité à la suppression de ton compte, <ToFill>Durée maximale</ToFill>.
         </li>
+        <li>
+          Limites d’utilisation dépassées (trop de messages, de rooms…) : 90 jours, pour repérer les
+          abus.
+        </li>
         <li>Liste d’attente : jusqu’au lancement dans ta ville, au plus tard 3 ans.</li>
       </ul>
 

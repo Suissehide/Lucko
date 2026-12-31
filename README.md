@@ -85,6 +85,23 @@ Documentation interactive en dev : http://lucko.localhost:3009/docs (OpenAPI bru
 >
 > Les autres joueurs (`maya@lucko.dev`, `sam@lucko.dev`…) n'ont pas de mot de passe.
 
+## API : limites anti-abus
+
+Constantes dans `packages/shared/src/limits.ts`. Au-delà : réponse 429 avec un message affichable tel quel.
+
+| Limite | Compte normal | Compte de moins de 48 h |
+|---|---|---|
+| Rooms à venir par hôte | 5 | 3 |
+| Rooms créées en 24 h | 10 | 5 |
+| Demandes de participation en 24 h | 30 | 10 |
+| Messages par minute | 20 | 10 |
+
+- **Chat** : au plus 5 messages en 10 s, le même texte au plus 2 fois par minute, 1000 caractères.
+- **Débit global** (`@nestjs/throttler`, `apps/api/src/auth/rate-limit.guard.ts`) : 300 requêtes par minute et par route, par joueur (par IP sans compte). `@Throttle()` resserre une route, `@SkipThrottle()` l'exempte. Compteurs en mémoire, valables pour une seule instance d'API. L'IP vient de `X-Forwarded-For`, posé par Traefik (`trust proxy` dans `main.ts`).
+- **Connexion et inscription** : limites de Better Auth, par IP, en production seulement.
+- **E-mail confirmé** : `@VerifiedEmail()` réserve une route aux adresses confirmées (créer une room, écrire dans un chat), 403 `EMAIL_NOT_VERIFIED` sinon. Lien valable 24 h, 3 renvois par heure. En dev, l'e-mail est dans Mailpit. Les adresses jetables sont refusées à l'inscription.
+- **Journal** : chaque 429 d'un joueur connecté est compté dans la table `AbuseEvent` (joueur, route, jour), gardée 90 jours. Comptes à surveiller : `SELECT "userId", sum(count) FROM "AbuseEvent" GROUP BY 1 ORDER BY 2 DESC;`
+
 ## API : temps réel
 
 Socket.IO sur le même port que l'API (`apps/api/src/realtime/realtime.gateway.ts`). Contrat Zod dans `packages/shared/src/schemas/realtime.ts`.
