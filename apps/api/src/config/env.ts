@@ -95,8 +95,8 @@ const envSchema = z
       .optional(),
     /**
      * Périmètre du seed lancé au démarrage du conteneur, entre les migrations et l'API (voir
-     * seed/run.ts) : `games`, `venues` ou `demo`. Absent : aucun seed. Vérifié par le seed lui-même,
-     * pas ici : une faute de frappe fait échouer le seed, pas le démarrage de l'API.
+     * seed/run.ts) : `games`, `venues` ou `demo` (refusé en production). Absent : aucun seed.
+     * Vérifié par le seed lui-même, pas ici : une faute de frappe fait échouer le seed, pas le démarrage de l'API.
      */
     SEED_MODE: z.string().optional(),
   })

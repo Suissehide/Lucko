@@ -4,7 +4,7 @@ import { PrismaClient } from '../generated/prisma/client'
 import { importOsmVenues } from '../venues/osm-import'
 import { seedDemo } from './demo'
 import { seedGames } from './games'
-import { isSeedMode, SEED_MODES, seedPlan } from './seed.rules'
+import { allowedSeedMode, isSeedMode, SEED_MODES, seedPlan } from './seed.rules'
 
 /**
  * Remplit la base selon un périmètre (`games`, `venues` ou `demo`, voir seed.rules.ts), donné en
@@ -14,15 +14,21 @@ import { isSeedMode, SEED_MODES, seedPlan } from './seed.rules'
  */
 async function main() {
   const env = loadEnv()
-  const mode = process.argv[2] ?? env.SEED_MODE
-  if (!mode) {
+  const asked = process.argv[2] ?? env.SEED_MODE
+  if (!asked) {
     console.log('Seed : aucun périmètre demandé (SEED_MODE vide), rien à faire')
     return
   }
-  if (!isSeedMode(mode)) {
-    console.error(`Périmètre de seed inconnu : « ${mode} » (attendu : ${SEED_MODES.join(', ')})`)
+  if (!isSeedMode(asked)) {
+    console.error(`Périmètre de seed inconnu : « ${asked} » (attendu : ${SEED_MODES.join(', ')})`)
     process.exitCode = 1
     return
+  }
+  const mode = allowedSeedMode(asked, env.SENTRY_ENVIRONMENT ?? env.NODE_ENV)
+  if (mode !== asked) {
+    console.warn(
+      `Seed « ${asked} » refusé en production (comptes de test) : « ${mode} » à la place`,
+    )
   }
   const plan = seedPlan(mode)
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) })
