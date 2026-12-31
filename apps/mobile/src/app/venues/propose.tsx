@@ -85,8 +85,8 @@ export default function ProposeVenueScreen() {
     <DetailScreen title="Proposer un lieu">
       <Typography variant="h1">Proposer un lieu</Typography>
       <Typography>
-        Un bar à jeux, une boutique ou une ludothèque manque sur Lucko ? Indique-le : l’équipe vérifie
-        et publie sa fiche.
+        Un bar à jeux, une boutique ou une ludothèque manque sur Lucko ? Indique-le : l’équipe
+        vérifie et publie sa fiche.
       </Typography>
       <TextField
         label="Nom du lieu"
