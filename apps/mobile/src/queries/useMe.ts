@@ -6,7 +6,7 @@ import { ME } from '@/constants/queryKeys'
 import { api } from '@/lib/api'
 import { authClient } from '@/lib/auth'
 import { forgetPush } from '@/lib/push'
-import { ApiError, queryClient, unwrap } from '@/lib/queryClient'
+import { ApiError, persistOptions, queryClient, unwrap } from '@/lib/queryClient'
 import { disconnectRealtime } from '@/lib/realtime'
 
 // * QUERIES
@@ -65,6 +65,8 @@ export async function signOut() {
   await authClient.signOut().catch(() => undefined)
   disconnectRealtime()
   queryClient.clear()
+  // Tout de suite : le cache n'est réécrit qu'une seconde après, une page rechargée entre-temps rouvrait le compte
+  await persistOptions.persister.removeClient()
   // Pile vidée : fermer la connexion ne doit pas ramener sur un écran réservé aux joueurs connectés
   if (router.canDismiss()) router.dismissAll()
   router.replace({ pathname: '/auth', params: { signedOut: '1' } })

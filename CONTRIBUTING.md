@@ -52,6 +52,16 @@ Tous les formulaires utilisent **TanStack Form**, sur le modèle de MediSync : p
 - **Formulaire partagé entre écrans** : options et valeurs par défaut dans `src/forms/<nom>.form.ts` (`formOptions`), morceaux réutilisables en `withForm` (ex. `profile.form.ts`, `IdentityFields`, `WhereFields`, utilisés par Modifier le profil et l'onboarding).
 - **Modifications non enregistrées** : `useStore(form.store, (s) => !s.isDefaultValue)` (revient à faux si on annule ses changements, contrairement à `isDirty`) ; après l'enregistrement, `formApi.reset(valeurs enregistrées)` en fait la nouvelle référence.
 
+## Tests de bout en bout web (Playwright)
+
+`apps/e2e/` déroule les parcours principaux dans Chromium, en largeur desktop et téléphone : visiteur, inscription et connexion, rooms et événements, espace lieu, back-office, site. Les noms des tests reprennent les identifiants du parcours utilisateur (`J-05`, `G-03`…). Ils tournent sur chaque PR (job `e2e` de la CI) ; en cas d'échec, le rapport et les traces sont joints au job.
+
+1. Postgres et Mailpit démarrés : `pnpm db:up`.
+2. Une seule fois : `pnpm --filter @lucko/e2e exec playwright install chromium`.
+3. `pnpm e2e` (ou `pnpm --filter @lucko/e2e e2e:ui` pour voir les étapes). Playwright construit et lance l'API, l'app et le site sur les ports 3109 à 3111 : `pnpm dev` peut rester lancé.
+
+La base `lucko_e2e` est effacée et reseedée à chaque lancement, la base de dev n'est jamais touchée. Chaque test crée ses propres comptes (`newPlayer`) ; seuls le gérant et l'admin viennent du seed `demo`. Rien ne sort de la machine : cartes, photos et géocodage sont bloqués.
+
 ## App : tests E2E (Maestro)
 
 Les parcours de `apps/mobile/.maestro/` tournent sur l'app native : connexion et retour, carte des lieux, espace lieu. Les sous-parcours sont dans `subflows/`.

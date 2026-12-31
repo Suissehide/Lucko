@@ -13,6 +13,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "e2e": "pnpm --filter @lucko/e2e e2e",
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "lint:ci": "biome ci .",
