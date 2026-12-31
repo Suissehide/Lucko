@@ -31,7 +31,7 @@ model User {
   /// Saisie à l'inscription par e-mail, demandée après une première connexion Apple / Google
   birthDate         DateTime?           @db.Date
   role              UserRole            @default(PLAYER)
-  /// Photo de profil : visible des autres joueurs seulement une fois validée (sinon l'initiale)
+  /// Photo de profil : publiée dès l'envoi, sauf refus de l'analyse automatique (PENDING ne sert plus)
   avatarUrl         String?
   avatarStatus      AvatarStatus?
   city              String?
@@ -434,7 +434,7 @@ model VenuePhoto {
   url       String
   caption   String?
   order     Int          @default(0)
-  /// Modération (comme les avatars) : seules les photos validées sont publiques
+  /// Publiée dès l'envoi, comme les avatars
   status    AvatarStatus @default(APPROVED)
   createdAt DateTime     @default(now())
 

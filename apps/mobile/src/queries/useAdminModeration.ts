@@ -44,7 +44,7 @@ export const useAdminUserQuery = (id: string) =>
 export const useAdminAvatarsQuery = () =>
   useQuery({ queryKey: [ADMIN.AVATARS], queryFn: () => unwrap(api.GET('/admin/avatars')) })
 
-/** Photos de lieux envoyées par les gérants, en attente. */
+/** Photos de lieux publiées, les plus récentes d'abord. */
 export const useAdminVenuePhotosQuery = () =>
   useQuery({
     queryKey: [ADMIN.VENUE_PHOTOS],
@@ -79,33 +79,15 @@ export function useAdminModerationMutations() {
     onSuccess,
   })
 
-  const approveAvatar = useMutation({
-    mutationKey: [ADMIN.REVIEW_AVATAR, 'approve'],
-    mutationFn: (id: string) =>
-      unwrap(api.POST('/admin/avatars/{id}/approve', { params: { path: { id } } })),
-    onSuccess,
-  })
-
   const rejectAvatar = useMutation({
-    mutationKey: [ADMIN.REVIEW_AVATAR, 'reject'],
+    mutationKey: [ADMIN.REVIEW_AVATAR],
     mutationFn: ({ id, ...body }: AdminReasonInput & { id: string }) =>
       unwrap(api.POST('/admin/avatars/{id}/reject', { params: { path: { id } }, body })),
     onSuccess,
   })
 
-  const approveVenuePhoto = useMutation({
-    mutationKey: [ADMIN.REVIEW_VENUE_PHOTO, 'approve'],
-    mutationFn: ({ venueId, photoId }: { venueId: string; photoId: string }) =>
-      unwrap(
-        api.POST('/admin/venues/{id}/photos/{photoId}/approve', {
-          params: { path: { id: venueId, photoId } },
-        }),
-      ),
-    onSuccess,
-  })
-
   const rejectVenuePhoto = useMutation({
-    mutationKey: [ADMIN.REVIEW_VENUE_PHOTO, 'reject'],
+    mutationKey: [ADMIN.REVIEW_VENUE_PHOTO],
     mutationFn: ({
       venueId,
       photoId,
@@ -137,9 +119,7 @@ export function useAdminModerationMutations() {
     resolveReport,
     suspend,
     unsuspend,
-    approveAvatar,
     rejectAvatar,
-    approveVenuePhoto,
     rejectVenuePhoto,
     hideEvent,
   }

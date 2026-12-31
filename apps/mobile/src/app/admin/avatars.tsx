@@ -52,30 +52,22 @@ function Grid<T extends { id: string }>({
   )
 }
 
-type Rejecting =
-  | { kind: 'avatar'; id: string }
-  | { kind: 'venue'; venueId: string; photoId: string }
+type Removing = { kind: 'avatar'; id: string } | { kind: 'venue'; venueId: string; photoId: string }
 
-/** Photos que l'analyse automatique n'a pas su trancher : profils (LKO-107) et lieux. */
+/** Photos publiées des profils (LKO-107) et des lieux : un admin peut les retirer après coup. */
 export default function AdminAvatarsScreen() {
   const width = useWindowDimensions().width
   const columns = width >= 1100 ? 3 : width >= 600 ? 2 : 1
   const avatars = useAdminAvatarsQuery()
   const venuePhotos = useAdminVenuePhotosQuery()
-  const { approveAvatar, rejectAvatar, approveVenuePhoto, rejectVenuePhoto } =
-    useAdminModerationMutations()
-  const [rejecting, setRejecting] = useState<Rejecting | null>(null)
-  const [reviewed, setReviewed] = useState(0)
-  const done = () => setReviewed((n) => n + 1)
-  const error = approveAvatar.error ?? approveVenuePhoto.error
+  const { rejectAvatar, rejectVenuePhoto } = useAdminModerationMutations()
+  const [removing, setRemoving] = useState<Removing | null>(null)
 
   return (
     <AdminScreen
       section="avatars"
-      note="Photos que l’analyse automatique n’a pas su trancher : invisibles des joueurs tant qu’elles ne sont pas approuvées."
+      note="Photos publiées, visibles des joueurs. Retire celles qui ne respectent pas la charte."
     >
-      {error ? <Banner tone="err" message={error.message} /> : null}
-
       <Typography variant="title">Photos de profil</Typography>
       {avatars.isError ? (
         <Banner
@@ -90,8 +82,8 @@ export default function AdminAvatarsScreen() {
         <EmptyState
           dashed
           icon={<CircleCheck size={28} color={colors.ink} strokeWidth={2.5} />}
-          title="Rien à valider"
-          text="Toutes les photos de profil ont été traitées."
+          title="Aucune photo"
+          text="Aucun joueur n’a de photo de profil."
         />
       ) : (
         <Grid
@@ -101,12 +93,8 @@ export default function AdminAvatarsScreen() {
             <PhotoReviewCard
               uri={user.avatarUrl}
               name={user.pseudo ?? 'Sans pseudo'}
-              age={formatAgo(user.submittedAt)}
-              badge="Photo envoyée"
-              busy={approveAvatar.isPending}
               onOpen={() => openAdminUser(user.id)}
-              onApprove={() => approveAvatar.mutate(user.id, { onSuccess: done })}
-              onReject={() => setRejecting({ kind: 'avatar', id: user.id })}
+              onRemove={() => setRemoving({ kind: 'avatar', id: user.id })}
             />
           )}
         />
@@ -126,8 +114,8 @@ export default function AdminAvatarsScreen() {
         <EmptyState
           dashed
           icon={<CircleCheck size={28} color={colors.ink} strokeWidth={2.5} />}
-          title="Rien à valider"
-          text="Toutes les photos envoyées par les lieux ont été traitées."
+          title="Aucune photo"
+          text="Aucun lieu n’a de photo."
         />
       ) : (
         <Grid
@@ -139,50 +127,37 @@ export default function AdminAvatarsScreen() {
               name={photo.venue.name}
               age={formatAgo(photo.submittedAt)}
               badge="Photo du lieu"
-              busy={approveVenuePhoto.isPending}
               onOpen={() => openAdminVenue(photo.venue.id)}
-              onApprove={() =>
-                approveVenuePhoto.mutate(
-                  { venueId: photo.venue.id, photoId: photo.id },
-                  { onSuccess: done },
-                )
-              }
-              onReject={() =>
-                setRejecting({ kind: 'venue', venueId: photo.venue.id, photoId: photo.id })
+              onRemove={() =>
+                setRemoving({ kind: 'venue', venueId: photo.venue.id, photoId: photo.id })
               }
             />
           )}
         />
       )}
 
-      {reviewed > 0 ? (
-        <Typography variant="small" weight={600} style={{ color: colors.venue }}>
-          {reviewed} photo{reviewed > 1 ? 's traitées' : ' traitée'} pendant cette session.
-        </Typography>
-      ) : null}
       <ActionDialog
-        key={rejecting ? JSON.stringify(rejecting) : 'closed'}
-        visible={rejecting !== null}
-        title="Refuser la photo ?"
+        key={removing ? JSON.stringify(removing) : 'closed'}
+        visible={removing !== null}
+        title="Retirer la photo ?"
         message={
-          rejecting?.kind === 'venue'
+          removing?.kind === 'venue'
             ? 'Elle est supprimée de la fiche du lieu.'
             : 'Elle est retirée du profil : le joueur garde son initiale.'
         }
-        confirmLabel="Refuser"
-        onCancel={() => setRejecting(null)}
+        confirmLabel="Retirer"
+        onCancel={() => setRemoving(null)}
         onConfirm={async ({ text }) => {
-          if (!rejecting) return
-          if (rejecting.kind === 'avatar')
-            await rejectAvatar.mutateAsync({ id: rejecting.id, reason: text })
+          if (!removing) return
+          if (removing.kind === 'avatar')
+            await rejectAvatar.mutateAsync({ id: removing.id, reason: text })
           else
             await rejectVenuePhoto.mutateAsync({
-              venueId: rejecting.venueId,
-              photoId: rejecting.photoId,
+              venueId: removing.venueId,
+              photoId: removing.photoId,
               reason: text,
             })
-          setRejecting(null)
-          done()
+          setRemoving(null)
         }}
       />
     </AdminScreen>

@@ -842,10 +842,9 @@ export async function seedDemo(client: PrismaClient) {
     ['jeux-de-societe'],
     tuesdayToSaturday(18 * 60, 1 * 60),
   )
-  // Photo de profil à valider
   await prisma.user.update({
     where: { id: 'demo-jade' },
-    data: { avatarUrl: 'https://picsum.photos/seed/lucko-jade/400/400', avatarStatus: 'PENDING' },
+    data: { avatarUrl: 'https://picsum.photos/seed/lucko-jade/400/400', avatarStatus: 'APPROVED' },
   })
   // Doublon de Magic à fusionner, avec un joueur et un profil Commander
   const duplicate = await prisma.game.upsert({

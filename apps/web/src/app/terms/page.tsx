@@ -45,8 +45,8 @@ export default function TermsPage() {
       <ul>
         <li>
           choisir un pseudo et une photo corrects : pas d’insulte, de contenu choquant ni
-          d’usurpation d’identité. Les photos sont vérifiées avant d’être visibles par les autres
-          joueurs ;
+          d’usurpation d’identité. Une photo qui ne respecte pas ces règles peut être retirée à tout
+          moment ;
         </li>
         <li>
           respecter les autres joueurs comme le personnel des lieux, en ligne comme sur place ;

@@ -23,7 +23,7 @@ import {
 
 const DATA = [
   'Son e-mail et sa date de naissance, pour son compte et les règles liées à son âge.',
-  'Son pseudo, sa photo (vérifiée avant d’être visible), sa ville et ses jeux : jamais sa ville exacte pour les autres joueurs.',
+  'Son pseudo, sa photo, sa ville et ses jeux, visibles des autres joueurs : jamais sa ville exacte pour les autres joueurs.',
   'Les parties qu’il ou elle rejoint, sa présence et ses points d’expérience.',
   'Les messages du chat des parties auxquelles il ou elle participe.',
 ]

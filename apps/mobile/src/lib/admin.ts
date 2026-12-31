@@ -78,11 +78,7 @@ export const adminSidebarItems = (dashboard?: AdminDashboard): SidebarItem[] => 
     badge: badge(dashboard?.openReports),
     alert: !!dashboard?.minorReports,
   },
-  {
-    key: 'avatars',
-    label: 'Photos',
-    badge: badge((dashboard?.pendingAvatars ?? 0) + (dashboard?.pendingVenuePhotos ?? 0)),
-  },
+  { key: 'avatars', label: 'Photos' },
   { key: 'users', label: 'Joueurs', badge: badge(dashboard?.suspendedPlayers) },
   { key: 'results', label: 'Résultats contestés', badge: badge(dashboard?.disputedResults) },
   { key: 'visits', label: 'Venues contestées', badge: badge(dashboard?.disputedVisits) },
@@ -102,7 +98,7 @@ export const ADMIN_TITLES: Record<AdminSection, string> = {
   dashboard: 'Back-office',
   reports: 'Signalements',
   users: 'Joueurs',
-  avatars: 'Photos à valider',
+  avatars: 'Photos publiées',
   results: 'Résultats contestés',
   visits: 'Venues contestées',
   venues: 'Lieux et événements',
@@ -173,17 +169,6 @@ export function queueCards(d: AdminDashboard) {
       label: 'Signalements ouverts',
       color: colors.room,
       note: d.oldestReportAt ? `Le plus ancien : ${formatAgo(d.oldestReportAt)}` : 'File vide',
-    },
-    {
-      key: 'avatars',
-      value: d.pendingAvatars + d.pendingVenuePhotos,
-      label: 'Photos à valider',
-      color: colors.event,
-      note: d.pendingVenuePhotos
-        ? `Dont ${d.pendingVenuePhotos} de lieu${d.pendingVenuePhotos > 1 ? 'x' : ''}`
-        : d.oldestAvatarAt
-          ? `La plus ancienne : ${formatAgo(d.oldestAvatarAt)}`
-          : 'File vide',
     },
     {
       key: 'venues',

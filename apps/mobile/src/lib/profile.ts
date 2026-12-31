@@ -28,7 +28,7 @@ export const placeLine = (me: Me, short?: boolean) =>
 
 export const vibeLabels = (me: Me) => me.vibes.map((v) => PLAY_VIBE_LABELS[v].label)
 
-/** Photo montrée seulement une fois validée : sinon l'initiale. */
+/** Photo retirée par un admin : l'initiale. */
 export const visibleAvatar = (me: Me) => (me.avatarStatus === 'APPROVED' ? me.avatarUrl : null)
 
 export const AVATAR_STATUS: Record<
@@ -36,17 +36,17 @@ export const AVATAR_STATUS: Record<
   { label: string; tone: StatusTone; help: string }
 > = {
   APPROVED: {
-    label: 'Photo validée',
+    label: 'Photo en ligne',
     tone: 'ok',
     help: 'Ta photo est visible par les autres joueurs.',
   },
   PENDING: {
     label: 'En vérification',
     tone: 'warn',
-    help: 'Quelqu’un de l’équipe vérifie ta photo. En attendant, les autres joueurs voient ton initiale.',
+    help: 'Ta photo sera bientôt visible par les autres joueurs.',
   },
   REJECTED: {
-    label: 'Photo refusée',
+    label: 'Photo retirée',
     tone: 'err',
     help: 'Elle ne respecte pas la charte de la communauté. Choisis-en une autre.',
   },

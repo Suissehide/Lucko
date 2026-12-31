@@ -109,7 +109,7 @@ export class UsersService {
 
   /**
    * Nouvelle photo de profil, analysée avant d'être enregistrée : refusée d'office (422, l'ancienne
-   * reste), validée tout de suite ou mise en attente d'un admin au moindre doute.
+   * reste) ou publiée tout de suite.
    */
   async setAvatar(user: User, file: Buffer) {
     const type = imageType(file)

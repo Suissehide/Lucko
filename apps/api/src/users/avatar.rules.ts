@@ -21,7 +21,6 @@ export type ImageScores = {
     sexual_activity: number
     sexual_display: number
     erotica: number
-    very_suggestive: number
   }
   gore: { prob: number }
   offensive: {
@@ -34,16 +33,15 @@ export type ImageScores = {
   }
 }
 
-// ponytail: seuils à régler avec les premiers refus et les faux positifs vus dans la file admin
+// ponytail: seuil à régler avec les premiers refus à tort
 const REJECT_AT = 0.8
-const REVIEW_AT = 0.4
 
 /**
- * Refusée d'office si la photo est sûrement explicite, sanglante ou haineuse ; en attente d'un admin
- * au moindre doute ; validée sinon. `null` (analyse indisponible) : en attente.
+ * Refusée d'office si la photo est sûrement explicite, sanglante ou haineuse ; publiée sinon, même
+ * dans le doute ou sans analyse (`null`) : un admin peut la retirer après coup.
  */
 export function avatarVerdict(scores: ImageScores | null): AvatarStatus {
-  if (!scores) return 'PENDING'
+  if (!scores) return 'APPROVED'
   const { nudity, gore, offensive } = scores
   const { middle_finger, ...hate } = offensive
   const unsafe = Math.max(
@@ -53,8 +51,5 @@ export function avatarVerdict(scores: ImageScores | null): AvatarStatus {
     gore.prob,
     ...Object.values(hate),
   )
-  if (unsafe >= REJECT_AT) return 'REJECTED'
-  return Math.max(unsafe, nudity.very_suggestive, middle_finger) >= REVIEW_AT
-    ? 'PENDING'
-    : 'APPROVED'
+  return unsafe >= REJECT_AT ? 'REJECTED' : 'APPROVED'
 }

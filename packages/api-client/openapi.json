@@ -30669,11 +30669,6 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
-                    "pendingAvatars": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
                     "pendingVenues": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -30704,18 +30699,7 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
-                    "pendingVenuePhotos": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
                     "oldestReportAt": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                    },
-                    "oldestAvatarAt": {
                       "nullable": true,
                       "type": "string",
                       "format": "date-time",
@@ -30731,16 +30715,13 @@
                   "required": [
                     "openReports",
                     "minorReports",
-                    "pendingAvatars",
                     "pendingVenues",
                     "suspendedPlayers",
                     "disputedResults",
                     "disputedVisits",
                     "newFeedback",
                     "pendingClaims",
-                    "pendingVenuePhotos",
                     "oldestReportAt",
-                    "oldestAvatarAt",
                     "pendingVenueNames"
                   ]
                 }
@@ -31541,46 +31522,17 @@
                       },
                       "avatarUrl": {
                         "type": "string"
-                      },
-                      "submittedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                       }
                     },
                     "required": [
                       "id",
                       "pseudo",
-                      "avatarUrl",
-                      "submittedAt"
+                      "avatarUrl"
                     ]
                   }
                 }
               }
             }
-          }
-        },
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/admin/avatars/{id}/approve": {
-      "post": {
-        "operationId": "AdminModerationController_approveAvatar",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
           }
         },
         "tags": [
@@ -31682,37 +31634,6 @@
                 }
               }
             }
-          }
-        },
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/admin/venues/{id}/photos/{photoId}/approve": {
-      "post": {
-        "operationId": "AdminModerationController_approveVenuePhoto",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "photoId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
           }
         },
         "tags": [

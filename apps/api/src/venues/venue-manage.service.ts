@@ -143,7 +143,7 @@ export class VenueManageService {
 
   /**
    * Photo envoyée par le gérant (LKO-177) : format lu dans le fichier, 10 au plus, ajoutée en dernier.
-   * Analysée comme un avatar : 422 si refusée d'office ; publique une fois validée.
+   * Analysée comme un avatar : 422 si refusée d'office, publique tout de suite sinon.
    */
   async addPhoto(venueId: string, file: Buffer) {
     await this.venueOrThrow(venueId)
@@ -152,7 +152,6 @@ export class VenueManageService {
     const count = await this.prisma.venuePhoto.count({ where: { venueId } })
     const full = photoLimitError(count)
     if (full) throw new ConflictException(full)
-    // Même analyse que les avatars : refusée d'office, ou en attente d'un admin au moindre doute
     const status = await this.imageScan.verdict(file, type.mime)
     if (status === 'REJECTED')
       throw new UnprocessableEntityException(

@@ -71,7 +71,6 @@ export type AdminActionItem = z.input<typeof adminActionSchema>
 export const adminDashboardSchema = z.object({
   openReports: z.number().int(),
   minorReports: z.number().int(),
-  pendingAvatars: z.number().int(),
   pendingVenues: z.number().int(),
   suspendedPlayers: z.number().int(),
   /** Résultats de rooms classées contestés (LKO-83). */
@@ -82,10 +81,7 @@ export const adminDashboardSchema = z.object({
   newFeedback: z.number().int(),
   /** Demandes « C'est mon lieu » à vérifier (LKO-173). */
   pendingClaims: z.number().int(),
-  /** Photos de lieux envoyées par les gérants, à valider. */
-  pendingVenuePhotos: z.number().int(),
   oldestReportAt: isoDateTime.nullable(),
-  oldestAvatarAt: isoDateTime.nullable(),
   /** Les 3 premiers lieux en attente. */
   pendingVenueNames: z.array(z.string()),
 })
@@ -145,22 +141,22 @@ export const adminUserDetailSchema = adminUserSchema.extend({
 })
 export type AdminUserDetail = z.input<typeof adminUserDetailSchema>
 
-/** GET /admin/avatars : photos de profil en attente de validation. */
-export const pendingAvatarSchema = z.object({
+/** GET /admin/avatars : photos de profil publiées. */
+export const adminAvatarSchema = z.object({
   id: z.string(),
   pseudo: z.string().nullable(),
   avatarUrl: z.string(),
-  submittedAt: isoDateTime,
 })
-export type PendingAvatar = z.input<typeof pendingAvatarSchema>
+export type AdminAvatar = z.input<typeof adminAvatarSchema>
 
-export const pendingVenuePhotoSchema = z.object({
+/** GET /admin/venue-photos : photos de lieux publiées. */
+export const adminVenuePhotoSchema = z.object({
   id: z.string(),
   url: z.string(),
   venue: z.object({ id: z.string(), name: z.string() }),
   submittedAt: isoDateTime,
 })
-export type PendingVenuePhoto = z.input<typeof pendingVenuePhotoSchema>
+export type AdminVenuePhoto = z.input<typeof adminVenuePhotoSchema>
 
 export const adminVenueQuerySchema = adminSearchSchema.extend({
   status: z.enum(VENUE_STATUSES).optional(),
