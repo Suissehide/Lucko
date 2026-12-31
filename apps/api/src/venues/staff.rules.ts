@@ -51,6 +51,45 @@ export function claimError(venue: { status: string }, alreadyStaff: boolean, pen
 
 const greeting = (pseudo: string | null) => (pseudo ? `Bonjour ${pseudo},` : 'Bonjour,')
 
+/**
+ * E-mail aux admins à chaque nouvelle revendication : sans lui, seule la pastille du back-office
+ * la signale et la demande attend qu'un admin y passe.
+ */
+export function claimReceivedMail(
+  claim: {
+    venueName: string
+    city: string
+    pseudo: string | null
+    email: string
+    message: string
+    phone: string
+  },
+  pending: number,
+  appUrl: string,
+) {
+  const who = claim.pseudo ? `${claim.pseudo} (${claim.email})` : claim.email
+  return {
+    subject: `Nouvelle demande : ${claim.venueName} (${claim.city})`,
+    html: mailHtml({
+      preheader: `${who} demande à gérer ${claim.venueName}.`,
+      tone: 'warning',
+      verdict: 'Revendication à vérifier',
+      headline: claim.venueName,
+      greeting: 'Bonjour,',
+      paragraphs: [
+        `${who} demande à gérer la fiche de ${claim.venueName}, à ${claim.city}.`,
+        claim.phone ? `Téléphone indiqué : ${claim.phone}.` : 'Aucun téléphone indiqué.',
+        pending > 1
+          ? `${pending} demandes attendent une réponse.`
+          : 'C’est la seule demande en attente.',
+      ],
+      quote: { label: 'Son message', text: claim.message },
+      action: { label: 'Ouvrir les demandes', href: `${appUrl}/admin/claims` },
+      footer: 'Tu reçois cet e-mail parce que tu es admin de Lucko.',
+    }),
+  }
+}
+
 /** E-mail au joueur dont la revendication est tranchée (LKO-173). */
 export function claimDecisionMail(
   pseudo: string | null,

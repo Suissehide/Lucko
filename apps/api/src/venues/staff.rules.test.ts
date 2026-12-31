@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { VENUE_ROLES } from '../auth/auth.decorators'
-import { claimError, staffCandidateError, staffChangeError } from './staff.rules'
+import { claimError, claimReceivedMail, staffCandidateError, staffChangeError } from './staff.rules'
 import { VenueStaffController } from './venue-staff.controller'
 
 const now = new Date('2026-12-07T12:00:00Z')
@@ -75,6 +75,32 @@ describe('claimError', () => {
     expect(claimError({ status: 'PENDING' }, false, false)).toMatch(/pas encore publié/)
     expect(claimError(published, true, false)).toMatch(/déjà partie/)
     expect(claimError(published, false, true)).toMatch(/déjà en cours/)
+  })
+})
+
+describe('claimReceivedMail', () => {
+  const claim = {
+    venueName: 'La Taverne des Dés',
+    city: 'Bordeaux',
+    pseudo: 'Maya',
+    email: 'maya@exemple.fr',
+    message: 'Gérante depuis 2021 <b>',
+    phone: '',
+  }
+
+  it('nomme le lieu, le joueur, et mène aux demandes du back-office', () => {
+    const mail = claimReceivedMail(claim, 3, 'https://app.lucko.fr')
+    expect(mail.subject).toBe('Nouvelle demande : La Taverne des Dés (Bordeaux)')
+    expect(mail.html).toContain('Maya (maya@exemple.fr)')
+    expect(mail.html).toContain('https://app.lucko.fr/admin/claims')
+    expect(mail.html).toContain('3 demandes attendent une réponse.')
+    expect(mail.html).toContain('Aucun téléphone indiqué.')
+  })
+
+  it('échappe le message du joueur', () => {
+    const { html } = claimReceivedMail(claim, 1, 'https://app.lucko.fr')
+    expect(html).toContain('Gérante depuis 2021 &lt;b&gt;')
+    expect(html).not.toContain('2021 <b>')
   })
 })
 

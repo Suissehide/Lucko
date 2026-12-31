@@ -3515,6 +3515,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        venue: {
+                            id: string;
+                            slug: string;
+                            name: string;
+                            address: string;
+                            city: string;
+                        };
                         claim: {
                             id: string;
                             /** @enum {string} */

@@ -4177,6 +4177,33 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "venue": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "name",
+                        "address",
+                        "city"
+                      ]
+                    },
                     "claim": {
                       "nullable": true,
                       "type": "object",
@@ -4221,6 +4248,7 @@
                     }
                   },
                   "required": [
+                    "venue",
                     "claim"
                   ]
                 }

@@ -51,8 +51,20 @@ export const venueClaimSchema = z.object({
 })
 export type VenueClaim = z.input<typeof venueClaimSchema>
 
-/** GET /venues/:venueId/claim : `claim` null si le joueur n'a jamais demandé à gérer ce lieu. */
-export const myVenueClaimSchema = z.object({ claim: venueClaimSchema.nullable() })
+/**
+ * GET /venues/:venueId/claim : le lieu revendiqué (son nom ne survit pas au passage par la connexion),
+ * et `claim`, null si le joueur n'a jamais demandé à gérer ce lieu.
+ */
+export const myVenueClaimSchema = z.object({
+  venue: z.object({
+    id: z.string(),
+    slug: z.string(),
+    name: z.string(),
+    address: z.string(),
+    city: z.string(),
+  }),
+  claim: venueClaimSchema.nullable(),
+})
 export type MyVenueClaim = z.input<typeof myVenueClaimSchema>
 
 /** Demande vue dans le back-office, avec le lieu et le joueur. */
