@@ -75,11 +75,11 @@ export class VenueStaffController {
     return this.staff.remove(venueId, user.id, false)
   }
 
-  /** « C'est mon lieu » (LKO-172) : ma dernière demande pour ce lieu, null si aucune. */
+  /** « C'est mon lieu » (LKO-172) : le lieu, et ma dernière demande pour ce lieu (null si aucune). */
   @Get('claim')
   @ZodResponse(myVenueClaimSchema)
-  async myClaim(@Param('venueId') venueId: string, @CurrentUser() user: User) {
-    return { claim: await this.staff.myClaim(venueId, user.id) }
+  myClaim(@Param('venueId') venueId: string, @CurrentUser() user: User) {
+    return this.staff.myClaim(venueId, user.id)
   }
 
   /** Demander à gérer la fiche ; l'équipe Lucko vérifie puis accepte ou refuse (LKO-173). */

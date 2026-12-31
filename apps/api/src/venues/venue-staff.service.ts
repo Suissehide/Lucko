@@ -1,9 +1,16 @@
 import type { VenueStaffRole } from '@lucko/shared'
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { loadEnv } from '../config/env'
 import { Prisma, type User } from '../generated/prisma/client'
 import { MailService } from '../mail/mail.service'
 import { PrismaService } from '../prisma/prisma.service'
-import { claimDecisionMail, claimError, staffCandidateError, staffChangeError } from './staff.rules'
+import {
+  claimDecisionMail,
+  claimError,
+  claimReceivedMail,
+  staffCandidateError,
+  staffChangeError,
+} from './staff.rules'
 
 type Tx = Prisma.TransactionClient
 
@@ -41,6 +48,9 @@ const SERIALIZABLE = { isolationLevel: Prisma.TransactionIsolationLevel.Serializ
  */
 @Injectable()
 export class VenueStaffService {
+  private readonly logger = new Logger(VenueStaffService.name)
+  private readonly env = loadEnv()
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
@@ -112,13 +122,15 @@ export class VenueStaffService {
     }, SERIALIZABLE)
   }
 
-  /** Dernière demande du joueur pour ce lieu, null s'il n'en a jamais fait. */
+  /** Le lieu, et la dernière demande du joueur pour ce lieu (null s'il n'en a jamais fait). */
   async myClaim(venueId: string, userId: string) {
-    return this.prisma.venueClaim.findFirst({
+    const { status: _, ...venue } = await this.venueOrThrow(venueId)
+    const claim = await this.prisma.venueClaim.findFirst({
       where: { venueId, userId },
       orderBy: { createdAt: 'desc' },
       select: claimSelect,
     })
+    return { venue, claim }
   }
 
   async claim(venueId: string, user: User, body: { message: string; phone: string }) {
@@ -132,10 +144,12 @@ export class VenueStaffService {
     const error = claimError(venue, staff > 0, pending > 0)
     if (error) throw new ConflictException(error)
     try {
-      return await this.prisma.venueClaim.create({
+      const created = await this.prisma.venueClaim.create({
         data: { venueId, userId: user.id, message: body.message, phone: body.phone },
         select: claimSelect,
       })
+      await this.notifyAdmins(venue, user, body)
+      return created
     } catch (e) {
       // Double envoi : l'index partiel garde une seule demande en attente
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
@@ -208,10 +222,41 @@ export class VenueStaffService {
     }, SERIALIZABLE)
   }
 
+  /** Prévient chaque admin d'une nouvelle demande. Un envoi raté ne fait pas échouer la demande. */
+  private async notifyAdmins(
+    venue: { name: string; city: string },
+    user: User,
+    body: { message: string; phone: string },
+  ) {
+    try {
+      const [admins, pending] = await Promise.all([
+        this.prisma.user.findMany({
+          where: { role: 'ADMIN', deletedAt: null },
+          select: { email: true },
+        }),
+        this.prisma.venueClaim.count({ where: { status: 'PENDING' } }),
+      ])
+      const mail = claimReceivedMail(
+        {
+          venueName: venue.name,
+          city: venue.city,
+          pseudo: user.pseudo,
+          email: user.email,
+          ...body,
+        },
+        pending,
+        this.env.APP_URL,
+      )
+      await Promise.all(admins.map(({ email }) => this.mail.send({ to: email, ...mail })))
+    } catch (e) {
+      this.logger.error(`Alerte admin non envoyée pour la revendication de ${venue.name}`, e)
+    }
+  }
+
   private async venueOrThrow(venueId: string) {
     const venue = await this.prisma.venue.findUnique({
       where: { id: venueId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, slug: true, name: true, address: true, city: true },
     })
     if (!venue) throw new NotFoundException('Lieu introuvable')
     return venue
