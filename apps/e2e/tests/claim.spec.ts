@@ -41,7 +41,7 @@ test('G-13, A-02 : un visiteur revendique un lieu, l’admin accepte, il en devi
 
   await expect(page).toHaveURL(new RegExp(`/claim/${venue.id}`))
   // Le nom du lieu ne passe pas par l'URL de connexion : le formulaire le relit
-  await expect(page.getByText(name)).toBeVisible()
+  await expect(page.getByText(name).filter({ visible: true })).toBeVisible()
   await page.getByLabel('Qui es-tu dans ce lieu ?').fill('Gérant depuis 2021')
   await page.getByRole('button', { name: 'Envoyer la demande' }).click()
   await expect(page.getByText(/^Demande envoyée le/)).toBeVisible()
