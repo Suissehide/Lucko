@@ -80,6 +80,12 @@ export const createRoomSchema = z
 
 export const createdRoomSchema = z.object({ id: z.string() })
 
+/** GET /rooms/quota : créations encore permises sur 24 h, et motif si le joueur ne peut plus en créer. */
+export const roomQuotaSchema = z.object({
+  remaining: z.number().int(),
+  refusal: z.string().nullable(),
+})
+
 /** Forme JSON envoyée par l'app (date en chaîne ISO). Côté API, `z.output` donne la `Date`. */
 export type CreateRoomInput = z.input<typeof createRoomSchema>
 

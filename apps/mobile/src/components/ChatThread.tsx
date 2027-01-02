@@ -30,6 +30,7 @@ import { Flag, Trash2 } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
 import { FlatList, KeyboardAvoidingView, Platform, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { VerifyEmailBanner } from '@/components/VerifyEmailBanner'
 import { authorColor, chatColor, chatDetail, threadLayout } from '@/lib/chat'
 import { goBack, openEvent, openRoom } from '@/lib/navigation'
 import { ApiError } from '@/lib/queryClient'
@@ -243,29 +244,33 @@ export function ChatThread({ chat: ref, compact }: { chat: ChatRef; compact?: bo
           onClose={() => setReported(false)}
         />
       ) : null}
-      <ChatComposer
-        compact={compact}
-        value={text}
-        onChange={onChange}
-        onSend={onSend}
-        maxLength={CHAT_MESSAGE_MAX}
-        status={chat.typing ? `${chat.typing} écrit…` : null}
-        accessory={
-          first.moderator ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Toggle
-                value={announcement}
-                onChange={setAnnouncement}
-                label="Envoyer comme annonce"
-              />
-              <Typography variant="small" style={{ flex: 1 }}>
-                <Text style={{ ...font('body', 800), color: colors.ink }}>Annonce</Text> : épinglée
-                et notifiée à tous, même en sourdine
-              </Typography>
-            </View>
-          ) : null
-        }
-      />
+      {me?.emailVerified === false ? (
+        <VerifyEmailBanner />
+      ) : (
+        <ChatComposer
+          compact={compact}
+          value={text}
+          onChange={onChange}
+          onSend={onSend}
+          maxLength={CHAT_MESSAGE_MAX}
+          status={chat.typing ? `${chat.typing} écrit…` : null}
+          accessory={
+            first.moderator ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Toggle
+                  value={announcement}
+                  onChange={setAnnouncement}
+                  label="Envoyer comme annonce"
+                />
+                <Typography variant="small" style={{ flex: 1 }}>
+                  <Text style={{ ...font('body', 800), color: colors.ink }}>Annonce</Text> :
+                  épinglée et notifiée à tous, même en sourdine
+                </Typography>
+              </View>
+            ) : null
+          }
+        />
+      )}
     </View>
   ) : null
 

@@ -1,6 +1,8 @@
 import {
   Banner,
   Button,
+  Captcha,
+  type CaptchaHandle,
   font,
   InlineLink,
   Logo,
@@ -14,6 +16,7 @@ import {
 import {
   type AgeRegime,
   ageRegime,
+  DISPOSABLE_EMAIL,
   emailSchema,
   MIN_AGE,
   PASSWORD_MIN,
@@ -29,7 +32,13 @@ import { PasswordToggle } from '@/components/PasswordToggle'
 import { Frame, StepAction, StepButton, StepLayout, WIDE, Wide } from '@/components/StepFrame'
 import { TableScene } from '@/components/TableScene'
 import { useAppForm } from '@/hooks/formConfig'
-import { authClient } from '@/lib/auth'
+import {
+  authClient,
+  CAPTCHA_FAILED,
+  captchaFailed,
+  TOO_MANY_ATTEMPTS,
+  TURNSTILE_SITE_KEY,
+} from '@/lib/auth'
 import { goBack } from '@/lib/navigation'
 import { ApiError } from '@/lib/queryClient'
 import { forgetMe, loadSignedInMe, useMeMutations } from '@/queries/useMe'
@@ -150,18 +159,28 @@ export default function AuthScreen() {
   }
 
   /** Création du compte e-mail, date de naissance connue : l'erreur revient sur le champ e-mail. */
-  const createAccount = async (address: string, password: string) => {
+  const createAccount = async (
+    address: string,
+    password: string,
+    headers: Record<string, string>,
+  ) => {
     if (!birth) return void setStep('birth')
     const { error } = await authClient.signUp.email({
       email: address,
       password,
       name: '',
       birthDate: birth.date,
+      fetchOptions: { headers },
     })
     if (error?.code?.startsWith('USER_ALREADY_EXISTS'))
       return 'Un compte existe déjà avec cet e-mail : utilise « Se connecter ».'
+    if (error?.code === DISPOSABLE_EMAIL)
+      return 'Les adresses jetables ne sont pas acceptées : utilise ton adresse habituelle.'
+    if (error?.status === 429) return TOO_MANY_ATTEMPTS
+    if (error && captchaFailed(error)) return CAPTCHA_FAILED
     if (error) return 'Impossible de créer ton compte pour l’instant. Réessaie.'
     await loadSignedInMe()
+    setEmail(address)
     setStep(birth.regime)
   }
 
@@ -254,6 +273,7 @@ export default function AuthScreen() {
     content = (
       <Outcome
         regime={step}
+        sentTo={social ? undefined : email}
         onRestart={() => {
           setSocial(false)
           setStep('welcome')
@@ -306,10 +326,15 @@ function AccountStep({
   onMode: (mode: AccountMode, typed: string) => void
   onBack: () => void
   /** Renvoie un message d'erreur si le compte n'a pas pu être créé (e-mail déjà utilisé…). */
-  onCreate: (email: string, password: string) => Promise<string | undefined>
+  onCreate: (
+    email: string,
+    password: string,
+    headers: Record<string, string>,
+  ) => Promise<string | undefined>
   onForgot: (email: string) => void
 }) {
   const passwordRef = useRef<TextInput>(null)
+  const captcha = useRef<CaptchaHandle>(null)
   const [showPassword, setShowPassword] = useState(false)
   const create = mode === 'create'
   const form = useAppForm({
@@ -317,14 +342,23 @@ function AccountStep({
     onSubmit: async ({ value, formApi }) => {
       const address = emailSchema.parse(value.email)
       if (create) {
-        const failure = await onCreate(address, value.password)
+        const failure = await onCreate(
+          address,
+          value.password,
+          (await captcha.current?.headers()) ?? {},
+        )
         if (failure) formApi.setErrorMap({ onSubmit: { fields: { email: failure } } })
         return
       }
       const { error } = await authClient.signIn.email({ email: address, password: value.password })
       if (error)
         return formApi.setErrorMap({
-          onSubmit: { fields: { password: 'E-mail ou mot de passe incorrect.' } },
+          onSubmit: {
+            fields: {
+              password:
+                error.status === 429 ? TOO_MANY_ATTEMPTS : 'E-mail ou mot de passe incorrect.',
+            },
+          },
         })
       await loadSignedInMe()
       goNext()
@@ -411,7 +445,9 @@ function AccountStep({
           />
         )}
       </form.AppField>
-      {create ? null : (
+      {create ? (
+        <Captcha ref={captcha} siteKey={TURNSTILE_SITE_KEY} />
+      ) : (
         <TextLink
           muted
           label="Mot de passe oublié ?"
@@ -428,16 +464,26 @@ function AccountStep({
  */
 function ForgotStep({ email, onBack }: { email: string; onBack: () => void }) {
   const [sent, setSent] = useState(false)
+  const captcha = useRef<CaptchaHandle>(null)
   const form = useAppForm({
     defaultValues: { email },
     onSubmit: async ({ value, formApi }) => {
       const { error } = await authClient.requestPasswordReset({
         email: emailSchema.parse(value.email),
         redirectTo: Linking.createURL('/reset-password'),
+        fetchOptions: { headers: await captcha.current?.headers() },
       })
       if (error)
         return formApi.setErrorMap({
-          onSubmit: { form: 'Impossible d’envoyer le lien pour l’instant. Réessaie.', fields: {} },
+          onSubmit: {
+            form:
+              error.status === 429
+                ? TOO_MANY_ATTEMPTS
+                : captchaFailed(error)
+                  ? CAPTCHA_FAILED
+                  : 'Impossible d’envoyer le lien pour l’instant. Réessaie.',
+            fields: {},
+          },
         })
       setSent(true)
     },
@@ -492,6 +538,7 @@ function ForgotStep({ email, onBack }: { email: string; onBack: () => void }) {
               />
             )}
           </form.AppField>
+          <Captcha ref={captcha} siteKey={TURNSTILE_SITE_KEY} />
           <form.AppForm>
             <form.FormError />
           </form.AppForm>
@@ -611,7 +658,16 @@ const OUTCOMES: Record<
   },
 }
 
-function Outcome({ regime, onRestart }: { regime: AgeRegime; onRestart: () => void }) {
+function Outcome({
+  regime,
+  sentTo,
+  onRestart,
+}: {
+  regime: AgeRegime
+  /** Adresse à confirmer, pour un compte créé par e-mail (LKO-22). */
+  sentTo?: string
+  onRestart: () => void
+}) {
   const o = OUTCOMES[regime]
   return (
     <Frame
@@ -635,6 +691,12 @@ function Outcome({ regime, onRestart }: { regime: AgeRegime; onRestart: () => vo
       }
     >
       <Note tone={o.tone}>{o.text}</Note>
+      {sentTo && regime !== 'too-young' ? (
+        <Typography>
+          On t’a envoyé un e-mail à {sentTo} : ouvre le lien pour pouvoir créer des rooms et écrire
+          dans les chats.
+        </Typography>
+      ) : null}
     </Frame>
   )
 }

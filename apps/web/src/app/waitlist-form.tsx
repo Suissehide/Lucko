@@ -1,7 +1,8 @@
 'use client'
 import { createApiClient } from '@lucko/api-client'
+import { Captcha, type CaptchaHandle } from '@lucko/design-system'
 import { joinWaitlistSchema } from '@lucko/shared'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import s from './landing.module.css'
 
 const api = createApiClient(process.env.NEXT_PUBLIC_API_URL ?? 'http://lucko.localhost:3009')
@@ -12,6 +13,7 @@ type Status = { tone: 'ok' | 'err'; message: string } | null
 export function WaitlistForm() {
   const [sending, setSending] = useState(false)
   const [status, setStatus] = useState<Status>(null)
+  const captcha = useRef<CaptchaHandle>(null)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -26,13 +28,22 @@ export function WaitlistForm() {
       return
     }
     setSending(true)
-    const { error } = await api
-      .POST('/waitlist', { body: parsed.data })
-      .catch(() => ({ error: true }))
+    const { error, response } = await api
+      .POST('/waitlist', { body: parsed.data, headers: await captcha.current?.headers() })
+      .catch(() => ({ error: true, response: undefined }))
     setSending(false)
+    const tooMany = response?.status === 429
+    const robot = response?.status === 403
     setStatus(
       error
-        ? { tone: 'err', message: 'Inscription impossible pour le moment, réessaie plus tard.' }
+        ? {
+            tone: 'err',
+            message: tooMany
+              ? 'Trop d’inscriptions depuis ta connexion : réessaie dans quelques minutes.'
+              : robot
+                ? 'La vérification anti-robot a échoué, réessaie.'
+                : 'Inscription impossible pour le moment, réessaie plus tard.',
+          }
         : {
             tone: 'ok',
             message: 'C’est noté ! On te prévient dès que Lucko arrive près de chez toi.',
@@ -75,6 +86,7 @@ export function WaitlistForm() {
         <input type="checkbox" name="digitalMajority" />
         <span>J’ai 15 ans ou plus</span>
       </label>
+      <Captcha ref={captcha} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
       {status ? (
         <p className={s.error} role="alert">
           {status.message}

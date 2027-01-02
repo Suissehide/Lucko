@@ -25,7 +25,15 @@ import { PrismaService } from '../prisma/prisma.service'
 import { PushService } from '../push/push.service'
 import { RealtimeGateway } from '../realtime/realtime.gateway'
 import { chatAccess } from './chat.access'
-import { FLOOD, isPast, ONGOING_MS, pushRecipients, sortChats, startsBurst } from './chat.rules'
+import {
+  floodRefusal,
+  isPast,
+  ONGOING_MS,
+  pushRecipients,
+  REPEAT,
+  sortChats,
+  startsBurst,
+} from './chat.rules'
 
 const withAuthor = {
   author: { select: { id: true, pseudo: true } },
@@ -129,14 +137,12 @@ export class ChatService {
     if (hasBannedWord(input.body))
       throw new BadRequestException('Ce message contient un mot interdit')
     const now = new Date()
-    const recent = await this.prisma.message.count({
-      where: { authorId: user.id, createdAt: { gte: new Date(now.getTime() - FLOOD.windowMs) } },
+    const recent = await this.prisma.message.findMany({
+      where: { authorId: user.id, createdAt: { gte: new Date(now.getTime() - REPEAT.windowMs) } },
+      select: { body: true, createdAt: true },
     })
-    if (recent >= FLOOD.messages)
-      throw new HttpException(
-        'Doucement : attends quelques secondes avant d’écrire',
-        HttpStatus.TOO_MANY_REQUESTS,
-      )
+    const refusal = floodRefusal(recent, input.body, now)
+    if (refusal) throw new HttpException(refusal, HttpStatus.TOO_MANY_REQUESTS)
 
     const conversationId = await this.conversationId(ref)
     const announcement = input.announcement

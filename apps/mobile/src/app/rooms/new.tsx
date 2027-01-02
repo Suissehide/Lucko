@@ -13,6 +13,7 @@ import {
   ListCard,
   ListRow,
   MonthCalendar,
+  Note,
   PerkBanner,
   Popover,
   radius,
@@ -59,6 +60,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ExploreMap } from '@/components/explore/ExploreMap'
 import { HomeSafetyDialog } from '@/components/HomeSafetyDialog'
 import { HomeAddressPicker } from '@/components/rooms/HomeAddressPicker'
+import { VerifyEmailBanner } from '@/components/VerifyEmailBanner'
 import {
   clockLabel,
   dayChip,
@@ -88,7 +90,7 @@ import { useGamesQuery } from '@/queries/useGames'
 import { useMeQuery } from '@/queries/useMe'
 import { useMyGamesQuery } from '@/queries/useMyGames'
 import { gameDemandQueryOptions } from '@/queries/usePlayIntents'
-import { useRoomMutations } from '@/queries/useRoom'
+import { roomQuotaQueryOptions, useRoomMutations } from '@/queries/useRoom'
 
 const WIDE = 1024
 const STEPS = ['Le jeu', 'Lieu et heure', 'Joueurs']
@@ -127,6 +129,7 @@ export default function CreateRoomScreen() {
     ...gameDemandQueryOptions({ ...center, label: '' }, me?.searchRadiusKm ?? RADIUS_KM.default),
     enabled: !!me,
   })
+  const quota = useQuery({ ...roomQuotaQueryOptions, enabled: !!me }).data
   // Lieu passé par la fiche lieu : sélectionné dès que la liste arrive
   const preset = venues.data?.find((v) => v.slug === venueSlug)
   if (preset && !draft.venueId) set({ venueId: preset.id })
@@ -159,14 +162,18 @@ export default function CreateRoomScreen() {
       : venue.openNow === false
         ? 'Ce lieu est fermé à cette heure : choisis-en un autre.'
         : null
-  const blocker =
-    step === 0 && !game
-      ? 'Choisis un jeu.'
-      : step === 1 && startsAt(draft) <= new Date()
-        ? 'Choisis une heure à venir.'
-        : step === 1
-          ? whereBlocker
-          : null
+  const unverified = me?.emailVerified === false
+  const blocker = unverified
+    ? 'Confirme d’abord ton adresse e-mail.'
+    : quota?.refusal
+      ? `${quota.refusal}.`
+      : step === 0 && !game
+        ? 'Choisis un jeu.'
+        : step === 1 && startsAt(draft) <= new Date()
+          ? 'Choisis une heure à venir.'
+          : step === 1
+            ? whereBlocker
+            : null
   const last = step === STEPS.length - 1
 
   const next = () => {
@@ -181,11 +188,9 @@ export default function CreateRoomScreen() {
       const room = await createRoom.mutateAsync(roomBody(draft))
       setCreatedId(room.id)
     } catch (e) {
-      // 400 : motif métier (lieu fermé, mineurs…) affiché tel quel
+      // Motif métier (lieu fermé, mineurs, limite atteinte…) affiché tel quel
       setError(
-        e instanceof ApiError && e.status === 400
-          ? e.message
-          : 'Impossible de créer la room pour l’instant. Réessaie.',
+        e instanceof ApiError ? e.message : 'Impossible de créer la room pour l’instant. Réessaie.',
       )
     }
   }
@@ -307,6 +312,14 @@ export default function CreateRoomScreen() {
           </>
         }
       >
+        {createdId ? null : <VerifyEmailBanner />}
+        {last && !createdId && quota && !quota.refusal && quota.remaining <= 3 ? (
+          <Note>
+            {quota.remaining === 1
+              ? 'C’est la dernière room que tu peux créer aujourd’hui.'
+              : `Il te reste ${quota.remaining} rooms à créer aujourd’hui.`}
+          </Note>
+        ) : null}
         {body}
       </WizardDialog>
       <ConfirmDialog

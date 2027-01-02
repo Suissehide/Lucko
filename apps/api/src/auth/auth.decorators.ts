@@ -6,6 +6,7 @@ export const IS_PUBLIC = 'isPublic'
 export const ROLES = 'roles'
 export const VENUE_ROLES = 'venueRoles'
 export const ALLOW_PENDING_CONSENT = 'allowPendingConsent'
+export const VERIFIED_EMAIL = 'verifiedEmail'
 
 /** Route accessible sans connexion. Par défaut, toutes les routes exigent un utilisateur connecté. */
 export const Public = () => SetMetadata(IS_PUBLIC, true)
@@ -23,6 +24,9 @@ export const VenueRoles = (...roles: VenueStaffRole[]) => SetMetadata(VENUE_ROLE
 
 /** Route ouverte à un 13-14 ans dont le parent n'a pas encore donné son accord (demande d'accord, suppression du compte). */
 export const AllowPendingConsent = () => SetMetadata(ALLOW_PENDING_CONSENT, true)
+
+/** Route réservée aux comptes dont l'adresse e-mail est confirmée (LKO-22). */
+export const VerifiedEmail = () => SetMetadata(VERIFIED_EMAIL, true)
 
 /** Utilisateur connecté, posé sur la requête par AuthGuard. */
 export const CurrentUser = createParamDecorator(

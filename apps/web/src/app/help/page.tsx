@@ -1,3 +1,4 @@
+import { ACCOUNT_LIMITS, RECENT_ACCOUNT_HOURS, RECENT_ACCOUNT_LIMITS } from '@lucko/shared'
 import type { Metadata } from 'next'
 import { TextPage } from '../text-page'
 import s from '../text-page.module.css'
@@ -21,6 +22,10 @@ const FAQ: { id: string; title: string; items: { q: string; a: string }[] }[] = 
       {
         q: 'Comment créer un compte ?',
         a: 'Avec ton adresse e-mail, ou en un clic avec Apple, Google ou Discord. On te demande ta date de naissance à l’inscription, puis tes jeux, ta ville et ton pseudo.',
+      },
+      {
+        q: 'Pourquoi confirmer mon adresse e-mail ?',
+        a: 'Pour éviter les faux comptes. À l’inscription, tu reçois un lien valable 24 heures : ouvre-le pour pouvoir créer des rooms et écrire dans les chats. Tu ne le trouves pas ? Regarde tes spams, ou redemande un e-mail depuis tes réglages.',
       },
       {
         q: 'Je n’arrive plus à me connecter, que faire ?',
@@ -53,6 +58,10 @@ const FAQ: { id: string; title: string; items: { q: string; a: string }[] }[] = 
       {
         q: 'Quelle différence entre une room classée et une room normale ?',
         a: 'En room classée (TCG), les résultats comptent pour tes LK. En room normale, on joue pour le plaisir : seule ta présence compte, pour ton XP.',
+      },
+      {
+        q: 'Combien de rooms puis-je créer ou rejoindre ?',
+        a: `Tu peux organiser ${ACCOUNT_LIMITS.openRooms} rooms à venir en même temps, en créer ${ACCOUNT_LIMITS.roomsPerDay} et en rejoindre ${ACCOUNT_LIMITS.joinsPerDay} par tranche de 24 heures. Pendant les ${RECENT_ACCOUNT_HOURS} premières heures de ton compte, c’est ${RECENT_ACCOUNT_LIMITS.openRooms} rooms à venir, ${RECENT_ACCOUNT_LIMITS.roomsPerDay} créations et ${RECENT_ACCOUNT_LIMITS.joinsPerDay} participations.`,
       },
       {
         q: 'Je ne peux plus venir, comment annuler ?',

@@ -13,6 +13,13 @@ export const roomQueryOptions = (id: string) =>
     queryFn: () => unwrap(api.GET('/rooms/{id}', { params: { path: { id } } })),
   })
 
+/** Créations encore permises, et motif si le joueur est au bout (LKO-22). */
+export const roomQuotaQueryOptions = queryOptions({
+  queryKey: [ROOM.QUOTA],
+  queryFn: () => unwrap(api.GET('/rooms/quota')),
+  staleTime: 0,
+})
+
 /**
  * Adresse d'une room à domicile (LKO-71) : l'app ne la demande qu'à l'hôte et aux acceptés, à partir de
  * `revealAt`. Oubliée dès que l'écran se ferme.

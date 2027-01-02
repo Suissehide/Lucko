@@ -38,6 +38,7 @@ describe('schémas de réponse', () => {
     const user = {
       id: 'u1',
       email: 'a@b.fr',
+      emailVerified: true,
       pseudo: 'lea',
       name: 'Léa Martin',
       hasBirthDate: true,

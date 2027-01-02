@@ -1,4 +1,4 @@
-import { PARENTAL_CONSENT_REQUIRED } from '@lucko/shared'
+import { EMAIL_NOT_VERIFIED, PARENTAL_CONSENT_REQUIRED } from '@lucko/shared'
 import {
   type CanActivate,
   type ExecutionContext,
@@ -9,12 +9,19 @@ import {
 import { Reflector } from '@nestjs/core'
 import { needsParentalConsent } from '../common/minors.rules'
 import type { UserRole, VenueStaffRole } from '../generated/prisma/client'
-import { ALLOW_PENDING_CONSENT, IS_PUBLIC, ROLES, VENUE_ROLES } from './auth.decorators'
+import {
+  ALLOW_PENDING_CONSENT,
+  IS_PUBLIC,
+  ROLES,
+  VENUE_ROLES,
+  VERIFIED_EMAIL,
+} from './auth.decorators'
 import { type AuthRequest, AuthService } from './auth.service'
 
 /**
  * Guard global : toute route exige un utilisateur connecté, sauf `@Public()`,
  * un 13-14 ans sans accord parental en lecture seule sauf `@AllowPendingConsent()`,
+ * `@VerifiedEmail()` exige une adresse e-mail confirmée,
  * `@Roles(...)` restreint aux rôles globaux listés, `@VenueRoles(...)` au staff du lieu `:venueId`.
  * Les règles qui dépendent de la ressource (mineurs, hôte d'une room) restent dans les services.
  */
@@ -45,6 +52,12 @@ export class AuthGuard implements CanActivate {
       throw new ForbiddenException({
         code: PARENTAL_CONSENT_REQUIRED,
         message: 'Un parent doit d’abord valider ton compte',
+      })
+
+    if (!user.emailVerified && this.reflector.getAllAndOverride<boolean>(VERIFIED_EMAIL, targets))
+      throw new ForbiddenException({
+        code: EMAIL_NOT_VERIFIED,
+        message: 'Confirme d’abord ton adresse e-mail',
       })
 
     const roles = this.reflector.getAllAndOverride<UserRole[] | undefined>(ROLES, targets)

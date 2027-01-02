@@ -5,11 +5,13 @@ import {
   hostActionSchema,
   roomAddressSchema,
   roomDetailSchema,
+  roomQuotaSchema,
 } from '@lucko/shared'
 import { Controller, Delete, Get, Param, Post } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
+import { Throttle } from '@nestjs/throttler'
 import type { z } from 'zod'
-import { CurrentUser, Public } from '../auth/auth.decorators'
+import { CurrentUser, Public, VerifiedEmail } from '../auth/auth.decorators'
 import { ZodBody, ZodResponse } from '../common/zod'
 import type { User } from '../generated/prisma/client'
 import { RoomsService } from './rooms.service'
@@ -19,8 +21,21 @@ import { RoomsService } from './rooms.service'
 export class RoomsController {
   constructor(private readonly rooms: RoomsService) {}
 
-  /** Créer une room (C1-C3). 400 avec le motif si une règle n'est pas respectée (lieu fermé, mineurs…). */
+  /** Créations encore permises au joueur (LKO-22). */
+  @Get('quota')
+  @ZodResponse(roomQuotaSchema)
+  quota(@CurrentUser() user: User) {
+    return this.rooms.quota(user)
+  }
+
+  /**
+   * Créer une room (C1-C3). 400 avec le motif si une règle n'est pas respectée (lieu fermé, mineurs…),
+   * 403 `EMAIL_NOT_VERIFIED` sans adresse e-mail confirmée, 429 si l'hôte a trop de rooms à venir ou en a trop créé.
+   */
   @Post()
+  @VerifiedEmail()
+  // Les quotas se comptent en base : une rafale de requêtes simultanées passerait au travers
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ZodResponse(createdRoomSchema, 201)
   create(
     @CurrentUser() user: User,
@@ -50,9 +65,11 @@ export class RoomsController {
   /**
    * Demander à rejoindre. 409 avec le motif si c'est impossible (room commencée, demande refusée…),
    * 403 `MINOR_REFUSED` si les règles mineurs l'interdisent (room 18+, bar pour un moins de 16 ans),
-   * 403 `HOME_SAFETY_REQUIRED` pour une room à domicile tant que l'avertissement sécurité n'est pas accepté.
+   * 403 `HOME_SAFETY_REQUIRED` pour une room à domicile tant que l'avertissement sécurité n'est pas accepté,
+   * 429 au-delà du nombre de demandes permis sur 24 h.
    */
   @Post(':id/participation')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ZodResponse(roomDetailSchema, 201)
   join(@Param('id') id: string, @CurrentUser() user: User) {
     return this.rooms.join(id, user)

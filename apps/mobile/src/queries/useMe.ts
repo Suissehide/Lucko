@@ -4,7 +4,7 @@ import { router, usePathname } from 'expo-router'
 import { useEffect } from 'react'
 import { ME } from '@/constants/queryKeys'
 import { api } from '@/lib/api'
-import { authClient } from '@/lib/auth'
+import { authClient, TOO_MANY_ATTEMPTS } from '@/lib/auth'
 import { forgetPush } from '@/lib/push'
 import { ApiError, persistOptions, queryClient, unwrap } from '@/lib/queryClient'
 import { disconnectRealtime } from '@/lib/realtime'
@@ -114,5 +114,26 @@ export function useMeMutations() {
     onSuccess: (me) => client.setQueryData(meQueryOptions.queryKey, me),
   })
 
-  return { updateProfile, setBirthDate, setAvatar, deleteAccount, acceptHomeSafety }
+  /** Nouveau lien de confirmation de l'adresse e-mail (LKO-22), 3 par heure. */
+  const resendVerification = useMutation({
+    mutationKey: [ME.RESEND_VERIFICATION],
+    mutationFn: async (email: string) => {
+      const { error } = await authClient.sendVerificationEmail({ email })
+      if (error)
+        throw new Error(
+          error.status === 429
+            ? TOO_MANY_ATTEMPTS
+            : 'Impossible d’envoyer l’e-mail pour l’instant. Réessaie.',
+        )
+    },
+  })
+
+  return {
+    updateProfile,
+    setBirthDate,
+    setAvatar,
+    deleteAccount,
+    acceptHomeSafety,
+    resendVerification,
+  }
 }
