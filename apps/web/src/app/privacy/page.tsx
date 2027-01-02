@@ -193,15 +193,19 @@ export default function PrivacyPage() {
           demandes un nouveau mot de passe ou rejoins la liste d’attente. Cloudflare reçoit ton
           adresse IP et des informations techniques sur ton navigateur ;
         </li>
-        <li>Sightengine : analyse automatique des photos à l’envoi ;</li>
+        <li>
+          OpenAI : analyse automatique des photos à l’envoi, pour refuser les contenus sexuels ou
+          sanglants. OpenAI reçoit la photo seule, sans ton pseudo ni ton adresse e-mail, et ne s’en
+          sert pas pour entraîner ses modèles ;
+        </li>
         <li>
           OpenStreetMap (Royaume-Uni) : fonds de carte. Ton appareil les télécharge directement, le
           serveur de cartes voit donc ton adresse IP.
         </li>
       </ul>
       <p>
-        Resend, Expo et Cloudflare étant basés aux États-Unis, ces transferts hors de l’Union
-        européenne sont encadrés par{' '}
+        Resend, Expo, Cloudflare et OpenAI étant basés aux États-Unis, ces transferts hors de
+        l’Union européenne sont encadrés par{' '}
         <ToFill>
           Garanties de transfert de chaque prestataire (clauses contractuelles types ou Data Privacy
           Framework)

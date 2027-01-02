@@ -40,8 +40,7 @@ services:
       - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
       - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
       - S3_PUBLIC_URL=${S3_PUBLIC_URL}
-      - SIGHTENGINE_API_USER=${SIGHTENGINE_API_USER:-}
-      - SIGHTENGINE_API_SECRET=${SIGHTENGINE_API_SECRET:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       # Suivi des erreurs (GlitchTip partagé, dépôt Tools) ; vide = rien n'est envoyé
       - SENTRY_DSN=${SENTRY_DSN_API:-}
       - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}

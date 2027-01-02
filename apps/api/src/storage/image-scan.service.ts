@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { loadEnv } from '../config/env'
-import { avatarVerdict, type ImageScores, SIGHTENGINE_MODELS } from '../users/avatar.rules'
+import { avatarVerdict, type ImageScores } from '../users/avatar.rules'
 
 /**
- * Analyse des photos envoyées (avatars, photos des lieux) par Sightengine : refusée d'office ou publiée.
- * Sans clé ou si le service ne répond pas : publiée.
+ * Analyse des photos envoyées (avatars, photos des lieux) par la modération d'OpenAI (gratuite) : refusée d'office ou
+ * publiée. Sans clé, quota dépassé ou si le service ne répond pas : publiée.
  */
 @Injectable()
 export class ImageScanService {
@@ -16,24 +16,28 @@ export class ImageScanService {
   }
 
   private async scan(file: Buffer, mime: string): Promise<ImageScores | null> {
-    const { SIGHTENGINE_API_USER: apiUser, SIGHTENGINE_API_SECRET: apiSecret } = this.env
-    if (!apiUser || !apiSecret) return null
-    const form = new FormData()
-    form.append('media', new Blob([new Uint8Array(file)], { type: mime }), 'photo')
-    form.append('models', SIGHTENGINE_MODELS)
-    form.append('api_user', apiUser)
-    form.append('api_secret', apiSecret)
+    const apiKey = this.env.OPENAI_API_KEY
+    if (!apiKey) return null
+    const url = `data:${mime};base64,${file.toString('base64')}`
     try {
-      const response = await fetch('https://api.sightengine.com/1.0/check.json', {
+      const response = await fetch('https://api.openai.com/v1/moderations', {
         method: 'POST',
-        body: form,
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'omni-moderation-latest',
+          input: [{ type: 'image_url', image_url: { url } }],
+        }),
         signal: AbortSignal.timeout(10_000),
       })
-      const result = (await response.json()) as ImageScores & { status: string; error?: unknown }
-      if (result.status === 'success') return result
-      this.logger.warn(`Analyse Sightengine en échec : ${JSON.stringify(result.error)}`)
+      if (response.ok) {
+        const { results } = (await response.json()) as {
+          results: { category_scores: ImageScores }[]
+        }
+        return results[0]?.category_scores ?? null
+      }
+      this.logger.warn(`Analyse OpenAI en échec (${response.status}) : ${await response.text()}`)
     } catch (error) {
-      this.logger.warn(`Sightengine injoignable : ${error}`)
+      this.logger.warn(`OpenAI injoignable : ${error}`)
     }
     return null
   }
