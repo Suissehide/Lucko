@@ -49,9 +49,8 @@ const envSchema = z
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     /** Base publique des fichiers (bucket ou CDN), ex. https://lucko-prod.s3.fr-par.scw.cloud */
     S3_PUBLIC_URL: z.string().url().optional(),
-    /** Analyse automatique des photos (sightengine.com) ; sans clé, elles sont publiées sans analyse. */
-    SIGHTENGINE_API_USER: z.string().optional(),
-    SIGHTENGINE_API_SECRET: z.string().optional(),
+    /** Analyse automatique des photos (modération OpenAI, gratuite) ; sans clé, elles sont publiées sans analyse. */
+    OPENAI_API_KEY: z.string().optional(),
     /**
      * Suivi des erreurs (LKO-36) : DSN du projet GlitchTip (compatible Sentry). Sans DSN, rien n'est
      * envoyé. Environnement par défaut : NODE_ENV ; version : SHA du commit déployé si fourni.

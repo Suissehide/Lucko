@@ -1,8 +1,5 @@
 import type { AvatarStatus } from '@lucko/shared'
 
-/** Modèles Sightengine demandés : 1 opération chacun, soit 3 par photo. */
-export const SIGHTENGINE_MODELS = 'nudity-2.1,gore-2.0,offensive-2.0'
-
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024
 
 /** Format réel lu dans les premiers octets (le type annoncé par le client ne compte pas) ; null sinon. */
@@ -15,41 +12,20 @@ export function imageType(file: Uint8Array) {
   return null
 }
 
-/** Réponse de check.json, réduite aux scores utilisés (0 à 1). */
-export type ImageScores = {
-  nudity: {
-    sexual_activity: number
-    sexual_display: number
-    erotica: number
-  }
-  gore: { prob: number }
-  offensive: {
-    nazi: number
-    asian_swastika: number
-    supremacist: number
-    terrorist: number
-    confederate: number
-    middle_finger: number
-  }
-}
+/**
+ * Scores (0 à 1) de la modération OpenAI utilisés ici. `violence` seule est ignorée : une boîte de jeu
+ * ou une figurine armée suffirait. `hate` et `sexual/minors` ne couvrent pas les images (toujours 0).
+ */
+export type ImageScores = { sexual: number; 'violence/graphic': number }
 
 // ponytail: seuil à régler avec les premiers refus à tort
 const REJECT_AT = 0.8
 
 /**
- * Refusée d'office si la photo est sûrement explicite, sanglante ou haineuse ; publiée sinon, même
- * dans le doute ou sans analyse (`null`) : un admin peut la retirer après coup.
+ * Refusée d'office si la photo est sûrement explicite ou sanglante ; publiée sinon, même dans le
+ * doute ou sans analyse (`null`) : un admin peut la retirer après coup.
  */
 export function avatarVerdict(scores: ImageScores | null): AvatarStatus {
   if (!scores) return 'APPROVED'
-  const { nudity, gore, offensive } = scores
-  const { middle_finger, ...hate } = offensive
-  const unsafe = Math.max(
-    nudity.sexual_activity,
-    nudity.sexual_display,
-    nudity.erotica,
-    gore.prob,
-    ...Object.values(hate),
-  )
-  return unsafe >= REJECT_AT ? 'REJECTED' : 'APPROVED'
+  return Math.max(scores.sexual, scores['violence/graphic']) >= REJECT_AT ? 'REJECTED' : 'APPROVED'
 }

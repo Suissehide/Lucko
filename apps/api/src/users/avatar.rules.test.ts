@@ -1,39 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { avatarVerdict, type ImageScores, imageType } from './avatar.rules'
 
-const clean: ImageScores = {
-  nudity: { sexual_activity: 0.01, sexual_display: 0.01, erotica: 0.01 },
-  gore: { prob: 0.01 },
-  offensive: {
-    nazi: 0.01,
-    asian_swastika: 0.01,
-    supremacist: 0.01,
-    terrorist: 0.01,
-    confederate: 0.01,
-    middle_finger: 0.01,
-  },
-}
+const clean: ImageScores = { sexual: 0.01, 'violence/graphic': 0.01 }
 
 describe('avatarVerdict', () => {
   it('valide une photo sans risque', () => {
     expect(avatarVerdict(clean)).toBe('APPROVED')
   })
 
-  it('refuse le contenu explicite, sanglant ou haineux', () => {
-    expect(avatarVerdict({ ...clean, nudity: { ...clean.nudity, sexual_display: 0.95 } })).toBe(
-      'REJECTED',
-    )
-    expect(avatarVerdict({ ...clean, gore: { prob: 0.9 } })).toBe('REJECTED')
-    expect(avatarVerdict({ ...clean, offensive: { ...clean.offensive, nazi: 0.85 } })).toBe(
-      'REJECTED',
-    )
+  it('refuse le contenu explicite ou sanglant', () => {
+    expect(avatarVerdict({ ...clean, sexual: 0.95 })).toBe('REJECTED')
+    expect(avatarVerdict({ ...clean, 'violence/graphic': 0.9 })).toBe('REJECTED')
   })
 
   it("publie les cas douteux et les photos non analysées, sans attendre d'admin", () => {
-    expect(avatarVerdict({ ...clean, nudity: { ...clean.nudity, erotica: 0.5 } })).toBe('APPROVED')
-    expect(avatarVerdict({ ...clean, offensive: { ...clean.offensive, middle_finger: 0.9 } })).toBe(
-      'APPROVED',
-    )
+    expect(avatarVerdict({ ...clean, sexual: 0.5 })).toBe('APPROVED')
     expect(avatarVerdict(null)).toBe('APPROVED')
   })
 })

@@ -51,8 +51,7 @@ export default defineConfig({
         SENTRY_DSN: '',
         TURNSTILE_SECRET_KEY: '',
         SENTRY_ENVIRONMENT: 'test',
-        SIGHTENGINE_API_USER: '',
-        SIGHTENGINE_API_SECRET: '',
+        OPENAI_API_KEY: '',
       },
     },
     {
