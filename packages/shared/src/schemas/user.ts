@@ -93,6 +93,8 @@ export type Ranking = z.infer<typeof rankingSchema>
 export const meSchema = z.object({
   id: z.string(),
   email: z.string(),
+  /** false : ni création de room ni message avant d'avoir ouvert le lien reçu par e-mail (LKO-22). */
+  emailVerified: z.boolean(),
   /** null tant que l'onboarding (LKO-45) n'est pas fait. */
   pseudo: z.string().nullable(),
   name: z.string(),

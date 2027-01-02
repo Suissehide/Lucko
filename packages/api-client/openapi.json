@@ -492,6 +492,9 @@
                     "email": {
                       "type": "string"
                     },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
                     "pseudo": {
                       "nullable": true,
                       "type": "string"
@@ -702,6 +705,7 @@
                   "required": [
                     "id",
                     "email",
+                    "emailVerified",
                     "pseudo",
                     "name",
                     "hasBirthDate",
@@ -829,6 +833,9 @@
                     "email": {
                       "type": "string"
                     },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
                     "pseudo": {
                       "nullable": true,
                       "type": "string"
@@ -1039,6 +1046,7 @@
                   "required": [
                     "id",
                     "email",
+                    "emailVerified",
                     "pseudo",
                     "name",
                     "hasBirthDate",
@@ -1117,6 +1125,9 @@
                     "email": {
                       "type": "string"
                     },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
                     "pseudo": {
                       "nullable": true,
                       "type": "string"
@@ -1327,6 +1338,7 @@
                   "required": [
                     "id",
                     "email",
+                    "emailVerified",
                     "pseudo",
                     "name",
                     "hasBirthDate",
@@ -1397,6 +1409,9 @@
                     "email": {
                       "type": "string"
                     },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
                     "pseudo": {
                       "nullable": true,
                       "type": "string"
@@ -1607,6 +1622,7 @@
                   "required": [
                     "id",
                     "email",
+                    "emailVerified",
                     "pseudo",
                     "name",
                     "hasBirthDate",
@@ -26524,6 +26540,42 @@
         },
         "tags": [
           "feedback"
+        ]
+      }
+    },
+    "/rooms/quota": {
+      "get": {
+        "operationId": "RoomsController_quota",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "remaining": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "refusal": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "remaining",
+                    "refusal"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "rooms"
         ]
       }
     },

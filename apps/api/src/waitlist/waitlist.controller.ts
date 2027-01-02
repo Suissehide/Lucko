@@ -1,7 +1,9 @@
 import { type JoinWaitlistInput, joinWaitlistSchema } from '@lucko/shared'
-import { Controller, HttpCode, Post } from '@nestjs/common'
+import { Controller, HttpCode, Post, UseGuards } from '@nestjs/common'
 import { ApiNoContentResponse, ApiTags } from '@nestjs/swagger'
+import { Throttle } from '@nestjs/throttler'
 import { Public } from '../auth/auth.decorators'
+import { CaptchaGuard } from '../auth/captcha.guard'
 import { ZodBody } from '../common/zod'
 import { PrismaService } from '../prisma/prisma.service'
 
@@ -11,9 +13,10 @@ export class WaitlistController {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Inscription à la liste d'attente. Même réponse si l'e-mail est déjà inscrit : on ne révèle pas qui l'est. */
-  // ponytail: pas de limite de débit, ajouter @nestjs/throttler si la route est spammée
   @Post()
+  @Throttle({ default: { limit: 10, ttl: 10 * 60_000 } })
   @Public()
+  @UseGuards(CaptchaGuard)
   @HttpCode(204)
   @ApiNoContentResponse()
   async join(@ZodBody(joinWaitlistSchema) { email, city }: JoinWaitlistInput) {

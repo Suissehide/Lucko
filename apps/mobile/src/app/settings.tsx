@@ -31,6 +31,7 @@ import { ChevronRight, ExternalLink, Mail, MessageSquare } from 'lucide-react-na
 import { type ReactNode, useEffect, useState } from 'react'
 import { Linking, Platform, useWindowDimensions, View } from 'react-native'
 import { PlayerScreen } from '@/components/PlayerScreen'
+import { VerifyEmailBanner } from '@/components/VerifyEmailBanner'
 import { openFeedback, openSite } from '@/lib/navigation'
 import { visibleAvatar } from '@/lib/profile'
 import { registerPush } from '@/lib/push'
@@ -198,6 +199,7 @@ export default function SettingsScreen() {
   if (!wide) {
     return screen(
       <View style={{ gap: 12 }}>
+        <VerifyEmailBanner />
         <SettingsCard raised>
           <SettingsIdentity
             pseudo={me.pseudo ?? ''}
@@ -296,6 +298,7 @@ export default function SettingsScreen() {
           title="Compte"
           description="Ce qui t'identifie sur Lucko. Seul ton pseudo est visible des autres joueurs."
         >
+          <VerifyEmailBanner />
           <SettingsCard raised>
             <SettingsIdentity
               pseudo={me.pseudo ?? ''}

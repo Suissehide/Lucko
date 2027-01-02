@@ -1,4 +1,5 @@
 import {
+  type AccountLimits,
   addDays,
   type createRoomSchema,
   formatTime,
@@ -11,9 +12,6 @@ import {
   type RoomStatus,
 } from '@lucko/shared'
 import type { z } from 'zod'
-
-// ponytail: limite fixe contre le spam, à ajuster quand on verra l'usage réel
-export const MAX_OPEN_ROOMS_PER_HOST = 5
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -30,8 +28,6 @@ export type RoomContext = {
   hostIsMinor: boolean
   /** Moins de 16 ans dans un lieu qui ne les accueille pas seuls (LKO-51). */
   venueRefusesHost: boolean
-  /** Rooms à venir encore ouvertes ou complètes, organisées par l'hôte. */
-  hostOpenRooms: number
 }
 
 /**
@@ -40,7 +36,7 @@ export type RoomContext = {
  */
 export function createRoomRefusal(
   room: z.output<typeof createRoomSchema>,
-  { game, venueOpen, hostIsMinor, venueRefusesHost, hostOpenRooms }: RoomContext,
+  { game, venueOpen, hostIsMinor, venueRefusesHost }: RoomContext,
   now = new Date(),
 ): string | null {
   const format = game.formats.find((f) => f.id === room.formatId)
@@ -65,9 +61,23 @@ export function createRoomRefusal(
   // Un mineur ne pourrait pas jouer dans sa propre room 18+
   if (hostIsMinor && !room.minorsAllowed) return 'Ta room doit être ouverte aux mineurs'
   if (venueRefusesHost) return 'Ce lieu n’accueille pas les moins de 16 ans sans adulte'
-  if (hostOpenRooms >= MAX_OPEN_ROOMS_PER_HOST)
-    return `Tu as déjà ${MAX_OPEN_ROOMS_PER_HOST} rooms à venir : attends qu’une soit passée`
   return null
+}
+
+/** Limites de création (LKO-22). `open` : rooms à venir de l'hôte ; `today` : créées depuis 24 h, annulées comprises. */
+export function roomQuota(limits: AccountLimits, open: number, today: number) {
+  const remaining = Math.max(0, limits.roomsPerDay - today)
+  if (open >= limits.openRooms)
+    return {
+      remaining,
+      refusal: `Tu as déjà ${limits.openRooms} rooms à venir : attends qu’une soit passée`,
+    }
+  if (!remaining)
+    return {
+      remaining,
+      refusal: `Tu as créé ${limits.roomsPerDay} rooms en 24 h : réessaie demain`,
+    }
+  return { remaining, refusal: null }
 }
 
 export type JoinableRoom = {
