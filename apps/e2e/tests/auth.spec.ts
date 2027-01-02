@@ -1,5 +1,4 @@
-import { expect, newEmail, newPlayer, PASSWORD, test } from '../helpers'
-import { MAILPIT_URL } from '../urls'
+import { expect, mailLink, newEmail, newPlayer, PASSWORD, test } from '../helpers'
 
 test('N-01, N-04, N-05 : créer un compte puis faire l’onboarding', async ({ page }) => {
   await page.goto('/auth')
@@ -68,23 +67,7 @@ test('N-03 : mot de passe oublié, jusqu’à la reconnexion', async ({ page }) 
   await page.getByRole('button', { name: 'Recevoir le lien' }).click()
   await expect(page.getByText(/Si un compte existe avec cette adresse/)).toBeVisible()
 
-  let link = ''
-  await expect
-    .poll(
-      async () => {
-        const search = `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`
-        const { messages } = await (await page.request.get(search)).json()
-        if (!messages[0]) return ''
-        const url = `${MAILPIT_URL}/api/v1/message/${messages[0].ID}`
-        const { HTML } = await (await page.request.get(url)).json()
-        link = HTML.match(/href="([^"]*reset-password[^"]*)"/)?.[1].replaceAll('&amp;', '&') ?? ''
-        return link
-      },
-      { timeout: 20_000 },
-    )
-    .not.toBe('')
-
-  await page.goto(link)
+  await page.goto(await mailLink(page, email, 'reset-password'))
   await page.getByLabel('Nouveau mot de passe').fill(`${PASSWORD}-bis`)
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await page.getByRole('button', { name: 'Aller à la connexion' }).click()

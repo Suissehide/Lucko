@@ -1,4 +1,5 @@
 import {
+  accountLimits,
   type createRoomSchema,
   HOME_FUZZY_RADIUS_M,
   HOME_SAFETY_REQUIRED,
@@ -14,6 +15,8 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -61,9 +64,12 @@ import {
   ROOM_PLAY_MS,
   reminderContent,
   reminderTimes,
+  roomQuota,
 } from './rooms.rules'
 
 type Tx = Prisma.TransactionClient
+
+const dayBefore = (now: Date) => new Date(now.getTime() - 24 * 60 * 60 * 1000)
 
 /** Adresse d'une room à domicile ouverte aux acceptés (LKO-71). */
 const HOME_REVEAL_JOB = 'rooms.home-reveal'
@@ -146,6 +152,17 @@ export class RoomsService implements OnModuleInit {
     )
   }
 
+  /** Créations encore permises, et motif de refus si l'hôte est au bout (LKO-22). */
+  async quota(host: User, now = new Date()) {
+    const [open, today] = await Promise.all([
+      this.prisma.room.count({
+        where: { hostId: host.id, status: { in: ['OPEN', 'FULL'] }, startsAt: { gte: now } },
+      }),
+      this.prisma.room.count({ where: { hostId: host.id, createdAt: { gte: dayBefore(now) } } }),
+    ])
+    return roomQuota(accountLimits(host.createdAt, now), open, today)
+  }
+
   /** Crée la room ; l'hôte en est le premier joueur accepté. */
   async create(host: User, { home, ...input }: z.output<typeof createRoomSchema>) {
     const now = new Date()
@@ -153,7 +170,7 @@ export class RoomsService implements OnModuleInit {
     if (home && isMinor(host, now))
       throw new BadRequestException('Les rooms à domicile sont réservées aux adultes')
     if (home) requireHomeSafety(host)
-    const [game, venue, hostOpenRooms] = await Promise.all([
+    const [game, venue, quota] = await Promise.all([
       this.prisma.game.findUnique({
         where: { id: input.gameId },
         include: { formats: true },
@@ -168,9 +185,7 @@ export class RoomsService implements OnModuleInit {
             },
           })
         : null,
-      this.prisma.room.count({
-        where: { hostId: host.id, status: { in: ['OPEN', 'FULL'] }, startsAt: { gte: now } },
-      }),
+      this.quota(host, now),
     ])
     if (!game || game.hidden) throw new NotFoundException('Jeu introuvable')
     if (input.venueId && !venue) throw new NotFoundException('Lieu introuvable')
@@ -190,11 +205,11 @@ export class RoomsService implements OnModuleInit {
           : null,
         hostIsMinor: isMinor(host, now),
         venueRefusesHost: venueRefuses(venue, host, now),
-        hostOpenRooms,
       },
       now,
     )
     if (refusal) throw new BadRequestException(refusal)
+    if (quota.refusal) throw new HttpException(quota.refusal, HttpStatus.TOO_MANY_REQUESTS)
 
     // Seule la zone floue est gardée en clair ; position exacte et adresse, chiffrées, si l'hôte la donne
     const center = home
@@ -400,6 +415,19 @@ export class RoomsService implements OnModuleInit {
       const outcome = joinOutcome(room, accepted(room), user.id, current)
       if ('refused' in outcome) throw new ConflictException(outcome.refused)
       if (outcome.status === current) return
+      const { joinsPerDay } = accountLimits(user.createdAt)
+      const joins = await tx.roomParticipant.count({
+        where: {
+          userId: user.id,
+          createdAt: { gte: dayBefore(new Date()) },
+          room: { hostId: { not: user.id } },
+        },
+      })
+      if (joins >= joinsPerDay)
+        throw new HttpException(
+          `Tu as rejoint ${joinsPerDay} rooms en 24 h : réessaie demain`,
+          HttpStatus.TOO_MANY_REQUESTS,
+        )
       await tx.roomParticipant.upsert({
         where: { roomId_userId: { roomId: id, userId: user.id } },
         // Nouvelle demande après un départ : en fin de file

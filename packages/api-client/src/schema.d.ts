@@ -1300,6 +1300,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/rooms/quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RoomsController_quota"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rooms/{id}": {
         parameters: {
             query?: never;
@@ -2378,6 +2394,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         email: string;
+                        emailVerified: boolean;
                         pseudo: string | null;
                         name: string;
                         hasBirthDate: boolean;
@@ -2474,6 +2491,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         email: string;
+                        emailVerified: boolean;
                         pseudo: string | null;
                         name: string;
                         hasBirthDate: boolean;
@@ -2546,6 +2564,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         email: string;
+                        emailVerified: boolean;
                         pseudo: string | null;
                         name: string;
                         hasBirthDate: boolean;
@@ -2617,6 +2636,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         email: string;
+                        emailVerified: boolean;
                         pseudo: string | null;
                         name: string;
                         hasBirthDate: boolean;
@@ -9280,6 +9300,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    RoomsController_quota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        remaining: number;
+                        refusal: string | null;
+                    };
+                };
             };
         };
     };

@@ -22,7 +22,8 @@
   "peerDependencies": {
     "react": "*",
     "react-native": "*",
-    "react-native-svg": "*"
+    "react-native-svg": "*",
+    "react-native-webview": "*"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6",
@@ -31,6 +32,7 @@
     "react": "19.2.3",
     "react-native": "0.86.3",
     "react-native-svg": "15.15.4",
+    "react-native-webview": "13.16.1",
     "typescript": "~6.0.3",
     "vitest": "^5.0.3"
   },

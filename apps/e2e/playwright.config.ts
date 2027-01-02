@@ -49,6 +49,7 @@ export default defineConfig({
         // Vides même si le .env du développeur les renseigne
         SMTP_URL: '',
         SENTRY_DSN: '',
+        TURNSTILE_SECRET_KEY: '',
         SENTRY_ENVIRONMENT: 'test',
         SIGHTENGINE_API_USER: '',
         SIGHTENGINE_API_SECRET: '',
@@ -69,6 +70,7 @@ export default defineConfig({
         EXPO_PUBLIC_DEV_USER_ID: '',
         EXPO_PUBLIC_UMAMI_WEBSITE_ID: '',
         EXPO_PUBLIC_SENTRY_DSN: '',
+        EXPO_PUBLIC_TURNSTILE_SITE_KEY: '',
       },
     },
     {
@@ -81,6 +83,7 @@ export default defineConfig({
         NEXT_PUBLIC_SITE_URL: SITE_URL,
         NEXT_PUBLIC_APP_URL: APP_URL,
         NEXT_PUBLIC_SENTRY_DSN: '',
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: '',
       },
     },
   ],

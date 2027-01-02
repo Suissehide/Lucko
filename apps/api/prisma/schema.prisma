@@ -92,6 +92,7 @@ model User {
   consentRequests    ParentalConsent[]     @relation("ConsentChild")
   consentsGiven      ParentalConsent[]     @relation("ConsentParent")
   feedback           Feedback[]
+  abuseEvents        AbuseEvent[]
   tournamentMatchesA TournamentMatch[]     @relation("TournamentPlayerA")
   tournamentMatchesB TournamentMatch[]     @relation("TournamentPlayerB")
   tournamentReports  TournamentMatch[]     @relation("TournamentReportedBy")
@@ -541,6 +542,7 @@ model Room {
   result         MatchResult?
 
   @@index([startsAt])
+  @@index([hostId, createdAt])
 }
 
 /// Adresse d'une room à domicile, chiffrée (AES-256-GCM) : révélée aux acceptés 24 h avant, supprimée après la room
@@ -582,6 +584,7 @@ model RoomParticipant {
   createdAt          DateTime          @default(now())
 
   @@id([roomId, userId])
+  @@index([userId, createdAt])
 }
 
 // ---------- Résultats des rooms classées (LKO-83) ----------
@@ -1176,6 +1179,22 @@ model AdminAction {
 
   @@index([targetId])
   @@index([createdAt])
+}
+
+// ---------- Anti-abus (LKO-22) ----------
+
+/// Limites dépassées par un joueur (réponses 429), une ligne par route et par jour ; gardées 90 jours
+model AbuseEvent {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Route refusée, ex. « POST /rooms »
+  route     String
+  day       DateTime @db.Date
+  count     Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, day, route])
+  @@index([day])
 }
 
 // ---------- Consentement parental (LKO-49) ----------

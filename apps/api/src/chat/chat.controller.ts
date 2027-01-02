@@ -1,4 +1,5 @@
 import {
+  accountLimits,
   CHAT_TYPES,
   type ChatRef,
   chatMessageSchema,
@@ -20,8 +21,10 @@ import {
   Put,
 } from '@nestjs/common'
 import { ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger'
+import { Throttle } from '@nestjs/throttler'
 import type { z } from 'zod'
-import { CurrentUser } from '../auth/auth.decorators'
+import { CurrentUser, VerifiedEmail } from '../auth/auth.decorators'
+import type { AuthRequest } from '../auth/auth.service'
 import { ZodBody, ZodQuery, ZodResponse } from '../common/zod'
 import type { User } from '../generated/prisma/client'
 import { ChatService } from './chat.service'
@@ -59,8 +62,18 @@ export class ChatController {
     return this.chat.page(chatRef(type, id), user, cursor)
   }
 
-  /** 400 si un mot est interdit, 403 pour une annonce d'un simple joueur, 429 en cas de flood. */
+  /** 400 si un mot est interdit, 403 pour une annonce d'un simple joueur ou sans e-mail confirmé, 429 en cas de flood. */
   @Post('chats/:type/:id/messages')
+  @VerifiedEmail()
+  @Throttle({
+    default: {
+      ttl: 60_000,
+      limit: (context) => {
+        const { user } = context.switchToHttp().getRequest<AuthRequest>()
+        return accountLimits(user?.createdAt ?? new Date()).messagesPerMinute
+      },
+    },
+  })
   @typeParam
   @ZodResponse(chatMessageSchema, 201)
   send(

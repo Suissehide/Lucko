@@ -164,6 +164,10 @@ export default function PrivacyPage() {
           Retours envoyés depuis l’app : conservés pour le suivi des corrections, détachés de ton
           identité à la suppression de ton compte, <ToFill>Durée maximale</ToFill>.
         </li>
+        <li>
+          Limites d’utilisation dépassées (trop de messages, de rooms…) : 90 jours, pour repérer les
+          abus.
+        </li>
         <li>Liste d’attente : jusqu’au lancement dans ta ville, au plus tard 3 ans.</li>
       </ul>
 
@@ -184,6 +188,11 @@ export default function PrivacyPage() {
           une room à domicile (rien n’y est conservé par Lucko) ;
         </li>
         <li>Expo, puis Apple et Google : acheminement des notifications vers ton téléphone ;</li>
+        <li>
+          Cloudflare : vérification anti-robot (Turnstile) quand tu crées un compte par e-mail,
+          demandes un nouveau mot de passe ou rejoins la liste d’attente. Cloudflare reçoit ton
+          adresse IP et des informations techniques sur ton navigateur ;
+        </li>
         <li>Sightengine : analyse automatique des photos de profil avant leur vérification ;</li>
         <li>
           OpenStreetMap (Royaume-Uni) : fonds de carte. Ton appareil les télécharge directement, le
@@ -191,8 +200,8 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Resend et Expo étant basés aux États-Unis, ces transferts hors de l’Union européenne sont
-        encadrés par{' '}
+        Resend, Expo et Cloudflare étant basés aux États-Unis, ces transferts hors de l’Union
+        européenne sont encadrés par{' '}
         <ToFill>
           Garanties de transfert de chaque prestataire (clauses contractuelles types ou Data Privacy
           Framework)

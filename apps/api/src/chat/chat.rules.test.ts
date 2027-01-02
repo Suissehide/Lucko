@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { isPast, PUSH_GROUP_MS, pushRecipients, sortChats, startsBurst } from './chat.rules'
+import {
+  floodRefusal,
+  isPast,
+  PUSH_GROUP_MS,
+  pushRecipients,
+  sortChats,
+  startsBurst,
+} from './chat.rules'
 
 describe('startsBurst', () => {
   const now = new Date('2026-10-06T20:00:00Z')
@@ -69,5 +76,26 @@ describe('isPast', () => {
     )
     expect(isPast(new Date('2026-10-06T09:00:00Z'), null, now)).toBe(false)
     expect(isPast(new Date('2026-10-06T07:00:00Z'), null, now)).toBe(true)
+  })
+})
+
+describe('floodRefusal (LKO-22)', () => {
+  const now = new Date('2026-10-06T20:00:00Z')
+  const sent = (body: string, secondsAgo: number) => ({
+    body,
+    createdAt: new Date(now.getTime() - secondsAgo * 1000),
+  })
+
+  it('refuse un sixième message en 10 secondes', () => {
+    const burst = ['a', 'b', 'c', 'd', 'e'].map((body, i) => sent(body, i))
+    expect(floodRefusal(burst, 'f', now)).toMatch(/Doucement/)
+    expect(floodRefusal([...burst.slice(1), sent('a', 11)], 'f', now)).toBeNull()
+  })
+
+  it('refuse le même texte une troisième fois dans la minute', () => {
+    const twice = [sent('Venez !', 20), sent('venez !', 40)]
+    expect(floodRefusal(twice, 'VENEZ !', now)).toMatch(/déjà envoyé/)
+    expect(floodRefusal(twice, 'J’arrive', now)).toBeNull()
+    expect(floodRefusal(twice.slice(1), 'Venez !', now)).toBeNull()
   })
 })

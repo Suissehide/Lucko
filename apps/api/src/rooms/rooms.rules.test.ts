@@ -1,3 +1,4 @@
+import { ACCOUNT_LIMITS } from '@lucko/shared'
 import { describe, expect, it } from 'vitest'
 import {
   acceptRefusal,
@@ -7,11 +8,11 @@ import {
   type JoinableRoom,
   joinOutcome,
   lifecycleStatus,
-  MAX_OPEN_ROOMS_PER_HOST,
   promotedStatus,
   type RoomContext,
   reminderContent,
   reminderTimes,
+  roomQuota,
 } from './rooms.rules'
 
 const now = new Date('2026-10-05T12:00:00Z')
@@ -39,7 +40,6 @@ const ctx: RoomContext = {
   venueOpen: true,
   hostIsMinor: false,
   venueRefusesHost: false,
-  hostOpenRooms: 0,
 }
 const boardGame: RoomContext = {
   ...ctx,
@@ -99,14 +99,23 @@ describe('createRoomRefusal', () => {
     expect(createRoomRefusal(room, { ...ctx, venueOpen: false }, now)).toMatch(/fermé/)
   })
 
-  it('hôte mineur : room ouverte aux mineurs ; limite de rooms à venir', () => {
+  it('hôte mineur : room ouverte aux mineurs', () => {
     const minor = { ...ctx, hostIsMinor: true }
     expect(createRoomRefusal(room, minor, now)).toMatch(/mineurs/)
     expect(createRoomRefusal({ ...room, minorsAllowed: true }, minor, now)).toBeNull()
     const bar = { ...minor, venueRefusesHost: true }
     expect(createRoomRefusal({ ...room, minorsAllowed: true }, bar, now)).toMatch(/16 ans/)
-    const busy = { ...ctx, hostOpenRooms: MAX_OPEN_ROOMS_PER_HOST }
-    expect(createRoomRefusal(room, busy, now)).toMatch(/déjà/)
+  })
+})
+
+describe('roomQuota (LKO-22)', () => {
+  it('limite les rooms à venir et les créations sur 24 h', () => {
+    expect(roomQuota(ACCOUNT_LIMITS, 4, 9)).toEqual({ remaining: 1, refusal: null })
+    expect(roomQuota(ACCOUNT_LIMITS, 5, 5).refusal).toMatch(/5 rooms à venir/)
+    expect(roomQuota(ACCOUNT_LIMITS, 0, 10)).toEqual({
+      remaining: 0,
+      refusal: expect.stringMatching(/10 rooms en 24 h/),
+    })
   })
 })
 
