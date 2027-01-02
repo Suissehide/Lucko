@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { avatarVerdict, type ImageScores, imageType } from './avatar.rules'
 
 const clean: ImageScores = {
-  nudity: { sexual_activity: 0.01, sexual_display: 0.01, erotica: 0.01, very_suggestive: 0.01 },
+  nudity: { sexual_activity: 0.01, sexual_display: 0.01, erotica: 0.01 },
   gore: { prob: 0.01 },
   offensive: {
     nazi: 0.01,
@@ -29,15 +29,12 @@ describe('avatarVerdict', () => {
     )
   })
 
-  it("garde pour un admin les cas douteux et l'analyse indisponible", () => {
-    expect(avatarVerdict({ ...clean, nudity: { ...clean.nudity, erotica: 0.5 } })).toBe('PENDING')
-    expect(avatarVerdict({ ...clean, nudity: { ...clean.nudity, very_suggestive: 0.9 } })).toBe(
-      'PENDING',
-    )
+  it("publie les cas douteux et les photos non analysées, sans attendre d'admin", () => {
+    expect(avatarVerdict({ ...clean, nudity: { ...clean.nudity, erotica: 0.5 } })).toBe('APPROVED')
     expect(avatarVerdict({ ...clean, offensive: { ...clean.offensive, middle_finger: 0.9 } })).toBe(
-      'PENDING',
+      'APPROVED',
     )
-    expect(avatarVerdict(null)).toBe('PENDING')
+    expect(avatarVerdict(null)).toBe('APPROVED')
   })
 })
 

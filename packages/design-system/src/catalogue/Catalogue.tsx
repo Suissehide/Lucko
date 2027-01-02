@@ -1035,10 +1035,9 @@ export function Catalogue() {
             uri="https://picsum.photos/400"
             name="Jade"
             age="il y a 1 h"
-            badge="Photo envoyée"
+            badge="Photo du lieu"
             onOpen={() => {}}
-            onApprove={() => {}}
-            onReject={() => {}}
+            onRemove={() => {}}
           />
         </View>
       </Section>

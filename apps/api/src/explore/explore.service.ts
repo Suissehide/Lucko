@@ -255,7 +255,6 @@ export class ExploreService {
       include: {
         openingHours: { orderBy: [{ weekday: 'asc' }, { opensAtMinute: 'asc' }] },
         closures: { where: { endsOn: { gte: monthStart } }, orderBy: { startsOn: 'asc' } },
-        // Photos en attente de modération : pas encore publiques
         photos: {
           where: { status: 'APPROVED' },
           orderBy: { order: 'asc' },

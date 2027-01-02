@@ -37,7 +37,6 @@ const toMember = ({
 }: Prisma.VenueStaffGetPayload<{ select: typeof memberSelect }>) => ({
   userId: user.id,
   pseudo: user.pseudo,
-  // Photo montrée seulement une fois validée par la modération, comme partout ailleurs
   avatarUrl: user.avatarStatus === 'APPROVED' ? user.avatarUrl : null,
   role,
 })

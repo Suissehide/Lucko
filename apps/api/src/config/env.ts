@@ -49,7 +49,7 @@ const envSchema = z
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     /** Base publique des fichiers (bucket ou CDN), ex. https://lucko-prod.s3.fr-par.scw.cloud */
     S3_PUBLIC_URL: z.string().url().optional(),
-    /** Analyse automatique des photos (sightengine.com) ; sans clé, chaque photo attend un admin. */
+    /** Analyse automatique des photos (sightengine.com) ; sans clé, elles sont publiées sans analyse. */
     SIGHTENGINE_API_USER: z.string().optional(),
     SIGHTENGINE_API_SECRET: z.string().optional(),
     /**

@@ -7,6 +7,7 @@ import {
   ReasonForm,
   SkeletonCard,
   StatusPill,
+  TextLink,
   TimelineItem,
   Typography,
 } from '@lucko/design-system'
@@ -22,13 +23,15 @@ import {
   suspensionLabel,
 } from '@/lib/admin'
 import { useAdminModerationMutations, useAdminUserQuery } from '@/queries/useAdminModeration'
+import { ActionDialog } from './ActionDialog'
 import { UserStatus } from './UserStatus'
 
 /** Fiche joueur en panneau latéral : identité, suspension, signalements reçus, historique, actions. */
 export function UserPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const user = useAdminUserQuery(id)
-  const { suspend, unsuspend } = useAdminModerationMutations()
+  const { suspend, unsuspend, rejectAvatar } = useAdminModerationMutations()
   const [acting, setActing] = useState(false)
+  const [removingPhoto, setRemovingPhoto] = useState(false)
   const u = user.data
 
   if (user.isError) return <Banner tone="err" message={user.error.message} />
@@ -48,6 +51,20 @@ export function UserPanel({ id, onClose }: { id: string; onClose: () => void }) 
                 name={pseudo}
                 uri={u.avatarStatus === 'APPROVED' ? u.avatarUrl : null}
                 size={72}
+              />
+              {u.avatarUrl ? (
+                <TextLink label="Retirer la photo…" onPress={() => setRemovingPhoto(true)} />
+              ) : null}
+              <ActionDialog
+                visible={removingPhoto}
+                title="Retirer la photo ?"
+                message="Elle est retirée du profil : le joueur garde son initiale."
+                confirmLabel="Retirer"
+                onCancel={() => setRemovingPhoto(false)}
+                onConfirm={async ({ text }) => {
+                  await rejectAvatar.mutateAsync({ id, reason: text })
+                  setRemovingPhoto(false)
+                }}
               />
               <Typography variant="h2">{pseudo}</Typography>
               <Typography variant="small">

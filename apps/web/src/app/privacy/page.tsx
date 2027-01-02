@@ -48,8 +48,8 @@ export default function PrivacyPage() {
       <ul>
         <li>
           Pseudo, photo, jeux pratiqués, ambiance recherchée, disponibilités habituelles : pour que
-          les autres joueurs sachent avec qui ils jouent. Ta photo est analysée automatiquement
-          puis, si besoin, vérifiée par l’équipe avant d’être visible.
+          les autres joueurs sachent avec qui ils jouent. Ta photo peut être analysée
+          automatiquement à l’envoi. Elle est visible aussitôt ; l’équipe peut la retirer ensuite.
         </li>
         <li>
           Ville, position (centre de la ville choisie ou position de ton appareil si tu la partages)
@@ -124,9 +124,9 @@ export default function PrivacyPage() {
 
       <h2>Ce que voient les autres</h2>
       <p>
-        Les autres joueurs voient ton pseudo, ta photo une fois validée (sinon ton initiale), tes
-        jeux, ton ambiance ainsi que ta participation aux rooms et événements publics. Ils ne voient
-        jamais ton e-mail, ton nom, ta date de naissance ni ta position.
+        Les autres joueurs voient ton pseudo, ta photo (sinon ton initiale), tes jeux, ton ambiance
+        ainsi que ta participation aux rooms et événements publics. Ils ne voient jamais ton e-mail,
+        ton nom, ta date de naissance ni ta position.
       </p>
 
       <h2>Durées de conservation</h2>
@@ -193,7 +193,7 @@ export default function PrivacyPage() {
           demandes un nouveau mot de passe ou rejoins la liste d’attente. Cloudflare reçoit ton
           adresse IP et des informations techniques sur ton navigateur ;
         </li>
-        <li>Sightengine : analyse automatique des photos de profil avant leur vérification ;</li>
+        <li>Sightengine : analyse automatique des photos à l’envoi ;</li>
         <li>
           OpenStreetMap (Royaume-Uni) : fonds de carte. Ton appareil les télécharge directement, le
           serveur de cartes voit donc ton adresse IP.

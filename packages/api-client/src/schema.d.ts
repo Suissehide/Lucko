@@ -1700,22 +1700,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/avatars/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminModerationController_approveAvatar"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/avatars/{id}/reject": {
         parameters: {
             query?: never;
@@ -1742,22 +1726,6 @@ export interface paths {
         get: operations["AdminModerationController_venuePhotos"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/venues/{id}/photos/{photoId}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminModerationController_approveVenuePhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10491,18 +10459,14 @@ export interface operations {
                     "application/json": {
                         openReports: number;
                         minorReports: number;
-                        pendingAvatars: number;
                         pendingVenues: number;
                         suspendedPlayers: number;
                         disputedResults: number;
                         disputedVisits: number;
                         newFeedback: number;
                         pendingClaims: number;
-                        pendingVenuePhotos: number;
                         /** Format: date-time */
                         oldestReportAt: string | null;
-                        /** Format: date-time */
-                        oldestAvatarAt: string | null;
                         pendingVenueNames: string[];
                     };
                 };
@@ -10781,29 +10745,8 @@ export interface operations {
                         id: string;
                         pseudo: string | null;
                         avatarUrl: string;
-                        /** Format: date-time */
-                        submittedAt: string;
                     }[];
                 };
-            };
-        };
-    };
-    AdminModerationController_approveAvatar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -10857,26 +10800,6 @@ export interface operations {
                         submittedAt: string;
                     }[];
                 };
-            };
-        };
-    };
-    AdminModerationController_approveVenuePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                photoId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

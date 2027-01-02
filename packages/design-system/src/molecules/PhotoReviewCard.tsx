@@ -3,25 +3,21 @@ import { Button } from '../atoms/Button'
 import { useHover } from '../atoms/useHover'
 import { border, colors, font, radius } from '../tokens'
 
-/** Photo à valider : image carrée, auteur (lien vers sa fiche), approuver ou refuser. */
+/** Photo publiée, vue par un admin : image carrée, auteur (lien vers sa fiche), retirer. */
 export function PhotoReviewCard({
   uri,
   name,
   age,
   badge,
-  busy,
   onOpen,
-  onApprove,
-  onReject,
+  onRemove,
 }: {
   uri: string
   name: string
-  age: string
+  age?: string
   badge?: string
-  busy?: boolean
   onOpen: () => void
-  onApprove: () => void
-  onReject: () => void
+  onRemove: () => void
 }) {
   const { hovered, hoverProps } = useHover()
   return (
@@ -76,16 +72,11 @@ export function PhotoReviewCard({
               {name}
             </Text>
           </Pressable>
-          <Text style={{ ...font('mono', 400), fontSize: 12, color: colors.muted }}>{age}</Text>
+          {age ? (
+            <Text style={{ ...font('mono', 400), fontSize: 12, color: colors.muted }}>{age}</Text>
+          ) : null}
         </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ flex: 1 }}>
-            <Button small kind="venue" label="Approuver" disabled={busy} onPress={onApprove} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button small kind="danger" label="Refuser…" disabled={busy} onPress={onReject} />
-          </View>
-        </View>
+        <Button small kind="danger" label="Retirer…" onPress={onRemove} />
       </View>
     </View>
   )

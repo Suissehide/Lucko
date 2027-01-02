@@ -3,8 +3,8 @@ import { loadEnv } from '../config/env'
 import { avatarVerdict, type ImageScores, SIGHTENGINE_MODELS } from '../users/avatar.rules'
 
 /**
- * Analyse des photos envoyées (avatars, photos des lieux) par Sightengine : refusée d'office, validée,
- * ou en attente d'un admin au moindre doute. Sans clé ou si le service ne répond pas : en attente.
+ * Analyse des photos envoyées (avatars, photos des lieux) par Sightengine : refusée d'office ou publiée.
+ * Sans clé ou si le service ne répond pas : publiée.
  */
 @Injectable()
 export class ImageScanService {
