@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { type GestureResponderEvent, Pressable, Text, View } from 'react-native'
 import { CountBadge } from '../atoms/CountBadge'
 import { Raised } from '../atoms/Raised'
 import { useHover } from '../atoms/useHover'
@@ -18,8 +18,17 @@ import {
 } from '../tokens'
 import { AccountMenu } from './AccountMenu'
 
-/** `badge` : pastille de compte (messages non lus), masquée à 0. */
-export type TopNavItem = { key: string; label: string; badge?: number }
+/**
+ * `badge` : pastille de compte (messages non lus), masquée à 0. `href` : vraie ancre sur le web, pour
+ * ouvrir l'écran dans un nouvel onglet du navigateur (LKO-213).
+ */
+export type TopNavItem = { key: string; label: string; badge?: number; href?: string }
+
+/** Clic avec Ctrl, ⌘ ou Maj : le navigateur ouvre lui-même le lien ailleurs. */
+const opensElsewhere = (e: GestureResponderEvent) => {
+  const { ctrlKey, metaKey, shiftKey } = e as unknown as MouseEvent
+  return ctrlKey || metaKey || shiftKey
+}
 
 export function TopNav({
   items = [],
@@ -61,6 +70,7 @@ export function TopNav({
               key={item.key}
               label={item.label}
               badge={item.badge}
+              href={item.href}
               active={item.key === active}
               color={color}
               onPress={() => onSelect?.(item.key)}
@@ -78,12 +88,14 @@ export function TopNav({
 function NavLink({
   label,
   badge,
+  href,
   active,
   color,
   onPress,
 }: {
   label: string
   badge?: number
+  href?: string
   active: boolean
   color: string
   onPress: () => void
@@ -137,7 +149,14 @@ function NavLink({
       role="link"
       aria-label={badge ? `${label}, ${badge} non lus` : label}
       aria-current={active ? 'page' : undefined}
-      onPress={onPress}
+      onPress={(e) => {
+        if (href && opensElsewhere(e)) return
+        // Navigation dans l'app, sans recharger la page
+        if (href) e.preventDefault()
+        onPress()
+      }}
+      // `href` : prop de react-native-web absente des types React Native
+      {...(href ? ({ href } as object) : {})}
       {...hoverProps}
       // L'ombre de la pastille mange l'espace avec le lien suivant
       style={{ borderRadius: radius.field, marginRight: active ? shadow.sm + 6 : 0 }}

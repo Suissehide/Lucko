@@ -181,6 +181,8 @@ export const venueDetailSchema = venueListItemSchema
     phone: z.string().nullable(),
     website: z.string().nullable(),
     transitInfo: z.string().nullable(),
+    /** Un gérant tient déjà la fiche : l'invitation à la revendiquer se fait discrète. */
+    managed: z.boolean(),
     /** Fiche importée d'OpenStreetMap : attribution ODbL à afficher. */
     osmId: z.string().nullable(),
     /** Fermé : prochaine ouverture (date locale, minutes depuis minuit). */

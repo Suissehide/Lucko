@@ -1,8 +1,15 @@
 import { Button, playerNavItems, TopNav } from '@lucko/design-system'
 import { router } from 'expo-router'
 import { Plus } from 'lucide-react-native'
-import { useWindowDimensions } from 'react-native'
-import { openCreateRoom, openHome, openSettings, openSite, openTab } from '@/lib/navigation'
+import { Platform, useWindowDimensions } from 'react-native'
+import {
+  openCreateRoom,
+  openHome,
+  openSettings,
+  openSite,
+  openTab,
+  tabHref,
+} from '@/lib/navigation'
 import { visibleAvatar } from '@/lib/profile'
 import { openVenueSpace } from '@/lib/venueSpace'
 import { useTabBadges } from '@/queries/useChat'
@@ -19,7 +26,11 @@ export function PlayerNav({ active, create = true }: { active: string; create?: 
   const badges = useTabBadges()
   return (
     <TopNav
-      items={playerNavItems.map((item) => ({ ...item, badge: badges[item.key as 'messages'] }))}
+      items={playerNavItems.map((item) => ({
+        ...item,
+        badge: badges[item.key as 'messages'],
+        href: Platform.OS === 'web' ? tabHref(item.key) : undefined,
+      }))}
       active={active}
       onSelect={openTab}
       onHome={openHome}

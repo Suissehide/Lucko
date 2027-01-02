@@ -29,6 +29,16 @@ export const gameLabel = (game: { slug: string; name: string }) =>
 export const matchesGame = (game: string | null, games: { slug: string }[]) =>
   !game || games.length === 0 || games.some((g) => g.slug === game)
 
+/** Accueil (LKO-211) : ce qui touche aux jeux du joueur d'abord, l'ordre par heure restant celui de l'API. */
+export const myGamesFirst = <T>(
+  items: T[],
+  mine: Set<string>,
+  games: (item: T) => { slug: string }[],
+) => {
+  const isMine = (item: T) => games(item).some((g) => mine.has(g.slug))
+  return [...items.filter(isMine), ...items.filter((item) => !isMine(item))]
+}
+
 export const localDay = (date: Date | string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: VENUE_TIME_ZONE }).format(new Date(date))
 

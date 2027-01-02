@@ -3,6 +3,7 @@ import { PASSWORD_MIN, passwordSchema } from '@lucko/shared'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { useWindowDimensions } from 'react-native'
+import { PasswordToggle } from '@/components/PasswordToggle'
 import { Frame, StepAction, StepButton, StepLayout, WIDE, Wide } from '@/components/StepFrame'
 import { useAppForm } from '@/hooks/formConfig'
 import { authClient, TOO_MANY_ATTEMPTS } from '@/lib/auth'
@@ -17,6 +18,7 @@ export default function ResetPasswordScreen() {
   const wide = useWindowDimensions().width >= WIDE
   const { token, error } = useLocalSearchParams<{ token?: string; error?: string }>()
   const [done, setDone] = useState(false)
+  const [shown, setShown] = useState(false)
   const form = useAppForm({
     defaultValues: { password: '' },
     onSubmit: async ({ value, formApi }) => {
@@ -77,7 +79,8 @@ export default function ResetPasswordScreen() {
               <field.Text
                 label="Nouveau mot de passe"
                 help={`${PASSWORD_MIN} caractères minimum`}
-                secureTextEntry
+                secureTextEntry={!shown}
+                right={<PasswordToggle shown={shown} onToggle={() => setShown(!shown)} />}
                 autoFocus
                 autoCapitalize="none"
                 autoComplete="new-password"

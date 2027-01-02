@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { ME, MY_GAMES } from '@/constants/queryKeys'
 import { api } from '@/lib/api'
 import { unwrap } from '@/lib/queryClient'
+import { useGamesQuery } from '@/queries/useGames'
 
 // * QUERIES
 
@@ -12,6 +13,14 @@ export const myGamesQueryOptions = queryOptions({
 })
 
 export const useMyGamesQuery = () => useQuery(myGamesQueryOptions)
+
+/** Slugs des jeux du joueur ; vide pour un visiteur, un compte sans jeu, ou pendant le chargement. */
+export function useMyGameSlugs(signedIn: boolean) {
+  const { data: mine } = useQuery({ ...myGamesQueryOptions, enabled: signedIn })
+  const { data: catalog } = useGamesQuery()
+  const ids = signedIn ? (mine?.gameIds ?? []) : []
+  return new Set(catalog?.filter((g) => ids.includes(g.id)).map((g) => g.slug))
+}
 
 // * MUTATIONS
 

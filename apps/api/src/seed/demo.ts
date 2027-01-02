@@ -165,7 +165,8 @@ export async function seedDemo(client: PrismaClient) {
         },
         {
           startsOn: nextWeekday(2, 0, 0, 6),
-          endsOn: nextWeekday(6, 0, 0, 6),
+          // 5 jours à partir du mardi : `nextWeekday(6…)` tombait avant selon le jour du seed (LKO-213)
+          endsOn: fromLocalDateTime(addDays(localDateTime(nextWeekday(2, 0, 0, 6)).date, 4), 0),
           label: 'Congés',
           note: 'Fermé 5 jours',
         },

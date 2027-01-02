@@ -157,11 +157,14 @@ export function AgendaRow({
         ...transition(['background-color']),
       }}
     >
-      <View style={{ width: 72, gap: 1 }}>
+      <View style={{ width: 84, gap: 1 }}>
         {day ? (
           <Text style={{ ...font('mono', 700), fontSize: 11, color: colors.muted }}>{day}</Text>
         ) : null}
-        <Text style={{ ...font('mono', 700), fontSize: day ? 15 : 18, color: colors.ink }}>
+        <Text
+          numberOfLines={1}
+          style={{ ...font('mono', 700), fontSize: day ? 15 : 18, color: colors.ink }}
+        >
           {time}
         </Text>
       </View>

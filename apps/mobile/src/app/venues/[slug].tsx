@@ -257,6 +257,7 @@ export default function VenueScreen() {
             contact={contact}
             fromOsm={!!venue.osmId}
             venueId={venue.id}
+            managed={venue.managed}
           />
         </Section>
       </MobileScreen>
@@ -381,6 +382,7 @@ export default function VenueScreen() {
                 contact={contact}
                 fromOsm={!!venue.osmId}
                 venueId={venue.id}
+                managed={venue.managed}
               />
             </View>
           </ListCard>
@@ -400,12 +402,14 @@ function AddressBlock({
   contact,
   fromOsm,
   venueId,
+  managed,
 }: {
   address: string
   transit: string | null
   contact: string
   fromOsm: boolean
   venueId: string
+  managed: boolean
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -418,15 +422,28 @@ function AddressBlock({
           href="https://www.openstreetmap.org/copyright"
         />
       ) : null}
-      <ClaimCard venueId={venueId} />
+      <ClaimCard venueId={venueId} managed={managed} />
     </View>
   )
 }
 
-/** « C'est mon lieu » (LKO-172) : le gérant demande à gérer la fiche ; rien s'il en fait déjà partie. */
-function ClaimCard({ venueId }: { venueId: string }) {
+/**
+ * « C'est mon lieu » (LKO-172) : le gérant demande à gérer la fiche ; rien s'il en fait déjà partie.
+ * Fiche déjà tenue par un gérant : un simple lien (associé, changement de propriétaire).
+ */
+function ClaimCard({ venueId, managed }: { venueId: string; managed: boolean }) {
   const me = useMeQuery()
   if (me?.venues.some((v) => v.id === venueId)) return null
+  if (managed)
+    return (
+      <View style={{ alignSelf: 'flex-start', marginTop: 6 }}>
+        <TextLink
+          muted
+          label="Tu gères aussi ce lieu ? Demande l’accès"
+          onPress={() => openClaimVenue(venueId)}
+        />
+      </View>
+    )
   return (
     <View
       style={{

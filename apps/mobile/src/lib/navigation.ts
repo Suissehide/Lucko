@@ -105,6 +105,10 @@ export const openCreateRoom = (venueSlug?: string) =>
 /** Page du site public : aide, pages légales. */
 export const openSite = (path: string) => void Linking.openURL(SITE_URL + path)
 
+/** Adresse d'un onglet, pour les liens de la barre du haut (web). */
+export const tabHref = (tab: string): string | undefined =>
+  TAB_ROUTES[tab as keyof typeof TAB_ROUTES]
+
 export function openTab(tab: string) {
   const route = TAB_ROUTES[tab as keyof typeof TAB_ROUTES]
   if (route) router.navigate(route)

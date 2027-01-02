@@ -32,7 +32,14 @@ import { PlayerNav } from '@/components/PlayerNav'
 import { useScrollToRow } from '@/hooks/useScrollToRow'
 import { track } from '@/lib/analytics'
 import { eventRowProps } from '@/lib/cityAgenda'
-import { GAMES, matchesGame, roomCardProps, todayLine, venueRowProps } from '@/lib/explore'
+import {
+  GAMES,
+  matchesGame,
+  myGamesFirst,
+  roomCardProps,
+  todayLine,
+  venueRowProps,
+} from '@/lib/explore'
 import {
   openAgenda,
   openAgendaRooms,
@@ -50,6 +57,7 @@ import { useTabBadges } from '@/queries/useChat'
 import { useEventMutations } from '@/queries/useEvent'
 import { useTonightQuery } from '@/queries/useExplore'
 import { useMeQuery } from '@/queries/useMe'
+import { useMyGameSlugs } from '@/queries/useMyGames'
 import { gameDemandQueryOptions } from '@/queries/usePlayIntents'
 
 const WIDE = 900
@@ -60,6 +68,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets()
   const badges = useTabBadges()
   const me = useMeQuery()
+  const mine = useMyGameSlugs(!!me)
   const { place, data, failed, retry } = useTonightQuery(me?.searchRadiusKm)
   const [game, setGame] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -73,8 +82,16 @@ export default function HomeScreen() {
   if (me?.parentalConsentPending) return <Redirect href="/parental-consent" />
   if (me && me.pseudo === null && !onboarding.deferred) return <Redirect href="/onboarding" />
 
-  const events = data?.events.filter((e) => matchesGame(game, e.games)) ?? []
-  const rooms = data?.rooms.filter((r) => matchesGame(game, [r.game])) ?? []
+  const events = myGamesFirst(
+    data?.events.filter((e) => matchesGame(game, e.games)) ?? [],
+    mine,
+    (e) => e.games,
+  )
+  const rooms = myGamesFirst(
+    data?.rooms.filter((r) => matchesGame(game, [r.game])) ?? [],
+    mine,
+    (r) => [r.game],
+  )
   const title = (
     <PageTitle
       eyebrow={todayLine(me?.city ?? place.label, !wide)}

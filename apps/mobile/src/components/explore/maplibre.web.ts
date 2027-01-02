@@ -44,6 +44,10 @@ export function useMapLibre(
         // La molette fait défiler la page, pas la carte (LKO-131) : Ctrl / ⌘ + molette, ou deux doigts, pour la carte
         cooperativeGestures: true,
         locale: {
+          'Map.Title': 'Carte',
+          'NavigationControl.ZoomIn': 'Zoomer',
+          'NavigationControl.ZoomOut': 'Dézoomer',
+          'AttributionControl.ToggleAttribution': 'Afficher les sources de la carte',
           'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + molette pour zoomer sur la carte',
           'CooperativeGesturesHandler.MacHelpText': '⌘ + molette pour zoomer sur la carte',
           'CooperativeGesturesHandler.MobileHelpText': 'Deux doigts pour déplacer la carte',
